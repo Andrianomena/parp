@@ -1,0 +1,9 @@
+# Login and logout use the stateless double-submit token (see assets/controllers/csrf_protection_controller.js).
+# Application forms keep a session token. Live Components submit the hidden field
+# directly, without the submit event that would create the double-submit cookie.
+# After a login, Symfony rejects that placeholder token.
+framework:
+    csrf_protection:
+        stateless_token_ids:
+            - authenticate
+            - logout

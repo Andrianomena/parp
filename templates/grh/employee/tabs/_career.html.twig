@@ -1,0 +1,118 @@
+{% import 'grh/employee/_macros.html.twig' as ui %}
+
+{{ ui.section('Affectation', 'fa-briefcase') }}
+<div class="row g-3 mb-4">
+    {{ ui.field('Poste', employee.position) }}
+    {{ ui.field('Département', employee.department) }}
+    {{ ui.field('Supérieur hiérarchique', employee.supervisor) }}
+    {{ ui.field('Niveau d’études', employee.educationLevel ? employee.educationLevel.label : null) }}
+    {{ ui.date('Entrée dans l’administration', employee.administrationEntryDate) }}
+    {{ ui.date('Entrée à la PRM', employee.prmEntryDate) }}
+    {% if employee.prmEntryDate %}
+        {{ ui.field('Ancienneté à la PRM', date('today').diff(employee.prmEntryDate).y ~ ' an(s)') }}
+    {% endif %}
+    {% if employee.administrationEntryDate %}
+        {{ ui.field('Ancienneté dans l’administration', date('today').diff(employee.administrationEntryDate).y ~ ' an(s)') }}
+    {% endif %}
+</div>
+
+{{ ui.section('Subordonnés directs', 'fa-sitemap') }}
+{% if employee.subordinates is empty %}
+    <p class="text-muted mb-0">Aucun subordonné direct.</p>
+{% else %}
+    <ul class="list-group">
+        {% for subordinate in employee.subordinates %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a href="{{ path('grh_employees_show', {id: subordinate.id}) }}">{{ subordinate }}</a>
+                <span class="text-muted small">{{ subordinate.position ?: 'Poste non défini' }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+    {{ ui.section('Historique de carrière (' ~ careerEvents|length ~ ')', 'fa-arrow-up-right-dots') }}
+    <a href="{{ path('grh_careers_new', {employee: employee.id}) }}" class="btn btn-sm btn-outline-primary mb-3">
+        <i class="fa-solid fa-plus me-1"></i> Nouvel événement
+    </a>
+</div>
+{% if careerEvents is empty %}
+    <p class="text-muted mb-4">Aucun événement de carrière enregistré.</p>
+{% else %}
+    <ul class="list-group mb-4">
+        {% for event in careerEvents %}
+            <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <div>
+                    <span class="badge text-bg-{{ event.type.badge }}"><i class="fa-solid {{ event.type.icon }} me-1"></i>{{ event.type.label }}</span>
+                    {% if event.toPosition %}
+                        <span class="ms-2 text-muted">{{ event.fromPosition ?: '—' }}</span>
+                        <i class="fa-solid fa-arrow-right-long mx-1"></i><strong>{{ event.toPosition }}</strong>
+                    {% endif %}
+                    {% if event.toDepartment %}
+                        <span class="ms-2 text-muted">({{ event.fromDepartment ?: '—' }} → {{ event.toDepartment }})</span>
+                    {% endif %}
+                    {% if event.comment %}<div class="small text-muted mt-1">{{ event.comment }}</div>{% endif %}
+                </div>
+                <span class="text-muted small">{{ event.effectiveDate|date('d/m/Y') }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+{{ ui.section('Compétences (' ~ employee.employeeSkills|length ~ ')', 'fa-clipboard-check') }}
+{% if employee.employeeSkills is empty %}
+    <p class="text-muted mb-4">Aucune compétence renseignée. <a href="{{ path('grh_skills_index') }}" class="text-decoration-underline">Ouvrir le référentiel</a>.</p>
+{% else %}
+    <div class="row g-2 mb-4">
+        {% for item in employee.employeeSkills %}
+            <div class="col-12 col-md-6">
+                <a href="{{ path('grh_skills_show', {id: item.skill.id}) }}" class="d-block border rounded p-2">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-semibold">{{ item.skill }}</span>
+                        <span class="small text-muted">{{ item.levelLabel }}</span>
+                    </div>
+                    <div class="progress mt-1" style="height:6px" role="progressbar" aria-valuenow="{{ item.level }}" aria-valuemin="0" aria-valuemax="5">
+                        <div class="progress-bar bg-success" style="width: {{ item.level * 20 }}%"></div>
+                    </div>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    {{ ui.section('Congés et absences', 'fa-calendar-check') }}
+    <a href="{{ path('grh_time_off_new', {category: 'leave', employee: employee.id}) }}" class="btn btn-sm btn-outline-primary mb-3">
+        <i class="fa-solid fa-plus me-1"></i> Demande de congé
+    </a>
+</div>
+<div class="border rounded p-3 mb-3">
+    <div class="d-flex flex-wrap justify-content-between mb-1">
+        <span class="fw-semibold">Solde de congé annuel {{ leaveBalance.year }}</span>
+        <span class="fw-semibold {{ leaveBalance.remaining <= 0 ? 'text-danger' : 'text-success' }}">
+            {{ leaveBalance.remaining }} / {{ leaveBalance.allowance }} jour(s) restant(s)
+        </span>
+    </div>
+    <div class="progress" style="height:8px" role="progressbar" aria-label="Solde de congé annuel">
+        <div class="progress-bar bg-success" style="width: {{ min(100, leaveBalance.approved / max(leaveBalance.allowance, 1) * 100) }}%"></div>
+        <div class="progress-bar bg-warning" style="width: {{ min(100 - min(100, leaveBalance.approved / max(leaveBalance.allowance, 1) * 100), leaveBalance.pending / max(leaveBalance.allowance, 1) * 100) }}%"></div>
+    </div>
+    <div class="small text-muted mt-1">
+        {{ leaveBalance.approved }} jour(s) pris · {{ leaveBalance.pending }} en cours de validation (jours ouvrés)
+    </div>
+</div>
+{% if timeOffs is empty %}
+    <p class="text-muted mb-0">Aucun congé, permission ou absence enregistré.</p>
+{% else %}
+    <ul class="list-group">
+        {% for item in timeOffs %}
+            <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+                <span>
+                    <span class="badge text-bg-{{ item.type.color }}">{{ item.type.label }}</span>
+                    {{ item.startDate|date('d/m/Y') }}{% if item.endDate != item.startDate %} → {{ item.endDate|date('d/m/Y') }}{% endif %}
+                </span>
+                <span class="badge text-bg-{{ item.status.badge }}">{{ item.status.label }}</span>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

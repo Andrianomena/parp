@@ -1,0 +1,75 @@
+{% extends 'gas/base.html.twig' %}
+
+{% block title %}Nouveau point de contrôle - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('gas_checkpoints_index') }}{% endblock %}
+
+{% block body %}
+{# En-tête #}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1>Nouveau point de contrôle</h1>
+        <p class="text-muted mb-0">
+            Enregistrer un nouveau point de contrôle et définir ses caractéristiques.
+        </p>
+    </div>
+
+    <a href="{{ path('gas_checkpoints_index') }}" class="btn btn-dark">
+        <i class="fa-solid fa-arrow-left me-1"></i>
+        Retour à la liste
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-location-dot me-2 text-primary"></i>
+            Informations du point de contrôle
+        </h2>
+    </div>
+
+    <div class="card-body">
+        {{ form_start(form) }}
+
+        {{ form_errors(form) }}
+
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                {{ form_row(form.name) }}
+            </div>
+
+            <div class="col-12 col-md-6">
+                {{ form_row(form.location) }}
+            </div>
+
+            <div class="col-12 col-md-6">
+                {{ form_row(form.color) }}
+            </div>
+
+            <div class="col-12 col-md-6">
+                {{ form_row(form.status) }}
+            </div>
+
+            <div class="col-12">
+                {{ form_row(form.description) }}
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between gap-2 mt-4">
+            <a href="{{ path('gas_checkpoints_index') }}"
+                class="btn btn-dark">
+                <i class="fa-solid fa-arrow-left me-1"></i>
+                Annuler
+            </a>
+
+            <button type="submit"
+                class="btn btn-primary"
+            >
+                <i class="fa-solid fa-floppy-disk me-1"></i>
+                Enregistrer
+            </button>
+        </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

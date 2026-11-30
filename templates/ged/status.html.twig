@@ -1,0 +1,73 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}État de l'IA et de l'OCR - {{ parent() }}{% endblock %}
+
+{% macro row(label, ok, detail) %}
+    <tr>
+        <td>{{ label }}</td>
+        <td>{% if ok %}<span class="ged-badge ged-badge--validated"><i class="fa-solid fa-check"></i> OK</span>{% else %}<span class="ged-badge ged-badge--rejected"><i class="fa-solid fa-xmark"></i> À configurer</span>{% endif %}</td>
+        <td class="ged-small">{{ detail }}</td>
+    </tr>
+{% endmacro %}
+{% import _self as m %}
+
+{% block body %}
+<div class="ged-page" style="max-width: 1000px;">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-screwdriver-wrench"></i> État de l'IA et de l'OCR</h1>
+            <p class="ged-muted">Vérifiez ici que tous les outils sont installés. Les réglages se font dans le fichier <code>.env.local</code>.</p>
+        </div>
+    </div>
+
+    <div class="ged-card">
+        <div class="ged-card__head"><span><i class="fa-solid fa-lock"></i> Droits de consultation</span></div>
+        <table class="ged-table">
+            <tbody>
+                {{ m.row('Consultation restreinte (GED_RESTRICT_READ)', true, config.restrictRead
+                    ? 'Activée — chacun voit les documents de son entité, ceux dont il est l\'auteur et ceux dont le circuit passe par son entité (administrateurs : tout)'
+                    : 'Désactivée — tout utilisateur connecté peut consulter tous les documents') }}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="ged-card">
+        <div class="ged-card__head"><span><i class="fa-solid fa-robot"></i> Intelligence artificielle (Ollama, local)</span></div>
+        <table class="ged-table">
+            <tbody>
+                {{ m.row('IA activée (GED_AI_ENABLED)', config.aiEnabled, config.aiEnabled ? 'Oui' : 'Non') }}
+                {{ m.row('Extension PHP curl', curlOk, curlOk ? 'Activée' : 'Activez extension=curl dans php.ini') }}
+                {{ m.row('Serveur Ollama', ollamaOk, config.ollamaUrl ~ (ollamaOk ? ' — joignable' : ' — injoignable : lancez Ollama')) }}
+                {{ m.row('Modèle de texte (GED_AI_MODEL)', chatModelOk, config.aiModel ~ (chatModelOk ? ' — installé' : ' — à installer : ollama pull ' ~ config.aiModel)) }}
+                {{ m.row('Taille du contexte (GED_AI_NUM_CTX)', true, config.aiNumCtx ~ ' jetons — si le modèle plante, essayez 2048') }}
+                {{ m.row('Modèle de recherche (GED_EMBED_MODEL)', embedModelOk, config.embedModel ~ (embedModelOk ? ' — installé' : ' — à installer : ollama pull ' ~ config.embedModel)) }}
+                {{ m.row('Traitement en arrière-plan (GED_AI_ASYNC)', true, config.aiAsync ? 'Activé — lancez le worker : php bin/console messenger:consume async' : 'Désactivé — l\'analyse se fait pendant le clic (la page attend)') }}
+                {% if config.aiAsync %}
+                    {{ m.row('Analyse automatique à l\'enregistrement (GED_AI_AUTO)', true, config.aiAuto ? 'Activée' : 'Désactivée (bouton « Analyser » uniquement)') }}
+                    {{ m.row('File d\'attente', queue.waiting is not null and queue.waiting < 20, queue.waiting is null ? 'Table messenger_messages illisible' : queue.waiting ~ ' traitement(s) en attente' ~ (queue.waiting > 0 ? ' — si ce nombre ne baisse pas, le worker n\'est pas lancé' : '')) }}
+                    {{ m.row('Traitements en échec technique', queue.failed is not null and queue.failed == 0, queue.failed is null ? '—' : queue.failed ~ ' (voir : php bin/console messenger:failed:show)') }}
+                {% endif %}
+                {{ m.row('Documents indexés pour la recherche intelligente', indexed > 0 or total == 0, indexed ~ ' / ' ~ total) }}
+            </tbody>
+        </table>
+        {% if models is not empty %}
+            <div class="ged-card__body ged-small ged-muted">Modèles installés : {{ models|join(', ') }}</div>
+        {% endif %}
+    </div>
+
+    <div class="ged-card">
+        <div class="ged-card__head"><span><i class="fa-solid fa-file-lines"></i> Lecture du texte (Poppler, Tesseract)</span></div>
+        <table class="ged-table">
+            <tbody>
+                {% for name, t in tools %}
+                    {{ m.row(name, t.ok, t.detail) }}
+                {% endfor %}
+                {{ m.row('Extension PHP zip (Word, ODT, export Excel)', zipOk, zipOk ? 'Activée' : 'Activez extension=zip dans php.ini (sinon export en CSV)') }}
+            </tbody>
+        </table>
+        <div class="ged-card__body ged-small ged-muted">
+            Chemins utilisés : pdftotext = <code>{{ config.pdftotext }}</code>, pdftoppm = <code>{{ config.pdftoppm }}</code>, tesseract = <code>{{ config.tesseract }}</code>, langue = <code>{{ config.ocrLang }}</code>, pages max OCR = {{ config.ocrMaxPages }}.
+        </div>
+    </div>
+</div>
+{% endblock %}

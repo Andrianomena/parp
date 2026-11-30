@@ -1,0 +1,32 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Notifications - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page" style="max-width: 900px;">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-bell"></i> Notifications</h1>
+            <p class="ged-muted">Documents arrivés à votre étape, décisions sur vos documents, commentaires.</p>
+        </div>
+        {% if notifications|filter(n => not n.isRead)|length > 0 %}
+            <form method="post" action="{{ path('ged_notifications_read_all') }}" data-turbo="false">
+                <input type="hidden" name="_token" value="{{ csrf_token('ged_notifications') }}">
+                <button type="submit" class="ged-btn"><i class="fa-solid fa-check-double"></i> Tout marquer comme lu</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="ged-card">
+        {% if notifications is empty %}
+            <div class="ged-empty"><i class="fa-regular fa-bell"></i><p>Aucune notification.</p></div>
+        {% else %}
+            <ul class="ged-notifs">
+                {% for n in notifications %}
+                    {{ include('ged/_notification_item.html.twig', {n: n}) }}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

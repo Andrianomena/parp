@@ -1,0 +1,107 @@
+{% extends 'gas/base.html.twig' %}
+
+{% block title %}{{ title }} - {{ parent() }}{% endblock %}
+{% block search_url %}{{ path(filters.route) }}{% endblock %}
+
+{% block body %}
+<div class="title mb-4">
+    <h1>{{ title }}</h1>
+    <p class="text-muted mb-0">{{ description }}</p>
+</div>
+
+<form method="get" action="{{ path(filters.route) }}" class="card border-0 shadow-sm mb-3" id="recherche">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="event-q">Recherche</label>
+                <input class="form-control" id="event-q" type="search" name="q" value="{{ filters.q }}" placeholder="Badge, personne ou point d'accès">
+            </div>
+            <div class="col-12 col-md-3">
+                <label class="form-label" for="event-result">Résultat</label>
+                <select class="form-select" id="event-result" name="result">
+                    <option value="">Tous</option>
+                    {% for result in results %}
+                        <option value="{{ result.value }}"{% if filters.result == result.value %} selected{% endif %}>{{ result.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if not filters.lockDates %}
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="event-from">Du</label>
+                    <input class="form-control" id="event-from" type="date" name="from" value="{{ filters.from }}">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="event-to">Au</label>
+                    <input class="form-control" id="event-to" type="date" name="to" value="{{ filters.to }}">
+                </div>
+            {% endif %}
+            <div class="col-12 col-md-auto d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Filtrer</button>
+                {% if filters.q or filters.result or (not filters.lockDates and (filters.from or filters.to)) %}
+                    <a class="btn btn-outline-secondary" href="{{ path(filters.route) }}">Réinitialiser</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold">Contrôles</h2>
+        {% if pagination.getTotalItemCount() > 0 %}
+            <span class="badge text-bg-light">{{ pagination.getTotalItemCount() }} événement(s)</span>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Date</th>
+                    <th>Badge scanné</th>
+                    <th>Personne</th>
+                    <th>Point d'accès</th>
+                    <th>Résultat</th>
+                    {% if incidentView %}<th class="pe-3">Signalement</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+            {% for event in pagination %}
+                <tr>
+                    <td class="ps-3 text-nowrap">{{ event.scannedAt|date('d/m/Y H:i') }}</td>
+                    <td><code>{{ event.scannedBadgeCode }}</code></td>
+                    <td>{{ event.person ?: 'Non identifiée' }}</td>
+                    <td>{{ event.location.name }}</td>
+                    <td>{{ event.result.label }}</td>
+                    {% if incidentView %}
+                        <td class="pe-3">
+                            {% if event.fireDetected %}
+                                <div>Incendie{% if event.fireDetails %} — {{ event.fireDetails }}{% endif %}</div>
+                            {% endif %}
+                            {% if event.reportRequired %}
+                                <div>{{ event.report ? 'Rapport : ' ~ event.report : 'Rapport attendu' }}</div>
+                            {% endif %}
+                            {% if not event.fireDetected and not event.reportRequired %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="{{ incidentView ? 6 : 5 }}" class="text-center py-5 text-muted">
+                        <i class="{{ incidentView ? 'fa-solid fa-triangle-exclamation' : 'fa-regular fa-clipboard' }} fs-2 mb-3 d-block mx-auto"></i>
+                        {{ emptyMessage }}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pageCount > 1 %}
+    <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                align-items-center gap-3">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

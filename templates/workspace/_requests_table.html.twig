@@ -1,0 +1,74 @@
+{# Variables : items (list<TimeOff>), back (route de retour après annulation), show_category (bool) #}
+{% set with_category = show_category|default(false) %}
+<div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                {% if with_category %}<th class="ps-3">Catégorie</th>{% endif %}
+                <th{% if not with_category %} class="ps-3"{% endif %}>Type</th>
+                <th>Période</th>
+                <th class="text-center">Durée</th>
+                <th>Statut</th>
+                <th class="text-end pe-3"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                <tr>
+                    {% if with_category %}
+                        <td class="ps-3"><i class="{{ item.category.icon }} me-1 text-muted"></i>{{ item.category.label }}</td>
+                    {% endif %}
+                    <td{% if not with_category %} class="ps-3"{% endif %}>{{ item.type.label }}
+                        {% if item.reason %}<div class="small text-muted text-truncate" style="max-width: 260px;" title="{{ item.reason }}">{{ item.reason }}</div>{% endif %}
+                    </td>
+                    <td>
+                        {% if item.category.value == 'permission' %}
+                            {{ item.startDate|date('d/m/Y') }}
+                            {% if item.startTime and item.endTime %}<span class="text-muted small">{{ item.startTime|date('H:i') }}–{{ item.endTime|date('H:i') }}</span>{% endif %}
+                        {% else %}
+                            {{ item.startDate|date('d/m/Y') }} → {{ item.endDate|date('d/m/Y') }}
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if item.category.value == 'permission' and item.startTime and item.endTime %}
+                            {% set minutes = ((item.endTime.timestamp - item.startTime.timestamp) / 60)|round %}
+                            {{ minutes // 60 }} h{% if minutes % 60 %} {{ '%02d'|format(minutes % 60) }}{% endif %}
+                        {% else %}
+                            {{ item.days }} j
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge text-bg-{{ item.status.badge }}">{{ item.status.label }}</span>
+                        {% if item.supervisorDecidedAt %}
+                            <div class="small text-muted"><i class="fa-solid fa-user-check me-1"></i>Validé par {{ item.supervisorDecidedBy ?: 'le supérieur' }}, {{ item.supervisorDecidedAt|date('d/m/Y') }}</div>
+                        {% endif %}
+                        {% if item.decidedAt and item.status.value in ['approved', 'rejected'] %}
+                            <div class="small text-muted">{{ item.decidedBy ?: 'GRH' }}, {{ item.decidedAt|date('d/m/Y') }}</div>
+                        {% endif %}
+                        {% set comment = item.decisionComment ?: item.supervisorComment %}
+                        {% if comment %}<div class="small fst-italic text-muted">« {{ comment }} »</div>{% endif %}
+                    </td>
+                    <td class="text-end pe-3">
+                        {% if item.status.value in ['pending', 'pending_hr', 'approved'] and item.endDate >= date('today') %}
+                            <form method="post" action="{{ path('my_request_cancel', {id: item.id}) }}"
+                                  onsubmit="return confirm('Annuler cette demande ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('time_off' ~ item.id) }}">
+                                <input type="hidden" name="back" value="{{ back }}">
+                                <button class="btn btn-sm btn-outline-secondary" title="Annuler" aria-label="Annuler">
+                                    <i class="fa-solid fa-ban"></i>
+                                </button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="{{ with_category ? 6 : 5 }}" class="text-center py-5 text-muted">
+                        <i class="fa-regular fa-folder-open fs-2 mb-3 d-block mx-auto"></i>
+                        Aucune demande.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

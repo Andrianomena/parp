@@ -1,0 +1,26 @@
+{# Mise en page des pages « Mon compte » (réutilise la mise en page de la GED, avec son propre menu). #}
+{% extends 'ged/base.html.twig' %}
+
+{% block sidebar %}
+    {% set route_name = app.request.attributes.get('_route') %}
+    <div class="sidebar-header">
+        <h1><i class="fa-solid fa-user"></i> Mon compte</h1>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Compte</div>
+            <a href="{{ path('account_profile') }}" class="sidebar-link{{ route_name == 'account_profile' ? ' active' }}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-id-card"></i></span>
+                <span class="sidebar-link__label">Profil</span>
+            </a>
+            <a href="{{ path('account_settings') }}" class="sidebar-link{{ route_name == 'account_settings' ? ' active' }}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-gear"></i></span>
+                <span class="sidebar-link__label">Paramètres</span>
+            </a>
+            <a href="#" class="sidebar-link" data-controller="toggleable" data-toggleable-url-value="{{ url('security_logout') }}" data-action="click->toggleable#goTo">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                <span class="sidebar-link__label">Déconnexion</span>
+            </a>
+        </div>
+    </nav>
+{% endblock %}

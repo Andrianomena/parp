@@ -1,0 +1,45 @@
+{# Versions. Variables : doc, versions, currentVersion, can, token, ext #}
+<div class="ged-card" id="versions">
+    <div class="ged-card__head">
+        <span><i class="fa-solid fa-code-branch"></i> Versions</span>
+        <span class="ged-badge ged-badge--info">version actuelle : v{{ currentVersion }}</span>
+    </div>
+
+    <ul class="ged-files">
+        <li>
+            <i class="fa-solid fa-file-circle-check ged-files__icon" style="color: var(--ged-success)"></i>
+            <div class="ged-files__body">
+                <strong>v{{ currentVersion }} — actuelle</strong>
+                <div class="ged-muted ged-small">{{ doc.fileSize|ged_size }} · {{ (doc.updatedAt ?? doc.createdAt)|date('d/m/Y H:i') }}</div>
+            </div>
+            <a href="{{ path('ged_documents_file', {id: doc.id, download: 1}) }}" class="ged-btn ged-btn--sm" data-turbo="false" title="Télécharger"><i class="fa-solid fa-download"></i></a>
+        </li>
+        {% for v in versions %}
+            <li>
+                <i class="fa-solid fa-file ged-files__icon"></i>
+                <div class="ged-files__body">
+                    <strong>v{{ v.versionNumber }}</strong>
+                    {% if v.comment %}<span class="ged-muted"> — {{ v.comment }}</span>{% endif %}
+                    <div class="ged-muted ged-small">{{ v.fileSize|ged_size }} · remplacée le {{ v.createdAt|date('d/m/Y H:i') }}{% if v.createdBy %} par {{ v.createdBy.email }}{% endif %}</div>
+                </div>
+                <a href="{{ path('ged_documents_version_file', {id: doc.id, versionId: v.id}) }}" class="ged-btn ged-btn--sm" data-turbo="false" title="Télécharger"><i class="fa-solid fa-download"></i></a>
+                {% if can.edit %}
+                    <form method="post" action="{{ path('ged_documents_version_restore', {id: doc.id, versionId: v.id}) }}" data-turbo="false"
+                          onsubmit="return confirm('Restaurer la version {{ v.versionNumber }} ? Le fichier actuel sera conservé comme nouvelle version.');">
+                        <input type="hidden" name="_token" value="{{ token }}">
+                        <button type="submit" class="ged-btn ged-btn--sm" title="Restaurer cette version"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                    </form>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if can.edit %}
+        <form method="post" action="{{ path('ged_documents_version_add', {id: doc.id}) }}" enctype="multipart/form-data" class="ged-upload" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.xls,.xlsx,.odt,.ods,.ppt,.pptx,.txt">
+            <input type="text" name="comment" maxlength="255" placeholder="Commentaire (ex. : version corrigée)">
+            <button type="submit" class="ged-btn ged-btn--sm ged-btn--primary"><i class="fa-solid fa-upload"></i> Nouvelle version</button>
+        </form>
+    {% endif %}
+</div>

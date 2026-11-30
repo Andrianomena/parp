@@ -1,0 +1,78 @@
+{% extends 'grh/base.html.twig' %}
+
+{% block title %}Modifier un département - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex align-items-center justify-content-between">
+    <h1>Modifier un département</h1>
+    <a href="{{ path('grh_departments_index') }}" class="btn btn-dark"><i class="fa fa-arrow-left me-1"></i> Retour à la liste</a>
+</div>
+
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 mb-0 fw-bold">
+                <i class="fa-solid fa-building me-2 text-primary"></i>
+                Informations générales
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.name) }}
+                </div>
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.abbreviation) }}
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-check">
+                        {{ form_widget(form.strategic, {'attr': {'class': 'form-check-input'}}) }}
+                        {{ form_label(form.strategic, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-check">
+                        {{ form_widget(form.active, {'attr': {'class': 'form-check-input'}}) }}
+                        {{ form_label(form.active, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 mb-0 fw-bold">
+                <i class="fa-solid fa-user-tie me-2 text-primary"></i>
+                Personnes clés
+            </h2>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.manager) }}
+                </div>
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.secretary) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-footer bg-white d-flex justify-content-between">
+            <a href="{{ path('grh_departments_index') }}"
+               class="btn btn-dark">
+                Annuler
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-circle-check me-1"></i>
+                Enregistrer le département
+            </button>
+        </div>
+    </div>
+{{ form_end(form) }}
+{% endblock %}

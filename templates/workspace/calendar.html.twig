@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon agenda - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div>
+        <h1>Mon agenda</h1>
+        <p class="text-muted mb-0">Congés, permissions et absences.</p>
+    </div>
+
+    <div class="btn-group" role="group" aria-label="Périmètre">
+        {% for key, label in scopes %}
+            <a href="{{ path('my_calendar', {scope: key, month: month|date('Y-m')}) }}"
+               class="btn btn-sm {{ scope == key ? 'btn-dark' : 'btn-outline-dark' }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+{{ include('grh/calendar/_grid.html.twig', {nav_route: 'my_calendar', nav_query: {scope: scope}, link_events: false}) }}
+{% endblock %}

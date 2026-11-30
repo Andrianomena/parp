@@ -1,0 +1,26 @@
+{# Progression du dossier en trois étapes #}
+<ol class="list-unstyled d-flex align-items-start mb-4" aria-label="Progression du dossier">
+    {% for step in steps %}
+        {% set n = loop.index %}
+        {% set state = n < stepIndex ? 'done' : (n == stepIndex ? 'current' : 'todo') %}
+        <li class="text-center flex-fill"{% if state == 'current' %} aria-current="step"{% endif %}>
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle border border-2 p-3
+                {{ state == 'done' ? 'bg-success border-success text-white' }}
+                {{ state == 'current' ? 'bg-' ~ tone ~ ' border-' ~ tone ~ ' text-' ~ toneContrast }}
+                {{ state == 'todo' ? 'bg-body border-secondary-subtle text-secondary' }}">
+                <i class="fa-solid {{ state == 'done' ? 'fa-check' : step.icon }}" aria-hidden="true"></i>
+            </span>
+            <div class="small mt-2 {{ state == 'todo' ? 'text-secondary' : 'fw-semibold' }}">
+                {{ step.label }}
+                {% if state == 'done' %}<span class="visually-hidden">(terminé)</span>{% endif %}
+                {% if state == 'current' %}<span class="visually-hidden">(étape actuelle)</span>{% endif %}
+            </div>
+        </li>
+
+        {% if not loop.last %}
+            <li class="flex-grow-1 px-2 mt-4" aria-hidden="true">
+                <div class="border-top border-2 {{ n < stepIndex ? 'border-success' : 'border-secondary-subtle' }}"></div>
+            </li>
+        {% endif %}
+    {% endfor %}
+</ol>

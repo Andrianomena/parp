@@ -1,0 +1,149 @@
+{% extends 'grh/base.html.twig' %}
+
+{% block title %}{{ department }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex align-items-center justify-content-between">
+    <h1>{{ department.name }}</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('grh_departments_edit', {id: department.id}) }}" class="btn btn-primary"><i class="fa fa-edit"></i> Modifier</a>
+
+        <form method="post"
+              action="{{ path('grh_departments_delete', {id: department.id}) }}"
+              onsubmit="return confirm('Voulez-vous vraiment supprimer ce département ?');">
+            <input type="hidden" name="_token"
+                   value="{{ csrf_token('delete' ~ department.id) }}">
+
+            <button type="submit"
+                    class="btn btn-outline-danger"
+                    title="Supprimer"
+                    aria-label="Supprimer le département">
+                <i class="fa-solid fa-trash"></i> Supprimer
+            </button>
+        </form>
+
+        <a href="{{ path('grh_departments_index') }}" class="btn btn-dark"><i class="fa fa-arrow-left"></i> Retour</a>
+    </div>
+</div>
+
+<div class="row g-4 mt-3">
+    <div class="col-12 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="fa-solid fa-info-circle me-2 text-primary"></i>
+                    Informations générales
+                </h2>
+            </div>
+            <div class="card-body">
+                <dl class="row small">
+                    <dt class="col-sm-4 text-muted">Nom</dt>
+                    <dd class="col-sm-8">{{ department.name }}</dd>
+
+                    <dt class="col-sm-4 text-muted">Abréviation</dt>
+                    <dd class="col-sm-8">
+                        {% if department.abbreviation %}
+                            <span class="badge text-bg-secondary">{{ department.abbreviation }}</span>
+                        {% else %}
+                            <span class="text-muted">Non définie</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Stratégique</dt>
+                    <dd class="col-sm-8">
+                        {% if department.strategic %}
+                            <span class="badge text-bg-success">Oui</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Non</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Actif</dt>
+                    <dd class="col-sm-8">
+                        {% if department.active %}
+                            <span class="badge text-bg-success">Oui</span>
+                        {% else %}
+                            <span class="badge text-bg-secondary">Non</span>
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="fa-solid fa-users me-2 text-primary"></i>
+                    Personnes clés
+                </h2>
+            </div>
+            <div class="card-body">
+                <dl class="row small">
+                    <dt class="col-sm-4 text-muted">Responsable (manager)</dt>
+                    <dd class="col-sm-8">
+                        {% if department.manager %}
+                            {{ department.manager }}
+                        {% else %}
+                            <span class="text-muted">Non assigné</span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Secrétaire</dt>
+                    <dd class="col-sm-8">
+                        {% if department.secretary %}
+                            {{ department.secretary }}
+                        {% else %}
+                            <span class="text-muted">Non assigné</span>
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold">
+            <i class="fa-solid fa-users me-2 text-primary"></i>
+            Employés du département
+        </h2>
+        <span class="badge text-bg-light">{{ department.employees|length }}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Employé</th>
+                    <th>Poste</th>
+                    <th class="text-end pe-3"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employee in department.employees %}
+                    <tr>
+                        <td class="ps-3">{{ employee }}</td>
+                        <td>{{ employee.position ?: 'Non défini' }}</td>
+                        <td class="text-end pe-3">
+                            <a href="{{ path('grh_employees_show', {id: employee.id}) }}"
+                               class="btn btn-sm btn-outline-secondary"
+                               aria-label="Consulter l'employé">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center py-5 text-muted">
+                            <i class="fa-regular fa-user fs-2 mb-3 d-block mx-auto"></i>
+                            Aucun employé dans ce département.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

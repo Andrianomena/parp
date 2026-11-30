@@ -1,0 +1,153 @@
+{% extends "base.html.twig" %}
+
+{% block sidebar %}
+<div class="sidebar-header">
+    <h1><i class="fa fa-warehouse"></i> Gestion logistique</h1>
+</div>
+
+<nav class="sidebar-nav">
+    {# ACCUEIL #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Accueil</div>
+
+        <a href="{{ url('logistique_index') }}" class="sidebar-link{% if route_name == 'logistique_index' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-gauge-high"></i>
+            </span>
+            <span class="sidebar-link__label">Tableau de bord</span>
+        </a>
+    </div>
+
+    {# DEMANDES #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Demandes</div>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-inbox"></i>
+            </span>
+            <span class="sidebar-link__label">Demandes de matériel</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-clipboard-check"></i>
+            </span>
+            <span class="sidebar-link__label">Demandes à valider</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-truck-ramp-box"></i>
+            </span>
+            <span class="sidebar-link__label">Livraisons et distributions</span>
+        </a>
+    </div>
+
+    {# STOCKS #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Stocks & fournitures</div>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-boxes-stacked"></i>
+            </span>
+            <span class="sidebar-link__label">État des stocks</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-box"></i>
+            </span>
+            <span class="sidebar-link__label">Articles et fournitures</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-warehouse"></i>
+            </span>
+            <span class="sidebar-link__label">Magasins et entrepôts</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+            </span>
+            <span class="sidebar-link__label">Mouvements de stock</span>
+        </a>
+    </div>
+
+    {# MOBILIER #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Mobilier & équipements</div>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-chair"></i>
+            </span>
+            <span class="sidebar-link__label">Mobilier</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-computer"></i>
+            </span>
+            <span class="sidebar-link__label">Équipements</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-people-carry-box"></i>
+            </span>
+            <span class="sidebar-link__label">Attributions</span>
+        </a>
+    </div>
+
+    {# IMMOBILISATIONS #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Immobilisations</div>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-cubes-stacked"></i>
+            </span>
+            <span class="sidebar-link__label">Registre des immobilisations</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+            </span>
+            <span class="sidebar-link__label">Maintenance</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-file-invoice"></i>
+            </span>
+            <span class="sidebar-link__label">Réformes et sorties</span>
+        </a>
+    </div>
+
+    {# SUIVI #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Suivi & rapports</div>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </span>
+            <span class="sidebar-link__label">Historique des opérations</span>
+        </a>
+
+        <a href="" class="sidebar-link">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-chart-column"></i>
+            </span>
+            <span class="sidebar-link__label">Rapports logistiques</span>
+        </a>
+    </div>
+</nav>
+{% endblock %}
+
+{% block body %}{% endblock %}

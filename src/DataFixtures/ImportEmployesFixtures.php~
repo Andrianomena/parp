@@ -1,0 +1,514 @@
+<?php
+
+namespace App\DataFixtures;
+
+use App\Entity\Department;
+use App\Entity\Employee;
+use App\Entity\Person;
+use App\Enum\BadgeColorEnum;
+use App\Enum\BadgeStatusEnum;
+use App\Enum\EducationLevelEnum;
+use App\Enum\GenderEnum;
+use App\Enum\MaritalStatusEnum;
+use App\Enum\UserStatusEnum;
+use DateTimeImmutable;
+use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
+use Doctrine\DBAL\Connection;
+use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Persistence\ObjectManager;
+use Throwable;
+
+class ImportEmployesFixtures extends Fixture implements FixtureGroupInterface
+{
+    private Connection $legacyConnection;
+
+    public function __construct(
+        private readonly ManagerRegistry $doctrine,
+    ) {
+        $this->legacyConnection = $this->doctrine->getConnection('legacy');
+    }
+
+    /**
+     * Permet de lancer uniquement cette fixture et ses dépendances.
+     */
+    public static function getGroups(): array
+    {
+        return ['import_employes'];
+    }
+
+    /**
+     * Les départements doivent exister avant l'import des employés.
+     */
+    public function getDependencies(): array
+    {
+        return [
+            DepartmentFixtures::class,
+        ];
+    }
+
+    public function load(ObjectManager $manager): void
+    {
+        /*
+         * 1. Charger les départements de l'ancienne base.
+         *
+         * L'ancien departement_id ne correspond pas nécessairement
+         * à l'identifiant du département dans Symfony.
+         */
+        $legacyDepartments = $this->legacyConnection
+            ->createQueryBuilder()
+            ->select('id', 'abreviation')
+            ->from('departements')
+            ->fetchAllAssociative();
+
+        $legacyDepartmentAbbreviations = [];
+
+        foreach ($legacyDepartments as $legacyDepartment) {
+            $id = (int) $legacyDepartment['id'];
+
+            $abbreviation = $this->normalizeAbbreviation(
+                $legacyDepartment['abreviation'] ?? null
+            );
+
+            if ($abbreviation !== null) {
+                $legacyDepartmentAbbreviations[$id] = $abbreviation;
+            }
+        }
+
+        /*
+         * 2. Indexer les départements Symfony par abréviation.
+         */
+        $departmentRepository = $manager->getRepository(Department::class);
+
+        $departmentByAbbreviation = [];
+
+        foreach ($departmentRepository->findAll() as $department) {
+            $abbreviation = $this->normalizeAbbreviation(
+                $department->getAbbreviation()
+            );
+
+            if ($abbreviation !== null) {
+                $departmentByAbbreviation[$abbreviation] = $department;
+            }
+        }
+
+        /*
+         * 3. Lire les employés de l'ancienne base.
+         */
+        $rows = $this->legacyConnection
+            ->createQueryBuilder()
+            ->select('*')
+            ->from('employes')
+            ->orderBy('id', 'ASC')
+            ->fetchAllAssociative();
+
+        if ($rows === []) {
+            echo "Aucun employé trouvé dans la base legacy.\n";
+
+            return;
+        }
+
+        /*
+         * Index pour retrouver les personnes et les employés
+         * pendant la création des relations.
+         */
+        $employeesByLegacyId = [];
+        $personsByCin = [];
+        $rowsByLegacyId = [];
+
+        $imported = 0;
+        $unmatchedDepartments = 0;
+
+        /*
+         * 4. Premier passage : créer Person et Employee.
+         */
+        foreach ($rows as $row) {
+            $legacyId = (int) $row['id'];
+
+            $rowsByLegacyId[$legacyId] = $row;
+
+            /*
+             * Création de la personne.
+             */
+            $person = new Person();
+
+            $person
+                ->setLastName(
+                    trim((string) ($row['nom'] ?? ''))
+                )
+                ->setFirstName(
+                    $this->nullableString($row['prenom'] ?? null)
+                )
+                ->setGender(
+                    $this->gender($row['sexe'] ?? null)
+                )
+                ->setBirthDate(
+                    $this->date($row['date_de_naissance'] ?? null)
+                )
+                ->setBirthPlace(
+                    $this->nullableString($row['lieu_de_naissance'] ?? null)
+                )
+                ->setIdentityDocumentNumber(
+                    $this->nullableString($row['numero_cin'] ?? null)
+                )
+                ->setIdentityDocumentDate(
+                    $this->date($row['date_cin'] ?? null)
+                )
+                ->setIdentityDocumentPlace(
+                    $this->nullableString($row['lieu_cin'] ?? null)
+                )
+                ->setDuplicateIdentityDocumentDate(
+                    $this->date($row['date_dupl_cin'] ?? null)
+                )
+                ->setDuplicateIdentityDocumentPlace(
+                    $this->nullableString($row['lieu_dupl_cin'] ?? null)
+                )
+                ->setPhone(
+                    $this->nullableString($row['telephone'] ?? null)
+                )
+                ->setAddress(
+                    $this->nullableString($row['adresse'] ?? null)
+                )
+                ->setEmail(
+                    $this->nullableString($row['email'] ?? null)
+                )
+                ->setPhoto(
+                    $this->blobValue($row['photo'] ?? null)
+                )
+                ->setPhotoType(
+                    $this->nullableString($row['photo_type'] ?? null)
+                )
+                ->setCreatedAt(
+                    $this->dateTime($row['created_at'] ?? null)
+                );
+
+            $personUpdatedAt = $this->date(
+                $row['updated_at'] ?? null
+            );
+
+            if ($personUpdatedAt !== null) {
+                $person->setUpdatedAt($personUpdatedAt);
+            }
+
+            $manager->persist($person);
+
+            /*
+             * Création de l'employé.
+             *
+             * Employee hérite de User.
+             */
+            $employee = new Employee();
+
+            $employee
+                ->setPerson($person)
+                ->setCode(
+                    trim((string) ($row['code'] ?? ''))
+                )
+                ->setQr(
+                    $this->blobValue($row['qr'] ?? null)
+                )
+                ->setSerialNumber(
+                    $this->nullableInt($row['numero_de_serie'] ?? null)
+                )
+                ->setBadgeColor(
+                    $this->badgeColor($row['badge_couleur'] ?? null)
+                )
+                ->setBadgeStatus(
+                    $this->badgeStatus($row['badge_statut'] ?? null)
+                )
+                ->setPosition(
+                    $this->nullableString($row['fonction'] ?? null)
+                )
+                ->setAdministrationEntryDate(
+                    $this->date($row['date_entree_admin'] ?? null)
+                )
+                ->setPrmEntryDate(
+                    $this->date($row['date_entree_prm'] ?? null)
+                )
+                ->setEducationLevel(
+                    $this->educationLevel($row['niveau_d_etude'] ?? null)
+                )
+                ->setMaritalStatus(
+                    $this->maritalStatus(
+                        $row['situation_matrimoniale'] ?? null
+                    )
+                )
+                ->setEmergencyContact(
+                    $this->nullableString(
+                        $row['personne_a_parvenir'] ?? null
+                    )
+                )
+                ->setSpouseEmployee(
+                    $this->toBool($row['conjoint_emp'] ?? false)
+                )
+                ->setNotes(
+                    $this->nullableString($row['observations'] ?? null)
+                )
+                ->setEmail(
+                    $this->nullableString($row['email'] ?? null)
+                )
+                ->setPassword(
+                    $this->nullableString($row['mot_de_passe'] ?? null)
+                )
+                ->setStatus(
+                    $this->userStatus($row['statut'] ?? null)
+                )
+                ->setCreatedAt(
+                    $this->dateTime($row['created_at'] ?? null)
+                );
+
+            $employeeUpdatedAt = $this->date(
+                $row['updated_at'] ?? null
+            );
+
+            if ($employeeUpdatedAt !== null) {
+                $employee->setUpdatedAt($employeeUpdatedAt);
+            }
+
+            /*
+             * 5. Associer le département par son abréviation.
+             */
+            $legacyDepartmentId = $this->nullableInt(
+                $row['departement_id'] ?? null
+            );
+
+            if ($legacyDepartmentId !== null) {
+                $abbreviation =
+                    $legacyDepartmentAbbreviations[$legacyDepartmentId]
+                    ?? null;
+
+                if (
+                    $abbreviation !== null
+                    && isset($departmentByAbbreviation[$abbreviation])
+                ) {
+                    $employee->setDepartment(
+                        $departmentByAbbreviation[$abbreviation]
+                    );
+                } else {
+                    ++$unmatchedDepartments;
+
+                    echo sprintf(
+                        "Département non retrouvé : employé %s, ancien departement_id=%s, abréviation=%s\n",
+                        $row['code'] ?? '(code absent)',
+                        $legacyDepartmentId,
+                        $abbreviation ?? '(inconnue)'
+                    );
+                }
+            }
+
+            $manager->persist($employee);
+
+            $employeesByLegacyId[$legacyId] = $employee;
+
+            /*
+             * Indexer la personne par CIN pour retrouver
+             * les conjoints au deuxième passage.
+             */
+            $cin = $this->nullableString(
+                $row['numero_cin'] ?? null
+            );
+
+            if ($cin !== null) {
+                $personsByCin[$cin] = $person;
+            }
+
+            ++$imported;
+        }
+
+        /*
+         * Enregistrer les personnes et les employés avant
+         * de créer les relations entre employés et conjoints.
+         */
+        $manager->flush();
+
+        /*
+         * 6. Deuxième passage : associer les conjoints.
+         *
+         * conjoint_num_cin contient le CIN du conjoint.
+         */
+        foreach ($rowsByLegacyId as $legacyId => $row) {
+            $employee = $employeesByLegacyId[$legacyId];
+
+            $spouseCin = $this->nullableString(
+                $row['conjoint_num_cin'] ?? null
+            );
+
+            if ($spouseCin === null) {
+                continue;
+            }
+
+            $spouse = $personsByCin[$spouseCin] ?? null;
+
+            if (
+                $spouse !== null
+                && $spouse !== $employee->getPerson()
+            ) {
+                $employee->setSpouse($spouse);
+            }
+        }
+
+        $manager->flush();
+
+        echo sprintf(
+            "Import terminé : %d employés traités ; %d département(s) non associé(s).\n",
+            $imported,
+            $unmatchedDepartments
+        );
+    }
+
+    private function normalizeAbbreviation(mixed $value): ?string
+    {
+        $value = $this->nullableString($value);
+
+        if ($value === null) {
+            return null;
+        }
+
+        return mb_strtoupper($value);
+    }
+
+    private function nullableString(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $value = trim((string) $value);
+
+        return $value === '' ? null : $value;
+    }
+
+    private function nullableInt(mixed $value): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return (int) $value;
+    }
+
+    private function toBool(mixed $value): bool
+    {
+        return in_array(
+            $value,
+            [true, 1, '1', 'true', 'yes'],
+            true
+        );
+    }
+
+    private function blobValue(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (is_resource($value)) {
+            $content = stream_get_contents($value);
+
+            return $content === false ? null : $content;
+        }
+
+        return (string) $value;
+    }
+
+    private function date(mixed $value): ?DateTimeImmutable
+    {
+        $value = $this->nullableString($value);
+
+        if (
+            $value === null
+            || str_starts_with($value, '0000-00-00')
+        ) {
+            return null;
+        }
+
+        try {
+            return new DateTimeImmutable($value);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private function dateTime(mixed $value): DateTimeImmutable
+    {
+        return $this->date($value) ?? new DateTimeImmutable();
+    }
+
+    private function gender(mixed $value): ?GenderEnum
+    {
+        return match (strtolower((string) $value)) {
+            'male' => GenderEnum::MALE,
+            'female' => GenderEnum::FEMALE,
+            default => null,
+        };
+    }
+
+    private function badgeColor(mixed $value): BadgeColorEnum
+    {
+        return match (strtolower((string) $value)) {
+            'green' => BadgeColorEnum::GREEN,
+            'blue' => BadgeColorEnum::BLUE,
+            'red' => BadgeColorEnum::RED,
+            default => BadgeColorEnum::GREEN,
+        };
+    }
+
+    private function badgeStatus(mixed $value): BadgeStatusEnum
+    {
+        return match (strtolower((string) $value)) {
+            'attribue', 'assigned' => BadgeStatusEnum::ASSIGNED,
+            'perdu', 'lost' => BadgeStatusEnum::LOST,
+            'inactif', 'inactive' => BadgeStatusEnum::INACTIVE,
+            'maintenance' => BadgeStatusEnum::MAINTENANCE,
+            'available' => BadgeStatusEnum::AVAILABLE,
+            'out_of_service' => BadgeStatusEnum::OUT_OF_SERVICE,
+            default => BadgeStatusEnum::ASSIGNED,
+        };
+    }
+
+    private function educationLevel(
+        mixed $value
+    ): ?EducationLevelEnum {
+        return match (strtolower((string) $value)) {
+            'none' => EducationLevelEnum::NONE,
+            'cepe' => EducationLevelEnum::CEPE,
+            'bepc' => EducationLevelEnum::BEPC,
+            'bac' => EducationLevelEnum::BAC,
+            'bac_1' => EducationLevelEnum::BAC_1,
+            'bac_2' => EducationLevelEnum::BAC_2,
+            'bac_3' => EducationLevelEnum::BAC_3,
+            'bac_4' => EducationLevelEnum::BAC_4,
+            'bac_5' => EducationLevelEnum::BAC_5,
+            'licence' => EducationLevelEnum::LICENCE,
+            'master' => EducationLevelEnum::MASTER,
+            'doctorat', 'doctorate' => EducationLevelEnum::DOCTORATE,
+            'professeur', 'professor' => EducationLevelEnum::PROFESSOR,
+            default => null,
+        };
+    }
+
+    private function maritalStatus(
+        mixed $value
+    ): ?MaritalStatusEnum {
+        return match (strtolower((string) $value)) {
+            'celibataire', 'single' => MaritalStatusEnum::SINGLE,
+            'marie', 'married' => MaritalStatusEnum::MARRIED,
+            'divorce', 'divorced' => MaritalStatusEnum::DIVORCED,
+            'veuf', 'veuve', 'widowed' => MaritalStatusEnum::WIDOWED,
+            default => null,
+        };
+    }
+
+    private function userStatus(mixed $value): UserStatusEnum
+    {
+        /*
+         * À confirmer selon la signification du statut
+         * dans l'ancienne application CodeIgniter.
+         *
+         * Hypothèse : 1 = actif, 0 = inactif.
+         */
+        return (int) $value === 1
+            ? UserStatusEnum::ACTIVE
+            : UserStatusEnum::INACTIVE;
+    }
+}

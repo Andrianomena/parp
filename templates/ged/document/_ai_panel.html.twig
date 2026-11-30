@@ -1,0 +1,132 @@
+{# Panneau IA de la fiche. Variables : doc, insight, can, token, aiQuestion, aiAnswer, aiError #}
+<div class="ged-card ged-ai" id="ia">
+    <div class="ged-card__head">
+        <span><i class="fa-solid fa-wand-magic-sparkles"></i> Assistant IA</span>
+        {% if insight %}
+            <span class="ged-muted ged-small">{{ insight.model }} · {{ insight.createdAt|date('d/m/Y H:i') }}</span>
+        {% endif %}
+    </div>
+
+    {% if not can.ai %}
+        <div class="ged-card__body ged-muted">L'IA est désactivée sur ce serveur (GED_AI_ENABLED=0).</div>
+    {% else %}
+        <div class="ged-card__body">
+            {% if insight and insight.summary %}
+                <h3 class="ged-ai__title">Résumé</h3>
+                <p class="ged-ai__summary">{{ insight.summary|nl2br }}</p>
+            {% elseif doc.ocrContent %}
+                <p class="ged-muted">Le texte du document est disponible. Lancez l'analyse pour obtenir un résumé et des suggestions de classement.</p>
+            {% else %}
+                <p class="ged-muted">Le texte de ce document n'a pas encore été lu. L'analyse commencera par l'extraire (OCR si c'est un scan).</p>
+            {% endif %}
+
+            {% if aiPending %}
+                <div class="ged-ai__pending">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <div>
+                        <strong>Traitement en cours en arrière-plan…</strong>
+                        <div class="ged-small ged-muted">
+                            Demandé à {{ aiPending|date('H:i') }}. La page se met à jour automatiquement.
+                            {% if aiPending < date('-5 minutes') %}
+                                <br><span style="color: var(--ged-warning);">Toujours en attente après 5 minutes : vérifiez que le worker est lancé (php bin/console messenger:consume async).</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <script>setTimeout(function () { window.location.reload(); }, 15000);</script>
+            {% else %}
+                {% if aiLastError %}
+                    <div class="ged-alert" style="margin: 12px 0 0;"><i class="fa-solid fa-triangle-exclamation"></i> Dernière analyse échouée : {{ aiLastError }}</div>
+                {% endif %}
+                <div class="ged-actions" style="margin-top: 12px;">
+                    <form method="post" action="{{ path('ged_ai_analyze', {id: doc.id}) }}" data-turbo="false"
+                          onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='<i class=&quot;fa-solid fa-spinner fa-spin&quot;></i> {{ aiAsync ? 'Envoi…' : 'Analyse en cours… (1 à 3 min)' }}';">
+                        <input type="hidden" name="_token" value="{{ token }}">
+                        <button type="submit" class="ged-btn ged-btn--primary">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> {{ insight ? 'Relancer l\'analyse' : 'Analyser avec l\'IA' }}
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if insight %}
+            <div class="ged-action-block">
+                <h3>
+                    Suggestions de classement
+                    {% if insight.confidence is not null %}
+                        <span class="ged-badge {{ insight.confidence >= 75 ? 'ged-badge--validated' : (insight.confidence >= 50 ? 'ged-badge--pending' : 'ged-badge--rejected') }}">confiance {{ insight.confidence }} %</span>
+                    {% endif %}
+                </h3>
+
+                {% set rows = [] %}
+                {% if insight.suggestedTitle %}{% set rows = rows|merge([{key: 'title', label: 'Titre', value: insight.suggestedTitle, current: doc.title}]) %}{% endif %}
+                {% if insight.suggestedReference %}{% set rows = rows|merge([{key: 'reference', label: 'Référence', value: insight.suggestedReference, current: doc.reference ?: '—'}]) %}{% endif %}
+                {% if insight.suggestedDate %}{% set rows = rows|merge([{key: 'date', label: 'Date du document', value: insight.suggestedDate|date('d/m/Y'), current: doc.documentDate ? doc.documentDate|date('d/m/Y') : '—'}]) %}{% endif %}
+                {% if insight.suggestedSubject %}{% set rows = rows|merge([{key: 'subject', label: 'Objet', value: insight.suggestedSubject, current: doc.subject ?: '—'}]) %}{% endif %}
+                {% if insight.suggestedType %}{% set rows = rows|merge([{key: 'type', label: 'Type', value: insight.suggestedType == 'other' and insight.suggestedTypeOther ? 'Autre — ' ~ insight.suggestedTypeOther : insight.suggestedType|ged_type, current: doc.typeLabel}]) %}{% endif %}
+                {% if insight.suggestedDepartment %}{% set rows = rows|merge([{key: 'department', label: 'Entité', value: insight.suggestedDepartment.name, current: doc.department.name ?? '—'}]) %}{% endif %}
+                {% if insight.suggestedMailAction %}{% set rows = rows|merge([{key: 'mail_action', label: 'Destination', value: insight.suggestedMailAction.label, current: doc.mailAction ? doc.mailAction.label : '—'}]) %}{% endif %}
+                {% if insight.suggestedKeywords %}{% set rows = rows|merge([{key: 'keywords', label: 'Mots-clés', value: insight.suggestedKeywords, current: doc.keywords ?: '—'}]) %}{% endif %}
+
+                {% if rows is empty %}
+                    <p>L'IA n'a pas pu proposer de classement pour ce document.</p>
+                {% elseif can.edit %}
+                    <form method="post" action="{{ path('ged_ai_apply', {id: doc.id}) }}" data-turbo="false">
+                        <input type="hidden" name="_token" value="{{ token }}">
+                        <table class="ged-ai__table">
+                            {% for row in rows %}
+                                <tr>
+                                    <td><input type="checkbox" name="fields[]" value="{{ row.key }}" id="ai_{{ row.key }}" {{ row.value != row.current ? 'checked' }}></td>
+                                    <td><label for="ai_{{ row.key }}"><strong>{{ row.label }}</strong></label></td>
+                                    <td>{{ row.value }}{% if row.value != row.current %}<div class="ged-muted ged-small">actuel : {{ row.current }}</div>{% endif %}</td>
+                                </tr>
+                            {% endfor %}
+                            {% if insight.summary and not doc.description %}
+                                <tr>
+                                    <td><input type="checkbox" name="fields[]" value="summary" id="ai_summary" checked></td>
+                                    <td colspan="2"><label for="ai_summary">Copier le résumé dans la description</label></td>
+                                </tr>
+                            {% endif %}
+                            {% if insight.suggestedDepartment %}
+                                <tr>
+                                    <td><input type="checkbox" name="add_step" value="1" id="ai_step" {{ steps is empty ? 'checked' }}></td>
+                                    <td colspan="2"><label for="ai_step">Ajouter « {{ insight.suggestedDepartment.name }} » comme étape du circuit</label></td>
+                                </tr>
+                            {% endif %}
+                        </table>
+                        <button type="submit" class="ged-btn ged-btn--success" style="margin-top: 10px;"><i class="fa-solid fa-check"></i> Appliquer la sélection</button>
+                    </form>
+                {% else %}
+                    <table class="ged-ai__table">
+                        {% for row in rows %}
+                            <tr><td><strong>{{ row.label }}</strong></td><td>{{ row.value }}</td></tr>
+                        {% endfor %}
+                    </table>
+                    <p class="ged-small" style="margin-top:8px;">Les suggestions ne peuvent être appliquées que sur un brouillon, par son auteur ou un administrateur.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="ged-action-block">
+            <h3>Poser une question sur ce document</h3>
+            <form method="post" action="{{ path('ged_ai_ask', {id: doc.id}) }}#ia" data-turbo="false" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='<i class=&quot;fa-solid fa-spinner fa-spin&quot;></i> Réflexion…';">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <div class="ged-ai__ask">
+                    <input type="text" name="question" value="{{ aiQuestion }}" maxlength="1000" required
+                           placeholder="Ex. : Quel est le montant demandé ? Quelle est la date limite ?">
+                    <button type="submit" class="ged-btn ged-btn--primary"><i class="fa-solid fa-paper-plane"></i> Demander</button>
+                </div>
+            </form>
+            {% if aiError %}
+                <div class="ged-alert" style="margin: 10px 0 0;"><i class="fa-solid fa-triangle-exclamation"></i> {{ aiError }}</div>
+            {% endif %}
+            {% if aiAnswer %}
+                <div class="ged-ai__answer">
+                    <div class="ged-small ged-muted"><i class="fa-solid fa-robot"></i> Réponse de l'IA (à vérifier dans le document){% if aiAnswerInfo is defined and aiAnswerInfo and aiAnswerInfo.partial %} — d'après {{ aiAnswerInfo.used }} passage{{ aiAnswerInfo.used > 1 ? 's' }} sur {{ aiAnswerInfo.total }}, choisis selon votre question{% endif %}</div>
+                    {{ aiAnswer|nl2br }}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

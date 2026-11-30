@@ -1,0 +1,35 @@
+{% extends 'reception_service/base.html.twig' %}
+{% block title %}Visite {{ visit.reference }} - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title">
+        <h1>Visite {{ visit.reference }}</h1>
+        <p class="text-muted">L’enregistrement des participants ne constitue pas une autorisation d’accès physique.</p>
+    </div>
+    <div class="card border-0 shadow-sm mb-4"><div class="card-body">
+        <p><strong>Objet :</strong> {{ visit.subject }}</p>
+        <p><strong>Hôte :</strong> {{ visit.host ? visit.host : 'Non désigné' }}</p>
+        <p><strong>Statut :</strong> {{ visit.status.label }}</p>
+        <p><strong>Date prévue :</strong> {{ visit.scheduledAt ? visit.scheduledAt|date('d/m/Y H:i') : 'Non renseignée' }}</p>
+        {% if visit.audienceRequest %}<p><strong>Demande :</strong> {{ visit.audienceRequest.reference }}
+            {% if visit.audienceRequest.requester and visit.audienceRequest.status in ['accepted', 'postponed'] %}
+                · <a href="{{ path('reception_audience_directory', {id: visit.audienceRequest.id}) }}">Vérifier et compléter les fiches annuaire</a>
+            {% endif %}</p>{% endif %}
+        <a class="btn btn-gray" href="{{ path('reception_visit_index') }}">Retour aux visites</a>
+    </div></div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <h2 class="h5 mb-0">Participants enregistrés</h2>
+            {% if canAdd and is_granted('ROLE_RECEPTION_SERVICE_EDIT') %}
+                <a class="btn btn-primary" href="{{ path('reception_visit_participant', {id: visit.id}) }}">Ajouter un participant</a>
+            {% endif %}
+        </div>
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Nom</th><th>Prénom(s) déclaré(s)</th><th>Pièce</th><th>Présence et badge</th><th></th></tr></thead>
+            <tbody>{% for participant in participants %}
+                <tr><td>{{ participant.person.lastName }}</td><td>{{ participant.firstName }}</td><td>{{ participant.person.identityDocumentType ? participant.person.identityDocumentType.label : 'Type non renseigné' }} — {{ participant.person.identityDocumentNumber }}</td>
+                <td>{% if participant.checkedInAt %}Arrivée : {{ participant.checkedInAt|date('d/m/Y H:i') }}<br>Badge : {{ participant.badgeAssignment.badge.code }} ({{ participant.badgeAssignment.status.label }}){% if participant.badgeAssignment.lossReason %}<br>Motif de perte : {{ participant.badgeAssignment.lossReason }}{% endif %}{% if participant.checkedOutAt %}<br>Départ : {{ participant.checkedOutAt|date('d/m/Y H:i') }}{% endif %}{% else %}Non arrivé{% endif %}</td>
+                <td class="text-end text-nowrap pe-3">{% if is_granted('ROLE_RECEPTION_SERVICE_EDIT') and canAdd %}{% if not participant.checkedInAt %}<a class="btn btn-sm btn-outline-secondary" href="{{ path('reception_presence_arrive', {id: participant.id}) }}" title="Arrivée" aria-label="Enregistrer l'arrivée"><i class="fa-solid fa-right-to-bracket"></i></a>{% elseif not participant.checkedOutAt %}<a class="btn btn-sm btn-outline-secondary" href="{{ path('reception_presence_depart', {id: participant.id}) }}" title="Départ" aria-label="Enregistrer le départ"><i class="fa-solid fa-right-from-bracket"></i></a>{% endif %}{% endif %}</td></tr>
+            {% else %}<tr><td colspan="5" class="text-center py-5 text-muted"><i class="fa-regular fa-user fs-2 mb-3 d-block mx-auto"></i>Aucun participant enregistré. Le demandeur d’une audience acceptée ou reportée est inscrit automatiquement. Les autres participants s’ajoutent ici.</td></tr>{% endfor %}</tbody>
+        </table></div>
+    </div>
+{% endblock %}

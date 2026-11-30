@@ -1,0 +1,89 @@
+{# Bloc de filtres de la liste des doléances #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{{ url('app_doleance_admin_list') }}">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-lg-6">
+                    <label for="q" class="form-label">Recherche</label>
+                    <input
+                        type="search"
+                        id="q"
+                        name="q"
+                        class="form-control"
+                        value="{{ filter.q }}"
+                        placeholder="Code de suivi, objet, nom du plaignant…"
+                    >
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <label for="status" class="form-label">Statut</label>
+                    <select id="status" name="status" class="form-select">
+                        <option value="">Tous les statuts</option>
+                        {% for statut in statuses %}
+                            <option value="{{ statut.value }}"{% if filter.status is same as(statut) %} selected{% endif %}>
+                                {{ statut.getLabel() }}
+                            </option>
+                        {% endfor %}
+                        <optgroup label="Regroupements">
+                            <option value="in_progress"{% if filter.statusGroup == 'in_progress' %} selected{% endif %}>
+                                En traitement (en cours + attente de pièces)
+                            </option>
+                            <option value="closed"{% if filter.statusGroup == 'closed' %} selected{% endif %}>
+                                Clôturées (traitées + rejetées)
+                            </option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <label for="type" class="form-label">Type de litige</label>
+                    <select id="type" name="type" class="form-select">
+                        <option value="">Tous les types</option>
+                        <option value="none"{% if filter.unqualified %} selected{% endif %}>Non qualifié</option>
+                        {% for typeLitige in types %}
+                            <option value="{{ typeLitige.value }}"{% if filter.type is same as(typeLitige) %} selected{% endif %}>
+                                {{ typeLitige.getLabel() }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-3 align-items-end mt-1">
+                <div class="col-6 col-lg-3">
+                    <label for="period" class="form-label">Période</label>
+                    <select id="period" name="period" class="form-select">
+                        <option value=""{% if filter.period is empty %} selected{% endif %}>Toutes les dates</option>
+                        <option value="7d"{% if filter.period == '7d' %} selected{% endif %}>7 derniers jours</option>
+                        <option value="30d"{% if filter.period == '30d' %} selected{% endif %}>30 derniers jours</option>
+                        <option value="month"{% if filter.period == 'month' %} selected{% endif %}>Ce mois-ci</option>
+                        <option value="12m"{% if filter.period == '12m' %} selected{% endif %}>12 derniers mois</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <label for="order" class="form-label">Tri par date</label>
+                    <select id="order" name="order" class="form-select">
+                        <option value="recent"{% if filter.order == 'recent' %} selected{% endif %}>Plus récentes</option>
+                        <option value="oldest"{% if filter.order == 'oldest' %} selected{% endif %}>Plus anciennes</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-lg-6 d-flex gap-2">
+                    <button type="submit" class="btn btn-green flex-grow-1">
+                        <i class="fa-solid fa-filter me-1"></i> Filtrer
+                    </button>
+
+                    {% if filter.hasFilters or filter.order == 'oldest' %}
+                        <a href="{{ url('app_doleance_admin_list') }}"
+                           class="btn btn-outline-secondary"
+                           title="Réinitialiser les filtres"
+                           aria-label="Réinitialiser les filtres">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

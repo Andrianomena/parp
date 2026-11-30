@@ -1,0 +1,6 @@
+{% extends 'gas/base.html.twig' %}
+{% block title %}Modifier le badge - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title"><h1>Modifier le badge {{ badge.code }}</h1><p class="text-muted">Un badge avec une attribution active ne peut pas être rendu disponible ni changer de couleur.</p></div>
+    {{ include('gas/badge/_form.html.twig', {button_label: 'Enregistrer'}) }}
+{% endblock %}

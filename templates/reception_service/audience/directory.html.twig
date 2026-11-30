@@ -1,0 +1,100 @@
+{% extends 'reception_service/base.html.twig' %}
+
+{% macro value(v) %}
+    {%- if v is null or v == '' -%}
+        <span class="text-muted">—</span>
+    {%- elseif v.timestamp is defined -%}
+        {{ v|date('d/m/Y') }}
+    {%- elseif v.label is defined -%}
+        {{ v.label }}
+    {%- else -%}
+        {{ v }}
+    {%- endif -%}
+{% endmacro %}
+
+{% block title %}Fiches annuaire {{ audience.reference }} - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title">
+        <h1>Fiches annuaire de la demande {{ audience.reference }}</h1>
+        <p class="text-muted">
+            Inscrites automatiquement à l’acceptation. Vérifiez-les avec la pièce présentée :
+            les champs vides peuvent être complétés, ceux déjà renseignés ne sont jamais écrasés.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0">Demandeur : {{ person.lastName }} {{ person.firstName }}</h2>
+            <p class="text-muted small mb-0">
+                {{ person.identityDocumentType ? person.identityDocumentType.label : 'Type de pièce non renseigné' }} — {{ person.identityDocumentNumber }}
+            </p>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light"><tr><th>Information</th><th>Fiche annuaire</th><th>Déclaré dans la demande</th></tr></thead>
+                <tbody>
+                {% for field, label in fields %}
+                    <tr>
+                        <th scope="row" class="fw-normal">{{ label }}</th>
+                        <td>{{ _self.value(personValues[field]) }}</td>
+                        <td>{{ _self.value(declared[field] ?? null) }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if personForm %}
+            {% form_theme personForm 'bootstrap_5_layout.html.twig' %}
+            <div class="card-body border-top">
+                <h3 class="h6">Compléter les champs vides</h3>
+                <p class="text-muted small">Préremplis avec les informations déclarées : corrigez-les d’après la pièce présentée avant d’enregistrer. Un champ laissé vide reste vide sur la fiche.</p>
+                {{ form_start(personForm) }}
+                    {{ form_errors(personForm) }}
+                    <div class="row g-3">
+                        {% for child in personForm %}
+                            <div class="col-md-6">{{ form_row(child) }}</div>
+                        {% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Compléter la fiche</button>
+                {{ form_end(personForm) }}
+            </div>
+        {% elseif personValues|filter(v => v is null or v == '')|length == 0 %}
+            <div class="card-body border-top text-muted small">Toutes les informations de la fiche sont renseignées.</div>
+        {% endif %}
+    </div>
+
+    {% if organization %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h2 class="h5 mb-0">Organisation : {{ organization.name }}</h2>
+                <p class="text-muted small mb-0">Personne morale représentée par le demandeur. Le nom n’est pas modifiable ici.</p>
+            </div>
+            <div class="card-body">
+                {% if organizationForm %}
+                    {% form_theme organizationForm 'bootstrap_5_layout.html.twig' %}
+                    {{ form_start(organizationForm) }}
+                        {{ form_errors(organizationForm) }}
+                        <div class="row g-3">
+                            {% for child in organizationForm %}
+                                <div class="{{ child.vars.name == 'description' ? 'col-12' : 'col-md-6' }}">{{ form_row(child) }}</div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-3">Enregistrer l’organisation</button>
+                    {{ form_end(organizationForm) }}
+                {% else %}
+                    <dl class="row mb-0">
+                        <dt class="col-md-4">Type</dt><dd class="col-md-8">{{ organization.type ? organization.type.label : '—' }}</dd>
+                        <dt class="col-md-4">Raison sociale</dt><dd class="col-md-8">{{ _self.value(organization.legalName) }}</dd>
+                        <dt class="col-md-4">Numéro d’enregistrement</dt><dd class="col-md-8">{{ _self.value(organization.registrationNumber) }}</dd>
+                        <dt class="col-md-4">Numéro fiscal</dt><dd class="col-md-8">{{ _self.value(organization.taxNumber) }}</dd>
+                        <dt class="col-md-4">E-mail</dt><dd class="col-md-8">{{ _self.value(organization.email) }}</dd>
+                        <dt class="col-md-4">Téléphone</dt><dd class="col-md-8">{{ _self.value(organization.phone) }}</dd>
+                        <dt class="col-md-4">Adresse</dt><dd class="col-md-8">{{ _self.value(organization.address) }}{% if organization.city %}, {{ organization.city }}{% endif %}{% if organization.country %}, {{ organization.country }}{% endif %}</dd>
+                    </dl>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    <a class="btn btn-gray" href="{{ path('reception_registry_scheduled') }}">Retour aux audiences programmées</a>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'gas/base.html.twig' %}
+
+{% block title %}Points d'accès - {{ parent() }}{% endblock %}
+{% block search_url %}{{ path('gas_access_points_index') }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1>Points d'accès</h1>
+        <p class="text-muted mb-0">Points de contrôle actifs. La création et la modification se font dans Points de contrôle.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ path('gas_checkpoints_index') }}">Points de contrôle</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold">Points ouverts</h2>
+        {% if pagination.getTotalItemCount() > 0 %}
+            <span class="badge text-bg-light">{{ pagination.getTotalItemCount() }} point(s)</span>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Nom</th>
+                    <th>Emplacement</th>
+                    <th>Couleur</th>
+                    <th class="text-end pe-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for checkpoint in pagination %}
+                <tr>
+                    <td class="ps-3">
+                        <div class="fw-semibold">{{ checkpoint.name }}</div>
+                        {% if checkpoint.description %}
+                            <div class="text-muted small">{{ checkpoint.description }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ checkpoint.location|default('—') }}</td>
+                    <td>{{ checkpoint.color ? checkpoint.color.label : '—' }}</td>
+                    <td class="text-end text-nowrap pe-3">
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ path('gas_checkpoints_show', {id: checkpoint.id}) }}" title="Consulter" aria-label="Consulter le point d'accès">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-door-open fs-2 mb-3 d-block mx-auto"></i>
+                        {% if search %}
+                            Aucun point d'accès ouvert ne correspond à cette recherche.
+                        {% else %}
+                            Aucun point d'accès ouvert.
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pageCount > 1 %}
+    <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                align-items-center gap-3">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{# Exposé des faits #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-align-left me-2 text-green"></i>
+            Exposé des faits
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <h3 class="h6 text-muted">Chronologie</h3>
+        <p class="mb-4" style="white-space: pre-line;">{{ doleance.chronology ?: '—' }}</p>
+
+        <h3 class="h6 text-muted">Situation actuelle</h3>
+        <p class="mb-4" style="white-space: pre-line;">{{ doleance.actualSituation ?: '—' }}</p>
+
+        <h3 class="h6 text-muted">Violations alléguées</h3>
+        <p class="mb-4" style="white-space: pre-line;">{{ doleance.violations ?: '—' }}</p>
+
+        <h3 class="h6 text-muted">Requête</h3>
+        <p class="mb-0" style="white-space: pre-line;">{{ doleance.request ?: '—' }}</p>
+    </div>
+</div>

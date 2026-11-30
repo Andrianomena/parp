@@ -1,0 +1,296 @@
+{% extends 'gas/base.html.twig' %}
+
+{% block title %}Tableau de bord - {{ parent() }}{% endblock %}
+
+{% block body %}
+{# En-tête #}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1>
+            Tableau de bord
+        </h1>
+        <p class="text-muted mb-0">
+            Supervision des accès, des badges et des événements de sécurité.
+        </p>
+    </div>
+
+    {% if is_granted('ROLE_GAS_VIEW') %}
+        <a href="{{ path('gas_access_journal') }}" class="btn btn-primary">
+            <i class="fas fa-clipboard-list me-1"></i> Journal des accès
+        </a>
+    {% endif %}
+</div>
+
+{# Indicateurs #}
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small mb-2">Accès autorisés aujourd'hui</p>
+                        <h3 class="fw-bold mb-1">
+                            {{ stats.authorized_today|default(0) }}
+                        </h3>
+                        <span class="text-success small">
+                            <i class="fas fa-check-circle me-1"></i>Contrôles validés
+                        </span>
+                    </div>
+                    <div class="rounded-3 bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center"
+                         style="width: 44px; height: 44px; flex-shrink: 0;">
+                        <i class="fa-solid fa-shield-halved fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small mb-2">Accès refusés aujourd'hui</p>
+                        <h3 class="fw-bold mb-1">
+                            {{ stats.denied_today|default(0) }}
+                        </h3>
+                        <span class="text-danger small">
+                            <i class="fas fa-ban me-1"></i>Tentatives rejetées
+                        </span>
+                    </div>
+                    <div class="rounded-3 bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center"
+                         style="width: 44px; height: 44px; flex-shrink: 0;">
+                        <i class="fa-solid fa-shield-halved fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small mb-2">Badges attribués</p>
+                        <h3 class="fw-bold mb-1">
+                            {{ stats.assigned_badges|default(0) }}
+                        </h3>
+                        <span class="text-primary small">
+                            <i class="fas fa-id-badge me-1"></i>Attributions en cours
+                        </span>
+                    </div>
+                    <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center"
+                         style="width: 44px; height: 44px; flex-shrink: 0;">
+                        <i class="fa-solid fa-address-card fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small mb-2">Signalements d'incendie aujourd'hui</p>
+                        <h3 class="fw-bold mb-1">
+                            {{ stats.fire_alerts_today|default(0) }}
+                        </h3>
+                        <span class="text-warning small">
+                            <i class="fas fa-exclamation-triangle me-1"></i>À examiner
+                        </span>
+                    </div>
+                    <div class="rounded-3 bg-warning bg-opacity-10 text-warning d-flex align-items-center justify-content-center"
+                         style="width: 44px; height: 44px; flex-shrink: 0;">
+                        <i class="fa-solid fa-fire fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4">
+    {# Derniers événements #}
+    <div class="col-12 col-xl-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold mb-0">
+                        <i class="fa-solid fa-clipboard-list me-2 text-primary"></i>
+                        Derniers contrôles d'accès
+                    </h2>
+                    {% if is_granted('ROLE_GAS_VIEW') %}
+                        <a href="{{ path('gas_access_journal') }}" class="small text-decoration-none">
+                            Voir tout <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Date / heure</th>
+                                <th>Personne</th>
+                                <th>Badge scanné</th>
+                                <th>Lieu</th>
+                                <th>Résultat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in recentAccessEvents %}
+                                <tr>
+                                    <td class="ps-3 text-nowrap">
+                                        {{ event.scannedAt ? event.scannedAt|date('d/m/Y H:i') : '—' }}
+                                    </td>
+                                    <td>
+                                        {% if event.person %}
+                                            {{ event.person.firstName }} {{ event.person.lastName }}
+                                        {% else %}
+                                            <span class="text-muted">Inconnue</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <code>{{ event.scannedBadgeCode ?: '—' }}</code>
+                                    </td>
+                                    <td>{{ event.location ? event.location.name : '—' }}</td>
+                                    <td>
+                                        {% set result = event.result.value %}
+                                        {% if result == 'access_granted' %}
+                                            <span class="badge text-bg-success">Autorisé</span>
+                                        {% elseif result == 'access_denied' %}
+                                            <span class="badge text-bg-danger">Refusé</span>
+                                        {% elseif result == 'unknown_badge' %}
+                                            <span class="badge text-bg-warning">Badge inconnu</span>
+                                        {% elseif result == 'lost_badge' %}
+                                            <span class="badge text-bg-dark">Badge perdu</span>
+                                        {% elseif result == 'badge_not_assigned' %}
+                                            <span class="badge text-bg-secondary">Non attribué</span>
+                                        {% elseif result == 'former_employee' %}
+                                            <span class="badge text-bg-danger">Ancien employé</span>
+                                        {% else %}
+                                            <span class="badge text-bg-secondary">{{ result }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-5">
+                                        <i class="fas fa-clipboard-check fa-2x mb-2 d-block mx-auto"></i>
+                                        Aucun contrôle d'accès enregistré.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Alertes et incidents #}
+    <div class="col-12 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 p-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="fas fa-exclamation-circle text-warning me-2"></i>
+                    Événements à surveiller
+                </h2>
+                {% if is_granted('ROLE_GAS_VIEW') %}
+                    <a href="{{ path('gas_access_incidents') }}" class="small text-decoration-none">Incidents</a>
+                {% endif %}
+            </div>
+
+            <div class="card-body">
+                {% for event in securityAlerts %}
+                    <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+                        <div class="rounded-3 d-flex align-items-center justify-content-center
+                            {% if event.fireDetected %}
+                                bg-danger bg-opacity-10 text-danger
+                            {% else %}
+                                bg-warning bg-opacity-10 text-warning
+                            {% endif %}"
+                             style="width: 40px; height: 40px; flex-shrink: 0;">
+                            <i class="fa-solid
+                                {% if event.fireDetected %}
+                                    fa-fire
+                                {% else %}
+                                    fa-shield-halved
+                                {% endif %}"></i>
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">
+                                {% if event.fireDetected %}
+                                    Signalement d'incendie
+                                {% else %}
+                                    Accès refusé
+                                {% endif %}
+                            </div>
+
+                            <div class="text-muted small">
+                                {{ event.location ? event.location.name : 'Lieu non précisé' }}
+                            </div>
+
+                            {% if event.fireDetails %}
+                                <p class="small mb-1 mt-1">{{ event.fireDetails }}</p>
+                            {% endif %}
+
+                            <div class="text-muted small">
+                                {{ event.scannedAt ? event.scannedAt|date('d/m/Y H:i') : '—' }}
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                        <p class="mb-0">Aucune alerte récente.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {# État des badges #}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 p-3">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="fa-solid fa-id-card me-2 text-primary"></i>
+                    État du parc de badges
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% set badgeStats = [
+                        {label: 'Total des badges', value: stats.total_badges|default(0), icon: 'fa-id-card', color: 'primary', valueClass: ''},
+                        {label: 'Disponibles', value: stats.available_badges|default(0), icon: 'fa-circle-check', color: 'success', valueClass: 'text-success'},
+                        {label: 'Perdus', value: stats.lost_badges|default(0), icon: 'fa-magnifying-glass', color: 'danger', valueClass: 'text-danger'},
+                        {label: 'Hors service', value: stats.out_of_service_badges|default(0), icon: 'fa-ban', color: 'secondary', valueClass: 'text-secondary'},
+                    ] %}
+                    {% for item in badgeStats %}
+                        <div class="col-6 col-md-3">
+                            <div class="p-3 rounded bg-light d-flex justify-content-between align-items-center gap-3 h-100">
+                                <div>
+                                    <div class="text-muted small">{{ item.label }}</div>
+                                    <div class="fs-4 fw-bold {{ item.valueClass }}">{{ item.value }}</div>
+                                </div>
+                                <div class="rounded-3 bg-{{ item.color }} bg-opacity-10 text-{{ item.color }} d-flex align-items-center justify-content-center"
+                                     style="width: 40px; height: 40px; flex-shrink: 0;">
+                                    <i class="fa-solid {{ item.icon }}"></i>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

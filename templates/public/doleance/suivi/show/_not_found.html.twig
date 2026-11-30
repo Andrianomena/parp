@@ -1,0 +1,27 @@
+{# Code de suivi inconnu : aide à la saisie et relance du dépôt #}
+<section class="service-section">
+    <div class="service-section__heading">
+        <span class="service-section__icon" aria-hidden="true">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </span>
+        <div>
+            <h2>Aucune doléance ne correspond au code <code>{{ tracking_code }}</code></h2>
+            <p>Vérifiez les points suivants avant de réessayer.</p>
+        </div>
+    </div>
+
+    <ul class="mb-0">
+        <li>
+            <strong>Faute de frappe</strong> : le code ne contient que des chiffres et les lettres A à F.
+            Un « O » ou un « I » est probablement un « 0 » ou un « 1 ».
+        </li>
+        <li>
+            <strong>Code incomplet</strong> : copier-coller le code évite les erreurs.
+        </li>
+        <li>
+            <strong>Dépôt non abouti</strong> : si la page de confirmation ne s’est jamais affichée,
+            la doléance n’a peut-être pas été enregistrée.
+            <a href="{{ path('app_doleance_new') }}">Déposer à nouveau</a>.
+        </li>
+    </ul>
+</section>

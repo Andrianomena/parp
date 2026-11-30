@@ -1,0 +1,46 @@
+{% import 'grh/employee/_macros.html.twig' as ui %}
+{% set person = employee.person %}
+
+<div class="row g-3 mb-4">
+    {{ ui.field('Poste', employee.position, 'col-12 col-md-4') }}
+    {{ ui.field('Département', employee.department, 'col-12 col-md-4') }}
+    {{ ui.field('Supérieur hiérarchique', employee.supervisor, 'col-12 col-md-4') }}
+    {{ ui.field('Téléphone', person ? person.phone : null, 'col-12 col-md-4') }}
+    {{ ui.field('Contact d’urgence', employee.emergencyContact, 'col-12 col-md-4') }}
+</div>
+
+{{ ui.section('Points d’attention', 'fa-triangle-exclamation') }}
+
+{% set alerts = [] %}
+{% if not person %}
+    {% set alerts = alerts|merge(['Aucune personne n’est associée à cet employé.']) %}
+{% else %}
+    {% if not person.identityDocumentNumber %}
+        {% set alerts = alerts|merge(['Numéro de pièce d’identité non renseigné.']) %}
+    {% elseif person.identityDocumentExpiryDate and person.identityDocumentExpiryDate < date('today') %}
+        {% set alerts = alerts|merge(['La pièce d’identité est expirée depuis le ' ~ person.identityDocumentExpiryDate|date('d/m/Y') ~ '.']) %}
+    {% endif %}
+{% endif %}
+{% if not employee.position %}
+    {% set alerts = alerts|merge(['Poste non renseigné.']) %}
+{% endif %}
+{% if not employee.department %}
+    {% set alerts = alerts|merge(['Aucun département d’affectation.']) %}
+{% endif %}
+{% if not employee.email %}
+    {% set alerts = alerts|merge(['Aucun compte de connexion (adresse e-mail absente).']) %}
+{% endif %}
+
+{% if alerts is empty %}
+    <div class="alert alert-success mb-0">
+        <i class="fa-solid fa-circle-check me-2"></i>Dossier complet.
+    </div>
+{% else %}
+    <ul class="list-group">
+        {% for alert in alerts %}
+            <li class="list-group-item">
+                <i class="fa-solid fa-circle-exclamation text-warning me-2"></i>{{ alert }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}

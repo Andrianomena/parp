@@ -1,0 +1,13 @@
+{% extends 'gas/base.html.twig' %}
+{% block title %}Badge {{ badge.code }} - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title"><h1>Badge {{ badge.code }}</h1><p class="text-muted">Informations du badge physique.</p></div>
+    <div class="card border-0 shadow-sm"><div class="card-body">
+        <p><strong>Numéro :</strong> {{ badge.physicalNumber|default('Non renseigné') }}</p>
+        <p><strong>Couleur :</strong> {{ badge.color.label }}</p>
+        <p><strong>Statut :</strong> {{ badge.status.label }}</p>
+        <p><strong>Observations :</strong> {{ badge.notes|default('Aucune') }}</p>
+        <a href="{{ path('gas_badges_index') }}" class="btn btn-gray">Retour</a>
+        {% if is_granted('ROLE_GAS_EDIT') %}<a href="{{ path('gas_badges_edit', {id: badge.id}) }}" class="btn btn-primary">Modifier</a>{% endif %}
+    </div></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+# Rappels d'échéance de la GED (lancé par ged-reminders.timer, toutes les heures).
+[Unit]
+Description=GED Présidence - rappels d'échéance de réponse
+
+[Service]
+Type=oneshot
+User=www-data
+WorkingDirectory=/var/www/parp.presidency.gov
+Environment=APP_ENV=prod
+ExecStart=/usr/bin/php bin/console ged:reminders

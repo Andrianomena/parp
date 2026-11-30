@@ -1,0 +1,75 @@
+{# Ligne d'une doléance dans la liste #}
+<tr id="_doleance-{{ doleance.id }}">
+    <td class="ps-3 text-muted">
+        {{ position }}
+    </td>
+
+    <td>
+        <a href="{{ path('app_doleance_admin_show', {id: doleance.id}) }}"
+           class="text-green text-decoration-underline">
+            {{ doleance.trackingCode }}
+        </a>
+    </td>
+
+    <td style="max-width: 320px;">
+        <div class="text-truncate" title="{{ doleance.object }}">
+            {{ doleance.object }}
+        </div>
+    </td>
+
+    <td>
+        {% if doleance.typeLitige %}
+            <span class="badge text-bg-light">
+                {{ doleance.typeLitige.getLabel() }}
+            </span>
+        {% else %}
+            <span class="text-muted">Non qualifié</span>
+        {% endif %}
+    </td>
+
+    <td>
+        {% if doleance.person %}
+            <div class="fw-semibold">
+                {{ doleance.person.lastName }}
+                {{ doleance.person.firstName }}
+            </div>
+
+            {% if doleance.person.phone %}
+                <small class="text-muted">
+                    {{ doleance.person.phone }}
+                </small>
+            {% endif %}
+        {% else %}
+            <span class="text-muted">Non renseigné</span>
+        {% endif %}
+    </td>
+
+    <td>
+        {% if doleance.status %}
+            <span class="badge {{ doleance.status.getBadgeClass() }}">
+                {{ doleance.status.getLabel() }}
+            </span>
+        {% else %}
+            <span class="text-muted">Non renseigné</span>
+        {% endif %}
+    </td>
+
+    <td class="text-nowrap">
+        {% if doleance.createdAt %}
+            {{ doleance.createdAt|date('d/m/Y H:i') }}
+        {% else %}
+            <span class="text-muted">—</span>
+        {% endif %}
+    </td>
+
+    <td class="text-end pe-3">
+        <div class="d-inline-flex gap-1">
+            <a href="{{ path('app_doleance_admin_show', {id: doleance.id}) }}"
+               class="btn btn-sm btn-outline-secondary"
+               title="Consulter le dossier"
+               aria-label="Consulter la doléance {{ doleance.trackingCode }}">
+                <i class="fa-solid fa-eye"></i>
+            </a>
+        </div>
+    </td>
+</tr>

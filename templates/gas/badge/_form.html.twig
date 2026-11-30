@@ -1,0 +1,44 @@
+
+{{ form_start(form) }}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="badge_physical_number">Numéro physique</label>
+                    <input type="text" id="badge_physical_number" class="form-control" readonly
+                           value="{{ badge.physicalNumber|default('') }}"
+                           placeholder="Attribué automatiquement à la création">
+                    <div class="form-text">Numérotation automatique (séquence des badges).</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                {{ form_row(form.color) }}
+            </div>
+
+            <div class="col-md-4">
+                {{ form_row(form.status) }}
+            </div>
+
+            <div class="col-12">
+                {{ form_row(form.notes) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer bg-white d-flex justify-content-between">
+        <a href="{{ path('gas_badges_index') }}"
+           class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Retour
+        </a>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk me-1"></i>
+            {{ button_label|default('Enregistrer') }}
+        </button>
+    </div>
+</div>
+
+{{ form_end(form) }}

@@ -1,0 +1,35 @@
+{# Informations générales du dossier #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-circle-info me-2 text-green"></i>
+            Informations générales
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Objet</dt>
+            <dd class="col-sm-9">{{ doleance.object ?: '—' }}</dd>
+
+            <dt class="col-sm-3">Code de suivi</dt>
+            <dd class="col-sm-9 font-monospace">{{ doleance.trackingCode }}</dd>
+
+            <dt class="col-sm-3">Statut</dt>
+            <dd class="col-sm-9">
+                <span class="badge {{ doleance.status.getBadgeClass() }}">
+                    {{ doleance.status.getLabel() }}
+                </span>
+            </dd>
+
+            <dt class="col-sm-3">Type de litige</dt>
+            <dd class="col-sm-9">
+                {% if doleance.typeLitige %}
+                    <span class="badge text-bg-light">{{ doleance.typeLitige.getLabel() }}</span>
+                {% else %}
+                    <span class="text-muted">Non qualifié</span>
+                {% endif %}
+            </dd>
+        </dl>
+    </div>
+</div>

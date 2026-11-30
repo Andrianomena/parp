@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+{% import 'grh/employee/_macros.html.twig' as ui %}
+
+{% block title %}Mon profil - {{ parent() }}{% endblock %}
+
+{% block body %}
+{% set person = employee.person %}
+<div class="title mb-3">
+    <h1>Mon profil</h1>
+    <p class="text-muted mb-0">Vos informations professionnelles. Pour toute correction, contactez la GRH.</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                {% if person and person.photo %}
+                    <img src="{{ path('grh_employees_photo', {id: employee.id}) }}" alt="Ma photo" class="avatar avatar-120 bg-green mb-3 object-fit-cover">
+                {% else %}
+                    <div class="avatar avatar-120 bg-green bg-light d-inline-flex align-items-center justify-content-center mb-3">
+                        {{ ((person.lastName ?? '')|first)|upper ?: '-' }}
+                    </div>
+                {% endif %}
+                <h2 class="h5 fw-bold mb-1">{{ employee }}</h2>
+                <div class="text-muted">{{ employee.position ?: 'Poste non renseigné' }}</div>
+                {% if employee.department %}<div class="badge text-bg-light border mt-2">{{ employee.department }}</div>{% endif %}
+                <hr>
+                <div class="text-start small">
+                    {% if employee.email %}<div class="mb-1"><i class="fa-regular fa-envelope me-2 text-muted"></i>{{ employee.email }}</div>{% endif %}
+                    {% if person and person.phone %}<div class="mb-1"><i class="fa-solid fa-phone me-2 text-muted"></i>{{ person.phone }}</div>{% endif %}
+                    {% if employee.supervisor %}<div><i class="fa-solid fa-user-tie me-2 text-muted"></i>Supérieur : {{ employee.supervisor }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                {{ ui.section('Informations', 'fa-id-card') }}
+                <div class="row g-3">
+                    {{ ui.date('Entrée dans l’administration', employee.administrationEntryDate, 'col-12 col-md-4') }}
+                    {{ ui.date('Date de naissance', person ? person.birthDate : null, 'col-12 col-md-4') }}
+                    {{ ui.field('Niveau d’études', employee.educationLevel ? employee.educationLevel.label : null, 'col-12 col-md-4') }}
+                    {{ ui.field('Situation familiale', employee.maritalStatus ? employee.maritalStatus.label : null, 'col-12 col-md-4') }}
+                    {{ ui.field('Contact d’urgence', employee.emergencyContact, 'col-12 col-md-4') }}
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                {{ ui.section('Congé annuel', 'fa-umbrella-beach') }}
+                <div class="small">
+                    <strong>{{ balance.remaining }}</strong> jour(s) restant(s) sur {{ balance.allowance }} pour {{ balance.year }}.
+                    <a href="{{ path('my_leaves') }}">Voir mes congés</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                {{ ui.section('Compétences', 'fa-star') }}
+                {% for item in employee.employeeSkills %}
+                    <span class="badge text-bg-light border me-1 mb-1" title="{{ item.comment }}">{{ item.skill }} · {{ item.levelLabel }}</span>
+                {% else %}
+                    <span class="text-muted small">Aucune compétence enregistrée.</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                {{ ui.section('Parcours', 'fa-arrow-up-right-dots') }}
+                <ul class="list-unstyled mb-0">
+                    {% for event in careerEvents %}
+                        <li class="mb-2">
+                            <span class="badge text-bg-secondary me-1">{{ event.type.label }}</span>
+                            <strong>{{ event.effectiveDate|date('d/m/Y') }}</strong>
+                            {% if event.toPosition %}— {{ event.toPosition }}{% endif %}
+                            {% if event.toDepartment %}<span class="text-muted">({{ event.toDepartment }})</span>{% endif %}
+                        </li>
+                    {% else %}
+                        <li class="text-muted small">Aucun événement de carrière enregistré.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

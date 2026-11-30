@@ -1,0 +1,17 @@
+{# Variables : log (ValidationLog), showDocument (bool) #}
+<li>
+    <span class="ged-timeline__icon ged-timeline__icon--{{ log.action.value }}"><i class="fa-solid {{ log.action.icon }}"></i></span>
+    <div class="ged-timeline__body">
+        <div>
+            <strong>{{ log.action.label }}</strong>
+            {% if log.step %}<span class="ged-muted"> · étape {{ log.step.stepOrder }} ({{ log.step.department.name ?? '' }})</span>{% endif %}
+        </div>
+        {% if showDocument|default(false) %}
+            <div><a href="{{ path('ged_documents_show', {id: log.document.id}) }}" class="ged-link">{{ log.document.number }}</a> — {{ log.document.title }}</div>
+        {% endif %}
+        <div class="ged-muted ged-small">{{ log.validator.email ?? 'Système' }} · {{ log.createdAt|date('d/m/Y à H:i') }}</div>
+        {% if log.reason and log.action.value == 'opinion' %}<div class="ged-small"><strong>Avis :</strong> {{ log.reason }}</div>
+        {% elseif log.reason %}<div class="ged-timeline__reason"><i class="fa-solid fa-circle-exclamation"></i> Motif : {{ log.reason }}</div>{% endif %}
+        {% if log.comment %}<div class="ged-timeline__comment">{{ log.comment }}</div>{% endif %}
+    </div>
+</li>

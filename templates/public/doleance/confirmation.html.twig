@@ -1,0 +1,83 @@
+{% extends 'form.html.twig' %}
+
+{% block title %}Doléance enregistrée - {{ parent() }}{% endblock %}
+{% block meta %}<meta name="robots" content="nofollow,noindex">{% endblock %}
+
+{% block form_title %}Votre doléance a bien été enregistrée{% endblock %}
+{% block form_description %}Elle sera examinée par nos services. Conservez votre code de suivi pour consulter son avancement.{% endblock %}
+
+{% block body %}
+    <div class="service-form">
+        <div class="text-center mb-4">
+            <span class="service-section__icon mx-auto mb-3" aria-hidden="true">
+                <i class="fa-solid fa-check"></i>
+            </span>
+            <h2 class="service-sheet__title border-0 pb-0">Votre doléance a bien été enregistrée</h2>
+            <p class="text-muted mb-0">Elle sera examinée par nos services.</p>
+        </div>
+
+        <div class="service-summary text-center">
+            <p class="service-summary__label mb-1">Votre code de suivi</p>
+            <p id="tracking-code" class="service-tracking-code">{{ code }}</p>
+
+            <div class="d-flex gap-2 justify-content-center flex-wrap d-print-none">
+                <button type="button" id="copy-code" class="btn btn-primary">Copier le code</button>
+                <button type="button" id="print-page" class="btn btn-outline-secondary">Imprimer</button>
+            </div>
+            <div id="copy-feedback" class="small text-success mt-2" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="service-notice service-notice--warning">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <p>
+                <strong>Conservez ce code dès maintenant.</strong>
+                C’est le seul moyen de retrouver votre dossier : il ne pourra pas vous être renvoyé
+                si vous n’avez laissé ni téléphone ni email.
+                Copiez-le, notez-le sur papier ou faites une capture d’écran.
+            </p>
+        </div>
+
+        <h3 class="service-section__subheading mb-3">Et maintenant ?</h3>
+        <ol class="list-group list-group-numbered mb-0">
+            <li class="list-group-item">Votre dossier passe au statut « Nouvelle doléance soumise ».</li>
+            <li class="list-group-item">Nos services l’étudient. Ils peuvent vous demander des pièces complémentaires.</li>
+            <li class="list-group-item">Revenez sur la page de suivi avec votre code pour voir l’avancement.</li>
+        </ol>
+
+        <div class="service-actions">
+            <a href="{{ path('app_doleance_show', {tracking_code: code}) }}" class="btn btn-green">
+                Voir l’état de mon dossier
+            </a>
+            <a href="{{ path('app_doleance_confirmation_pdf') }}" class="btn btn-outline-secondary" target="_blank" rel="noopener">
+                <i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i>
+                Récapitulatif PDF
+            </a>
+            <a href="{{ path('app_doleance_index') }}" class="btn btn-outline-secondary">Retour à l’accueil</a>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const codeEl = document.getElementById('tracking-code');
+        const feedback = document.getElementById('copy-feedback');
+
+        document.getElementById('print-page').addEventListener('click', () => window.print());
+
+        document.getElementById('copy-code').addEventListener('click', async () => {
+            const text = codeEl.textContent.trim();
+            try {
+                await navigator.clipboard.writeText(text);
+                feedback.textContent = 'Code copié dans le presse-papiers.';
+            } catch (e) {
+                // Repli (page non sécurisée, vieux navigateur) : sélectionner le texte
+                const range = document.createRange();
+                range.selectNodeContents(codeEl);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+                feedback.textContent = 'Code sélectionné : faites « Copier » (Ctrl+C ou appui long).';
+            }
+        });
+    });
+    </script>
+{% endblock %}

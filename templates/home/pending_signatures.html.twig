@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Documents à traiter - {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ include('ged/_styles.html.twig') }}
+{% endblock %}
+
+{% block body %}
+<div class="ged-page">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-file-signature"></i> Documents à signer / valider</h1>
+            <p class="ged-muted">Documents en circuit dont l'étape en cours est attribuée à votre département.</p>
+        </div>
+        <a href="{{ path('ged_to_sign') }}" class="ged-btn"><i class="fa-solid fa-filter"></i> Uniquement « pour signature »</a>
+    </div>
+
+    <div class="ged-card">
+        <div class="ged-card__head"><span>{{ result.total }} document{{ result.total > 1 ? 's' }} en attente</span></div>
+        {{ include('ged/document/_table.html.twig', {items: result.items, emptyMessage: 'Rien à traiter pour le moment.'}) }}
+    </div>
+
+    {{ include('ged/_pagination.html.twig') }}
+</div>
+{% endblock %}

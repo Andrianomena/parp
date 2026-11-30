@@ -1,0 +1,40 @@
+{# Pièces jointes #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-paperclip me-2 text-green"></i>
+            Pièces jointes
+        </h2>
+        <span class="badge text-bg-light">{{ doleance.doleanceAttachements|length }}</span>
+    </div>
+
+    <div class="card-body p-0">
+        {% if doleance.doleanceAttachements is empty %}
+            <p class="text-muted mb-0 p-3">Aucune pièce jointe.</p>
+        {% else %}
+            <ul class="list-group list-group-flush">
+                {% for piece in doleance.doleanceAttachements %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                        <div class="text-truncate">
+                            <i class="fa-solid fa-file me-1 text-muted"></i>
+                            <span title="{{ piece.originalName }}">{{ piece.originalName }}</span>
+                            <div class="text-muted small">
+                                {{ piece.createdAt ? piece.createdAt|date('d/m/Y H:i') : '' }}
+                            </div>
+                        </div>
+
+                        <a href="{{ path('app_doleance_admin_attachment', {
+                            id: doleance.id,
+                            attachmentId: piece.id
+                        }) }}"
+                           class="btn btn-sm btn-outline-secondary flex-shrink-0"
+                           title="Télécharger la pièce jointe"
+                           aria-label="Télécharger {{ piece.originalName }}">
+                            <i class="fa-solid fa-download"></i>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>

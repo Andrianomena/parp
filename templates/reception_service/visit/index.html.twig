@@ -1,0 +1,24 @@
+{% extends 'reception_service/base.html.twig' %}
+{% block title %}Visites - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title d-flex justify-content-between align-items-center">
+        <div><h1>Visites et participants</h1><p class="text-muted">Registre des visites ; les participants sont consultables dans chaque visite.</p></div>
+        {% if is_granted('ROLE_RECEPTION_SERVICE_CREATE') %}<a class="btn btn-primary" href="{{ path('reception_visit_new') }}">Nouvelle visite spontanée</a>{% endif %}
+    </div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">{{ pagination.getTotalItemCount() }} visite(s)</div>
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Référence</th><th>Objet</th><th>Hôte</th><th>Créée le</th><th>Statut</th><th></th></tr></thead>
+            <tbody>{% for visit in pagination %}
+                <tr><td>{{ visit.reference }}</td><td>{{ visit.subject }}</td><td>{{ visit.host ? visit.host : 'Non désigné' }}</td><td>{{ visit.createdAt|date('d/m/Y H:i') }}</td><td>{{ visit.status.label }}</td>
+                <td class="text-end text-nowrap pe-3"><a class="btn btn-sm btn-outline-secondary" href="{{ path('reception_visit_show', {id: visit.id}) }}" title="Consulter" aria-label="Consulter la visite"><i class="fa-solid fa-eye"></i></a></td></tr>
+            {% else %}<tr><td colspan="6" class="text-center py-5 text-muted"><i class="fa-regular fa-calendar fs-2 mb-3 d-block mx-auto"></i>Aucune visite enregistrée.</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% if pagination.pageCount > 1 %}
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                    align-items-center gap-3">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

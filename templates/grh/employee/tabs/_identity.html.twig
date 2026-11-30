@@ -1,0 +1,32 @@
+{% import 'grh/employee/_macros.html.twig' as ui %}
+{% set person = employee.person %}
+
+{% if person %}
+    {{ ui.section('État civil', 'fa-id-card') }}
+    <div class="row g-3 mb-4">
+        {{ ui.field('Nom', person.lastName) }}
+        {{ ui.field('Prénoms', person.firstName) }}
+        {{ ui.field('Sexe', person.gender ? person.gender.label : null, 'col-12 col-md-4') }}
+        {{ ui.date('Date de naissance', person.birthDate, 'col-12 col-md-4') }}
+        {{ ui.field('Lieu de naissance', person.birthPlace, 'col-12 col-md-4') }}
+        {{ ui.field('Téléphone', person.phone) }}
+        {{ ui.field('Adresse', person.address) }}
+    </div>
+
+    {{ ui.section('Pièce d’identité', 'fa-address-card') }}
+    <div class="row g-3">
+        {{ ui.field('Type de pièce', person.identityDocumentType ? person.identityDocumentType.label : null) }}
+        {{ ui.field('Numéro de pièce', person.identityDocumentNumber) }}
+        {{ ui.date('Date de délivrance', person.identityDocumentDate, 'col-12 col-md-4') }}
+        {{ ui.field('Lieu de délivrance', person.identityDocumentPlace, 'col-12 col-md-4') }}
+        {{ ui.date('Date d’expiration', person.identityDocumentExpiryDate, 'col-12 col-md-4') }}
+        {{ ui.field('Autorité de délivrance', person.identityDocumentIssuingAuthority, 'col-12') }}
+        {{ ui.date('Date du duplicata', person.duplicateIdentityDocumentDate) }}
+        {{ ui.field('Lieu du duplicata', person.duplicateIdentityDocumentPlace) }}
+    </div>
+{% else %}
+    <div class="alert alert-warning mb-0">
+        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+        Aucune personne n’est associée à cet employé.
+    </div>
+{% endif %}

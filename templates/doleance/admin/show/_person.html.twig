@@ -1,0 +1,61 @@
+{# Identité du plaignant (référentiel Person) #}
+{% set documentLabels = {
+    'national_id': 'Carte d’identité nationale (CIN)',
+    'passport': 'Passeport',
+    'driving_license': 'Permis de conduire'
+} %}
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-user me-2 text-green"></i>
+            Plaignant
+        </h2>
+    </div>
+
+    <div class="card-body">
+        {% if doleance.person %}
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Nom</dt>
+                <dd class="col-sm-9">{{ doleance.person.lastName ?: '—' }}</dd>
+
+                <dt class="col-sm-3">Prénom(s)</dt>
+                <dd class="col-sm-9">{{ doleance.person.firstName ?: '—' }}</dd>
+
+                <dt class="col-sm-3">Pièce d’identité</dt>
+                <dd class="col-sm-9">
+                    {% if doleance.person.identityDocumentNumber %}
+                        {% set documentType = doleance.person.identityDocumentType %}
+                        {{ documentType ? (documentLabels[documentType.value] ?? 'Pièce d’identité') : 'Pièce d’identité' }}
+                        — <span class="font-monospace">{{ doleance.person.identityDocumentNumber }}</span>
+                    {% else %}
+                        <span class="text-muted">Non renseignée</span>
+                    {% endif %}
+                </dd>
+
+                <dt class="col-sm-3">Téléphone</dt>
+                <dd class="col-sm-9">
+                    {% if doleance.person.phone %}
+                        <a href="tel:{{ doleance.person.phone }}">{{ doleance.person.phone }}</a>
+                    {% else %}
+                        <span class="text-muted">Non renseigné</span>
+                    {% endif %}
+                </dd>
+
+                <dt class="col-sm-3">Email</dt>
+                <dd class="col-sm-9">
+                    {% if doleance.person.email %}
+                        <a href="mailto:{{ doleance.person.email }}">{{ doleance.person.email }}</a>
+                    {% else %}
+                        <span class="text-muted">Non renseigné</span>
+                    {% endif %}
+                </dd>
+
+                <dt class="col-sm-3">Adresse</dt>
+                <dd class="col-sm-9">{{ doleance.person.address ?: '—' }}</dd>
+            </dl>
+        {% else %}
+            <p class="text-muted mb-0">Aucun plaignant associé à ce dossier.</p>
+        {% endif %}
+    </div>
+</div>

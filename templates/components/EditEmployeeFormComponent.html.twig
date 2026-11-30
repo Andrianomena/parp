@@ -1,0 +1,233 @@
+<div{{ attributes }}>
+    {{ form_start(form, {
+        attr: {
+            novalidate: 'novalidate'
+        }
+    }) }}
+
+    {# Identité et informations personnelles #}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 mb-0 fw-bold">
+                <i class="fa-solid fa-id-badge me-2 text-primary"></i>
+                Identité et informations personnelles
+            </h2>
+        </div>
+
+        <div class="card-body">
+            <h3 class="h6 text-primary mb-3">État civil</h3>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.person.lastName) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.person.firstName) }}
+                </div>
+
+                <div class="col-12 col-md-4">
+                    {{ form_row(form.person.gender) }}
+                </div>
+
+                <div class="col-12 col-md-4">
+                    {{ form_row(form.person.birthDate) }}
+                </div>
+
+                <div class="col-12 col-md-4">
+                    {{ form_row(form.person.birthPlace) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.person.phone) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.person.photo) }}
+                </div>
+
+                <div class="col-12">
+                    {{ form_row(form.person.address) }}
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <h3 class="h6 text-primary mb-3">
+                <i class="fa-solid fa-address-card me-1"></i>
+                Pièce d’identité
+            </h3>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.person.identityDocumentType) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.person.identityDocumentNumber) }}
+                </div>
+
+                <div class="col-12 col-md-4">
+                    {{ form_row(form.person.identityDocumentDate) }}
+                </div>
+
+                <div class="col-12 col-md-4">
+                    {{ form_row(form.person.identityDocumentPlace) }}
+                </div>
+
+                {% if form.person.identityDocumentExpiryDate is defined %}
+                <div class="col-12 col-md-4">
+                    {{ form_row(form.person.identityDocumentExpiryDate) }}
+                </div>
+                {% endif %}
+
+                {% if form.person.identityDocumentIssuingAuthority is defined %}
+                <div class="col-12">
+                    {{ form_row(form.person.identityDocumentIssuingAuthority) }}
+                </div>
+                {% endif %}
+            </div>
+
+            <hr class="my-4">
+
+            <h3 class="h6 text-primary mb-3">
+                <i class="fa-solid fa-copy me-1"></i>
+                Duplicata de la pièce d’identité
+            </h3>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.person.duplicateIdentityDocumentDate) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.person.duplicateIdentityDocumentPlace) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Compte de l'employé #}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 mb-0 fw-bold">
+                <i class="fa-solid fa-user-lock me-2 text-primary"></i>
+                Compte et accès
+            </h2>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.email) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.password) }}
+                    <div class="form-text">
+                        Lors d’une modification, laissez ce champ vide si vous ne souhaitez pas changer le mot de passe,
+                        à condition que votre formulaire et votre contrôleur gèrent ce comportement.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Informations professionnelles #}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 mb-0 fw-bold">
+                <i class="fa-solid fa-briefcase me-2 text-primary"></i>
+                Informations professionnelles
+            </h2>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.position) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.department) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.supervisor) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.educationLevel) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.administrationEntryDate) }}
+                </div>
+
+                <div class="col-12 col-md-6">
+                    {{ form_row(form.prmEntryDate) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Contacts et observations #}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 mb-0 fw-bold">
+                <i class="fa-solid fa-comments me-2 text-primary"></i>
+                Contacts et observations
+            </h2>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12">
+                    {{ form_row(form.emergencyContact) }}
+                </div>
+
+                <div class="col-12">
+                    {{ form_row(form.notes) }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Informations complémentaires #}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 mb-0 fw-bold">
+                <i class="fa-solid fa-circle-info me-2 text-primary"></i>
+                Vérification
+            </h2>
+        </div>
+
+        <div class="card-body">
+            <p class="text-muted small mb-0">
+                Vérifiez les informations personnelles, les données de la pièce d’identité
+                et les informations professionnelles avant l’enregistrement.
+                Les champs obligatoires sont indiqués par le formulaire.
+            </p>
+        </div>
+    </div>
+
+    {# Actions #}
+    <div class="card border-0 shadow-sm">
+        <div class="card-footer bg-white d-flex justify-content-between">
+            <button type="submit" class="btn btn-primary w-100 mb-2">
+                <i class="fa-solid fa-floppy-disk me-1"></i>
+                Enregistrer les modifications
+            </button>
+
+            <a href="{{ path('grh_employees_show', {id: employee.id}) }}"
+            class="btn btn-outline-secondary">
+                Annuler
+            </a>
+
+            <a href="{{ path('grh_employees_index') }}" class="btn btn-dark">
+                Retour à la liste
+            </a>
+        </div>
+    </div>
+    {{ form_end(form) }}
+</div>

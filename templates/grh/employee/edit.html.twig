@@ -1,0 +1,34 @@
+{% extends 'grh/base.html.twig' %}
+
+{% block title %}Modifier l’employé - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('grh_employees_index') }}{% endblock %}
+
+{% block body %}
+{# En-tête #}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1>Modifier l’employé</h1>
+        <p class="text-muted mb-0">
+            Modifier les informations personnelles, professionnelles et familiales de l’employé.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ path('grh_employees_show', {id: employee.id}) }}"
+           class="btn btn-outline-primary">
+            <i class="fa-solid fa-eye me-1"></i>
+            Voir le profil
+        </a>
+
+        <a href="{{ path('grh_employees_index') }}" class="btn btn-dark">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Retour à la liste
+        </a>
+    </div>
+</div>
+
+<twig:EditEmployeeFormComponent
+    :employee="employee"
+/>
+{% endblock %}

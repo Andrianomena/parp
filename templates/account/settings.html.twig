@@ -1,0 +1,55 @@
+{% extends 'account/_layout.html.twig' %}
+
+{% block title %}Paramètres - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div style="max-width: 720px;">
+    <div class="title">
+        <h1><i class="fa-solid fa-gear"></i> Paramètres</h1>
+        <p class="text-muted">Compte : {{ user.userIdentifier }}</p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3"><h2 class="h5 mb-0"><i class="fa-solid fa-key me-2"></i>Changer mon mot de passe</h2></div>
+        <div class="card-body">
+            {% if errors.form is defined %}
+                <div class="alert alert-danger" role="alert"><i class="fa-solid fa-triangle-exclamation me-2"></i>{{ errors.form }}</div>
+            {% endif %}
+            <form method="post" action="{{ path('account_settings') }}" data-turbo="false" autocomplete="off">
+                <input type="hidden" name="_token" value="{{ csrf_token('account_password') }}">
+
+                <div class="mb-3">
+                    <label class="form-label" for="current-password">Mot de passe actuel <span class="text-danger">*</span></label>
+                    <input id="current-password" class="form-control{{ errors.current_password is defined ? ' is-invalid' }}" type="password" name="current_password" required autocomplete="current-password"{% if errors.current_password is defined %} aria-invalid="true" aria-describedby="current-password-error"{% endif %}>
+                    {% if errors.current_password is defined %}<div id="current-password-error" class="invalid-feedback">{{ errors.current_password }}</div>{% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="new-password">Nouveau mot de passe <span class="text-danger">*</span></label>
+                    <input id="new-password" class="form-control{{ errors.new_password is defined ? ' is-invalid' }}" type="password" name="new_password" required minlength="{{ minLength }}" autocomplete="new-password" aria-describedby="new-password-help{% if errors.new_password is defined %} new-password-error{% endif %}"{% if errors.new_password is defined %} aria-invalid="true"{% endif %}>
+                    {% if errors.new_password is defined %}<div id="new-password-error" class="invalid-feedback">{{ errors.new_password }}</div>{% endif %}
+                    <div id="new-password-help" class="form-text">Au moins {{ minLength }} caractères, avec au moins une lettre et un chiffre.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="confirm-password">Confirmer le nouveau mot de passe <span class="text-danger">*</span></label>
+                    <input id="confirm-password" class="form-control{{ errors.confirm_password is defined ? ' is-invalid' }}" type="password" name="confirm_password" required autocomplete="new-password"{% if errors.confirm_password is defined %} aria-invalid="true" aria-describedby="confirm-password-error"{% endif %}>
+                    {% if errors.confirm_password is defined %}<div id="confirm-password-error" class="invalid-feedback">{{ errors.confirm_password }}</div>{% endif %}
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Enregistrer le nouveau mot de passe</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3"><h2 class="h5 mb-0"><i class="fa-solid fa-right-from-bracket me-2"></i>Session</h2></div>
+        <div class="card-body">
+            <p class="text-muted">Pensez à vous déconnecter si vous utilisez un poste partagé.</p>
+            <div class="d-flex"><a href="#" class="btn btn-gray" data-controller="toggleable" data-toggleable-url-value="{{ url('security_logout') }}" data-action="click->toggleable#goTo"><i class="fa-solid fa-right-from-bracket"></i> Se déconnecter</a></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

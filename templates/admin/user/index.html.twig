@@ -1,0 +1,75 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Utilisateurs - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title mb-4">
+    <h1>Utilisateurs</h1>
+    <p class="text-muted mb-0">Employés et comptes de connexion. Un employé sans compte ne peut pas se connecter tant qu’un compte ne lui est pas ouvert.</p>
+</div>
+
+<form method="get" class="card border-0 shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="filter-q" class="form-label">Recherche</label>
+            <input id="filter-q" type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="Nom, prénom, e-mail ou matricule">
+        </div>
+        <div class="col-md-3">
+            <label for="filter-account" class="form-label">Compte</label>
+            <select id="filter-account" name="account" class="form-select">
+                <option value="">Tous</option>
+                <option value="with"{% if filters.account == 'with' %} selected{% endif %}>Avec compte</option>
+                <option value="without"{% if filters.account == 'without' %} selected{% endif %}>Sans compte</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="filter-status" class="form-label">Statut</label>
+            <select id="filter-status" name="status" class="form-select">
+                <option value="">Tous</option>
+                {% for status in statuses %}
+                    <option value="{{ status.value }}"{% if filters.status == status.value %} selected{% endif %}>{{ status.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filtrer</button>
+            <a href="{{ path('admin_users_index') }}" class="btn btn-gray" title="Réinitialiser" aria-label="Réinitialiser les filtres"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">{{ pagination.getTotalItemCount() }} utilisateur(s)</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th class="ps-3">Nom</th><th>Compte</th><th>Statut</th><th>Rôles</th><th></th></tr></thead>
+            <tbody>
+            {% for employee in pagination %}
+                {% set hasAccount = employee.email and employee.password %}
+                <tr>
+                    <td class="ps-3">{{ employee.person ? employee.person.lastName ~ ' ' ~ employee.person.firstName : '—' }}</td>
+                    <td>{% if hasAccount %}{{ employee.email }}{% else %}<span class="text-muted">Aucun compte</span>{% endif %}</td>
+                    <td>
+                        {% set color = {active: 'success', inactive: 'secondary', suspended: 'warning text-dark'}[employee.status.value] ?? 'secondary' %}
+                        <span class="badge bg-{{ color }}">{{ employee.status.label }}</span>
+                    </td>
+                    <td>{{ employee.userRoles|length }}</td>
+                    <td class="text-end pe-3">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_users_show', {id: employee.id}) }}" title="Gérer" aria-label="Gérer le compte de {{ employee.person ? employee.person.lastName : employee.code }}">
+                            <i class="fa-solid fa-user-gear"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="text-center py-5 text-muted"><i class="fa-regular fa-user fs-2 mb-3 d-block mx-auto"></i>Aucun utilisateur ne correspond à ces critères.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pageCount > 1 %}
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-center align-items-center gap-3">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

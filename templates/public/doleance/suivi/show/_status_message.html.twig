@@ -1,0 +1,5 @@
+{# État courant expliqué au plaignant, sans commentaire interne #}
+<div class="rounded-3 p-3 mb-0 bg-{{ tone }}-subtle border border-{{ tone }}-subtle">
+    <div class="fw-semibold">{{ doleance.status.getPublicTitle() }}</div>
+    <div class="small mt-1">{{ doleance.status.getPublicDescription() }}</div>
+</div>

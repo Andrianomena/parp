@@ -1,0 +1,12 @@
+{% extends 'form.html.twig' %}
+{% block title %}Demande enregistrée - {{ parent() }}{% endblock %}
+{% block form_title %}Demande enregistrée{% endblock %}
+{% block form_description %}Votre demande a bien été enregistrée.{% endblock %}
+{% block body %}
+    <div class="alert alert-success">
+        Votre demande d’audience a bien été enregistrée. Conservez sa référence :
+        <strong>{{ reference }}</strong>.
+    </div>
+    <p>Cette demande est enregistrée pour examen. Elle ne confirme pas la date de l’audience et n’inscrit pas encore le demandeur dans l’annuaire.</p>
+    <a class="btn btn-primary" href="{{ path('audience_request') }}">Nouvelle demande</a>
+{% endblock %}

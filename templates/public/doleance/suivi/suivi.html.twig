@@ -1,0 +1,42 @@
+{% extends 'form.html.twig' %}
+
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Suivi de doléance - {{ parent() }}{% endblock %}
+{% block meta %}<meta name="robots" content="nofollow,noindex">{% endblock %}
+
+{% block form_title %}Suivre ma doléance{% endblock %}
+{% block form_description %}Saisissez le code de suivi remis lors du dépôt pour consulter l’état de votre dossier.{% endblock %}
+
+{% block body %}
+    <div class="service-form">
+        <div class="service-notice">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <p>Le code de suivi figure sur la page de confirmation et sur votre récapitulatif PDF.</p>
+        </div>
+
+        {% for message in app.flashes('danger') %}
+            <div class="alert alert-danger" role="alert">{{ message }}</div>
+        {% endfor %}
+
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            <div class="service-sheet__grid">
+                {{ form_row(form.code) }}
+            </div>
+
+            <div class="service-form__actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>
+                    Rechercher
+                </button>
+            </div>
+        {{ form_end(form) }}
+
+        <div class="service-actions">
+            <a href="{{ path('app_doleance_index') }}" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left me-2" aria-hidden="true"></i>
+                Retour à l’accueil
+            </a>
+        </div>
+    </div>
+{% endblock %}

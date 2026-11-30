@@ -1,0 +1,131 @@
+{#
+    Interface des partages.
+    Variables : mode ('by' = partagés par moi, 'with' = partagés avec moi), search, department, result, route, filters
+#}
+{% extends 'ged/base.html.twig' %}
+
+{% set byMe = mode == 'by' %}
+{% block title %}{{ byMe ? 'Partagés par moi' : 'Partagés avec moi' }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid {{ byMe ? 'fa-share-nodes' : 'fa-share-from-square' }}"></i> {{ byMe ? 'Partagés par moi' : 'Partagés avec moi' }}</h1>
+            <p class="ged-muted">
+                {% if byMe %}
+                    Les documents que vous avez partagés avec d'autres départements. Ouvrez un document pour ajouter ou retirer un partage.
+                {% else %}
+                    Les documents que d'autres services ont partagés avec {{ department ? 'votre département (' ~ department.name ~ ')' : 'votre département' }} : vous pouvez les consulter et les commenter.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <nav class="ged-tabs" aria-label="Partages">
+        <a href="{{ path('ged_documents_shared_by_me') }}" class="ged-tabs__item{{ byMe ? ' ged-tabs__item--active' }}"><i class="fa-solid fa-share-nodes"></i> Partagés par moi</a>
+        <a href="{{ path('ged_documents_shared') }}" class="ged-tabs__item{{ not byMe ? ' ged-tabs__item--active' }}"><i class="fa-solid fa-share-from-square"></i> Partagés avec moi</a>
+    </nav>
+
+    <form method="get" action="{{ path(route) }}" class="ged-share-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" name="q" value="{{ search }}" placeholder="{{ byMe ? 'Rechercher un document ou un département…' : 'Rechercher un document…' }}" aria-label="Rechercher">
+        {% if search %}<a href="{{ path(route) }}" class="ged-btn ged-btn--sm">Effacer</a>{% endif %}
+        <button type="submit" class="ged-btn ged-btn--sm ged-btn--primary">Rechercher</button>
+    </form>
+
+    <div class="ged-card">
+        <div class="ged-card__head">
+            <span>{{ result.total }} document{{ result.total > 1 ? 's' }}{{ search ? ' pour « ' ~ search ~ ' »' }}</span>
+            {% if result.pages > 1 %}<span class="ged-muted ged-small">Page {{ result.page }} / {{ result.pages }}</span>{% endif %}
+        </div>
+
+        {% if result.items is empty %}
+            <div class="ged-empty">
+                <i class="fa-solid {{ byMe ? 'fa-share-nodes' : 'fa-share-from-square' }}"></i>
+                {% if search %}
+                    <p>Aucun document ne correspond à votre recherche.</p>
+                {% elseif byMe %}
+                    <p>Vous n'avez encore partagé aucun document.</p>
+                    <p class="ged-small ged-muted">Pour partager : ouvrez un de vos documents, carte « Partage », cochez les départements puis « Partager ».</p>
+                {% elseif not department %}
+                    <p>Votre compte n'est rattaché à aucun département : aucun document ne peut être partagé avec vous.</p>
+                {% else %}
+                    <p>Aucun document n'a encore été partagé avec votre département.</p>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="ged-table-wrap">
+                <table class="ged-table ged-table--cards">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Document</th>
+                            <th>Statut</th>
+                            <th>{{ byMe ? 'Partagé avec' : 'Partagé par' }}</th>
+                            <th>{{ byMe ? 'Commentaires des départements' : 'Commentaires de mon département' }}</th>
+                            <th>{{ byMe ? 'Dernier partage' : 'Le' }}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in result.items %}
+                            {% set doc = row.document %}
+                            <tr>
+                                <td data-label="N°"><a href="{{ path('ged_documents_show', {id: doc.id}) }}" class="ged-link"><strong>{{ doc.number }}</strong></a>{% if doc.reference %}<div class="ged-small ged-muted">Réf. {{ doc.reference }}</div>{% endif %}</td>
+                                <td data-label="Document">
+                                    {{ doc.title }}
+                                    {% if doc.archived %}<span class="ged-badge ged-badge--archived">Archivé</span>{% endif %}
+                                    <div class="ged-muted ged-small">{{ doc.typeLabel }}{% if doc.department %} · {{ doc.department.name }}{% endif %}</div>
+                                </td>
+                                <td data-label="Statut">{{ include('ged/_status.html.twig', {status: doc.status}) }}</td>
+                                <td data-label="{{ byMe ? 'Partagé avec' : 'Partagé par' }}">
+                                    {% if byMe %}
+                                        <div class="ged-share-chips">
+                                            {% for sh in row.shares %}
+                                                <span class="ged-badge ged-badge--info" title="Partagé le {{ sh.createdAt|date('d/m/Y') }}{{ sh.sharedBy ? ' par ' ~ sh.sharedBy.email }}">{{ sh.department.abbreviation ?: sh.department.name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        {% set sh = row.shares|first %}
+                                        {{ sh.sharedBy.email ?? doc.author.email ?? '—' }}
+                                        <div class="ged-small ged-muted">Auteur : {{ doc.author.email ?? '—' }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="ged-share-comments" data-label="Commentaires">
+                                    {% if row.comments is empty %}
+                                        <span class="ged-muted ged-small">Aucun commentaire</span>
+                                    {% else %}
+                                        {% for c in row.comments|slice(0, 2) %}
+                                            <div class="ged-share-comment">
+                                                <div class="ged-small ged-muted">
+                                                    <span class="ged-badge ged-badge--info">{{ c.validator.department.abbreviation ?? '' }}</span>
+                                                    {{ c.validator.email ?? '' }} · {{ c.createdAt|date('d/m/Y H:i') }}
+                                                </div>
+                                                <div class="ged-share-comment__text" title="{{ c.comment }}">{{ c.comment|length > 140 ? c.comment|slice(0, 140) ~ '…' : c.comment }}</div>
+                                            </div>
+                                        {% endfor %}
+                                        {% if row.comments|length > 2 %}
+                                            <a href="{{ path('ged_documents_show', {id: doc.id}) }}" class="ged-link ged-small">+ {{ row.comments|length - 2 }} autre{{ row.comments|length - 2 > 1 ? 's' }} commentaire{{ row.comments|length - 2 > 1 ? 's' }}</a>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                <td class="ged-muted" data-label="{{ byMe ? 'Dernier partage' : 'Partagé le' }}">{{ row.lastAt|date('d/m/Y') }}</td>
+                                <td class="ged-right">
+                                    {% if byMe %}
+                                        <a href="{{ path('ged_documents_show', {id: doc.id}) }}#partage" class="ged-btn ged-btn--sm" title="Gérer" aria-label="Gérer le partage"><i class="fa-solid fa-sliders"></i></a>
+                                    {% else %}
+                                        <a href="{{ path('ged_documents_show', {id: doc.id}) }}" class="ged-btn ged-btn--sm" title="Ouvrir" aria-label="Ouvrir le document"><i class="fa-solid fa-eye"></i></a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+
+    {{ include('ged/_pagination.html.twig') }}
+</div>
+{% endblock %}

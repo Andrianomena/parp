@@ -1,0 +1,78 @@
+{% extends 'gas/base.html.twig' %}
+{% block title %}VIP - {{ parent() }}{% endblock %}
+{% block body %}
+<div class="title d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1>VIP</h1>
+        <p class="text-muted mb-0">Nom du VIP, employé chargé des décisions d’audience et activation. Seuls les VIP actifs sont proposés dans les demandes d’audience.</p>
+    </div>
+    {% if is_granted('ROLE_GAS_CREATE') %}
+        <a class="btn btn-primary" href="{{ path('gas_vips_new') }}">
+            <i class="fa-solid fa-plus me-1"></i> Ajouter un VIP
+        </a>
+    {% endif %}
+</div>
+<ul class="nav nav-pills mb-3">
+    {% for key, label in {all: 'Tous', active: 'Actifs', inactive: 'Désactivés'} %}
+        <li class="nav-item">
+            <a class="nav-link{% if status == key %} active{% endif %}" href="{{ path('gas_vips_index', key == 'all' ? {} : {status: key}) }}"{% if status == key %} aria-current="page"{% endif %}>{{ label }}</a>
+        </li>
+    {% endfor %}
+</ul>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th class="ps-3">VIP</th><th>Décisionnaire</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            {% for vip in pagination %}
+                <tr{% if not vip.active %} class="text-muted"{% endif %}>
+                    <td class="ps-3">{{ vip.name|default('Nom à renseigner') }}</td>
+                    <td>{% if vip.audienceDecisionMaker %}{{ vip.audienceDecisionMaker.person.lastName }} {{ vip.audienceDecisionMaker.person.firstName }}{% else %}<span class="text-warning">À configurer</span>{% endif %}</td>
+                    <td>
+                        {% if vip.active %}<span class="badge bg-success">Actif</span>{% else %}<span class="badge bg-secondary">Désactivé</span>{% endif %}
+                    </td>
+                    <td class="text-end text-nowrap pe-3">
+                        {% if is_granted('ROLE_GAS_EDIT') %}
+                            <a class="btn btn-sm btn-outline-primary" href="{{ path('gas_vips_edit', {id: vip.id}) }}" title="Configurer" aria-label="Configurer le VIP {{ vip.name }}">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <form method="post" action="{{ path('gas_vips_toggle', {id: vip.id}) }}" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('toggle-vip-' ~ vip.id) }}">
+                                <input type="hidden" name="status" value="{{ status == 'all' ? '' : status }}">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                        title="{{ vip.active ? 'Désactiver' : 'Activer' }}"
+                                        aria-label="{{ vip.active ? 'Désactiver' : 'Activer' }} le VIP {{ vip.name }}">
+                                    <i class="fa-solid {{ vip.active ? 'fa-toggle-on' : 'fa-toggle-off' }}"></i>
+                                </button>
+                            </form>
+                        {% endif %}
+                        {% if is_granted('ROLE_GAS_DELETE') %}
+                            <form method="post" action="{{ path('gas_vips_delete', {id: vip.id}) }}" class="d-inline"
+                                  onsubmit="return confirm('Supprimer définitivement le VIP « {{ vip.name|e('js') }} » ? Un VIP ayant déjà reçu des demandes ne peut pas être supprimé : désactivez-le.');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete-vip-' ~ vip.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer" aria-label="Supprimer le VIP {{ vip.name }}">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="text-center py-5 text-muted">
+                        <i class="fa-regular fa-user fs-2 mb-3 d-block mx-auto"></i>
+                        {{ status == 'all' ? 'Aucun VIP enregistré.' : (status == 'active' ? 'Aucun VIP actif.' : 'Aucun VIP désactivé.') }}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pageCount > 1 %}
+    <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                align-items-center gap-3">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

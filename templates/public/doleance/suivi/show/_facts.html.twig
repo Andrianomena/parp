@@ -1,0 +1,24 @@
+{# Objet et dates du dossier #}
+<dl class="service-summary__facts">
+    <div>
+        <dt class="service-summary__label">Objet</dt>
+        <dd class="service-summary__value">{{ doleance.object }}</dd>
+    </div>
+
+    <div>
+        <dt class="service-summary__label">Déposée le</dt>
+        <dd class="service-summary__value">{{ doleance.createdAt|date('d/m/Y à H:i') }}</dd>
+    </div>
+
+    <div>
+        <dt class="service-summary__label">Dernière mise à jour</dt>
+        <dd class="service-summary__value">{{ doleance.updatedAt ? doleance.updatedAt|date('d/m/Y à H:i') : 'Aucune pour le moment' }}</dd>
+    </div>
+
+    <div>
+        <dt class="service-summary__label">{{ isFinal ? 'Durée du traitement' : 'Ouvert depuis' }}</dt>
+        <dd class="service-summary__value">
+            {% if days < 1 %}Moins d’un jour{% else %}{{ days }} jour{{ days > 1 ? 's' : '' }}{% endif %}
+        </dd>
+    </div>
+</dl>

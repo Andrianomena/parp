@@ -1,0 +1,49 @@
+{% extends 'reception_service/base.html.twig' %}
+
+{% block title %}{{ title }} - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title"><h1>{{ title }}</h1><p class="text-muted">{{ description }}</p></div>
+    {% if selectedDate is defined %}
+        <form method="get" class="d-flex align-items-end gap-2 mb-3">
+            <div><label for="agenda-date" class="form-label">Date</label><input id="agenda-date" type="date" name="date" value="{{ selectedDate }}" class="form-control" required></div>
+            <button type="submit" class="btn btn-gray">Afficher</button>
+        </form>
+    {% endif %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">{{ pagination.getTotalItemCount() }} visite(s)</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Référence</th><th>Objet</th><th>Date prévue</th><th>Hôte</th><th>Statut</th><th>Demande</th></tr></thead>
+                <tbody>
+                {% for visit in pagination %}
+                    <tr>
+                        <td><a href="{{ path('reception_visit_show', {id: visit.id}) }}">{{ visit.reference }}</a></td><td>{{ visit.subject }}</td>
+                        <td>{{ visit.scheduledAt ? visit.scheduledAt|date('d/m/Y H:i') : 'Non renseignée' }}</td>
+                        <td>{{ visit.host ? visit.host : 'Non désigné' }}</td>
+                        <td>{{ visit.status.label }}</td>
+                        <td>{% if visit.audienceRequest %}
+                            {{ visit.audienceRequest.reference }}
+                            {% if visit.audienceRequest.requester and visit.audienceRequest.status in ['accepted', 'postponed'] %}
+                                <a class="btn btn-sm btn-outline-secondary ms-1" href="{{ path('reception_audience_directory', {id: visit.audienceRequest.id}) }}" title="Vérifier et compléter les fiches annuaire" aria-label="Fiches annuaire de {{ visit.audienceRequest.reference }}"><i class="fa-regular fa-address-card"></i></a>
+                            {% endif %}
+                        {% else %}—{% endif %}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="fa-regular fa-calendar fs-2 mb-3 d-block mx-auto"></i>
+                            Aucune visite enregistrée.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if pagination.pageCount > 1 %}
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                    align-items-center gap-3">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

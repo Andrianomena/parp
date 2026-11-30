@@ -1,0 +1,62 @@
+{# Variables : month, previous, next, weeks, events, today, nav_route, nav_query (filtres conservés), link_events (bool) #}
+{% set months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] %}
+{% set nav_query = nav_query|default({}) %}
+<div class="card border-0 shadow-sm hr-calendar">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="btn-group">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path(nav_route, nav_query|merge({month: previous})) }}" aria-label="Mois précédent">
+                <i class="fa-solid fa-chevron-left"></i>
+            </a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path(nav_route, nav_query) }}">Aujourd’hui</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{{ path(nav_route, nav_query|merge({month: next})) }}" aria-label="Mois suivant">
+                <i class="fa-solid fa-chevron-right"></i>
+            </a>
+        </div>
+        <h2 class="h5 mb-0 fw-bold text-capitalize">{{ months[month|date('n') - 1] }} {{ month|date('Y') }}</h2>
+        <div class="d-flex flex-wrap gap-2 small">
+            <span><span class="badge text-bg-success">&nbsp;</span> Congé</span>
+            <span><span class="badge text-bg-warning">&nbsp;</span> Permission</span>
+            <span><span class="badge text-bg-danger">&nbsp;</span> Absence</span>
+            <span><span class="badge bg-light border text-muted">En attente</span></span>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered mb-0 hr-calendar__grid">
+                <thead class="table-light">
+                    <tr>
+                        {% for label in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'] %}
+                            <th class="text-center small text-muted">{{ label }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for week in weeks %}
+                        <tr>
+                            {% for day in week %}
+                                {% set key = day|date('Y-m-d') %}
+                                {% set dayEvents = events[key]|default([]) %}
+                                <td class="hr-calendar__day{{ day|date('n') != month|date('n') ? ' is-outside' : '' }}{{ day|date('N') >= 6 ? ' is-weekend' : '' }}{{ key == today|date('Y-m-d') ? ' is-today' : '' }}">
+                                    <div class="hr-calendar__num">{{ day|date('j') }}</div>
+                                    {% for event in dayEvents|slice(0, 3) %}
+                                        <{{ link_events|default(true) ? 'a href="' ~ path('grh_employees_show', {id: event.employee.id}) ~ '"' : 'span' }}
+                                           class="hr-calendar__event badge text-bg-{{ event.category.value == 'leave' ? 'success' : (event.category.value == 'permission' ? 'warning' : 'danger') }}{{ event.pending ? ' is-pending' : '' }}"
+                                           title="{{ event.employee }} — {{ event.type.label }}{{ event.pending ? ' (en attente)' : '' }}">
+                                            {{ event.employee.person.lastName }}
+                                        </{{ link_events|default(true) ? 'a' : 'span' }}>
+                                    {% endfor %}
+                                    {% if dayEvents|length > 3 %}
+                                        <span class="small text-muted" title="{% for event in dayEvents|slice(3) %}{{ event.employee }}{{ not loop.last ? ', ' : '' }}{% endfor %}">
+                                            +{{ dayEvents|length - 3 }} autre(s)
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

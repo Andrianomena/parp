@@ -1,0 +1,22 @@
+{% set flashes = app.flashes %}
+{% if flashes|length > 0 %}
+<div class="flash-messages">
+{% for type, messages in flashes %}
+    {% for message in messages %}
+    <div class="notice notice-{{ type }}"
+        data-controller="flash"
+        data-action="
+            mouseenter->flash#pause
+            mouseleave->flash#resume
+        "
+    >
+        <span>{{ message }}</span>
+        <button type="button" data-action="click->flash#close">Fermer</button>
+        <div class="notice-progress">
+            <div class="notice-progress-bar" data-flash-target="progress"></div>
+        </div>
+    </div>
+    {% endfor %}
+{% endfor %}
+</div>
+{% endif %}

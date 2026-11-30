@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = 'Nouvelle demande de ' ~ category.label|lower %}
+
+{% block title %}{{ heading }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1>{{ heading }}</h1>
+        <p class="text-muted mb-0">{{ category.description }}</p>
+    </div>
+    <a href="{{ path('my_requests') }}" class="btn btn-dark">
+        <i class="fa-solid fa-arrow-left me-1"></i> Retour
+    </a>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold"><i class="{{ category.icon }} me-2 text-success"></i>Informations</h2>
+            </div>
+            <div class="card-body">
+                {{ form_errors(form) }}
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">{{ form_row(form.type) }}</div>
+                    <div class="col-12 col-md-6">{{ form_row(form.startDate) }}</div>
+                    {% if form.endDate is defined %}
+                        <div class="col-12 col-md-6">{{ form_row(form.endDate) }}</div>
+                    {% else %}
+                        <div class="col-6 col-md-3">{{ form_row(form.startTime) }}</div>
+                        <div class="col-6 col-md-3">{{ form_row(form.endTime) }}</div>
+                    {% endif %}
+                    <div class="col-12">{{ form_row(form.reason) }}</div>
+                </div>
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between">
+                <a href="{{ path('my_requests') }}" class="btn btn-dark">Annuler</a>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane me-1"></i> Envoyer la demande</button>
+            </div>
+        </div>
+        {{ form_end(form) }}
+    </div>
+    <div class="col-12 col-lg-4">
+        {% if category.value == 'leave' %}
+            <div class="mb-3">{{ include('workspace/_balance.html.twig') }}</div>
+        {% endif %}
+        <div class="alert alert-info mb-0">
+            <i class="fa-solid fa-route me-1"></i>
+            Circuit de validation :
+            {% if approver %}<strong>{{ approver }}</strong> (supérieur), puis la <strong>GRH</strong>.{% else %}la <strong>GRH</strong> (aucun supérieur renseigné).{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

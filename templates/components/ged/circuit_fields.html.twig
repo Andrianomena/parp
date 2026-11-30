@@ -1,0 +1,68 @@
+{#
+    Composant Live « GedCircuitFields » : se ré-affiche à chaque changement du type de circuit.
+    display: contents => ses champs se placent dans la grille du formulaire comme les autres.
+#}
+<div {{ attributes.defaults({style: 'display: contents'}) }}>
+    <div class="ged-fieldset-title">Circuit et destination</div>
+
+    <label class="ged-field{{ errors.circuit_type is defined ? ' ged-field--error' }}">
+        <span>Type de circuit</span>
+        <select name="circuit_type" data-model="circuitType">
+            <option value="">— Non précisé (standard) —</option>
+            {% for c in ged_circuit_types() %}
+                <option value="{{ c.value }}" {{ circuitType == c.value ? 'selected' }}>{{ c.label }}</option>
+            {% endfor %}
+        </select>
+        <span class="ged-help">{{ this.help }}</span>
+        {% if errors.circuit_type is defined %}<span class="ged-error">{{ errors.circuit_type }}</span>{% endif %}
+    </label>
+
+    {% if this.showDepartment %}
+        <label class="ged-field">
+            <span>Département émetteur / concerné</span>
+            <select name="department" data-model="norender|department">
+                <option value="">— Aucun —</option>
+                {% for dep in ged_departments() %}
+                    <option value="{{ dep.id }}" {{ department == dep.id ~ '' ? 'selected' }}>{{ dep.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    {% endif %}
+
+    {% if this.showMailAction %}
+        <label class="ged-field">
+            <span>Destination</span>
+            <select name="mail_action" data-model="norender|mailAction">
+                <option value="">— Aucune —</option>
+                {% for m in ged_mail_actions() %}
+                    <option value="{{ m.value }}" {{ mailAction == m.value ? 'selected' }}>{{ m.label }}</option>
+                {% endfor %}
+            </select>
+            <span class="ged-help">« Pour signature » fait apparaître le document dans « Documents à signer ».</span>
+        </label>
+    {% endif %}
+
+    {% if not isEdit %}
+        {% if this.mail %}
+            <div class="ged-alert ged-field--wide">
+                <i class="fa-solid fa-circle-info"></i>
+                Circuit courrier : le document sera adressé au Secrétariat Général de la Présidence, qui choisira de le signer, de l'envoyer pour avis ou pour exécution.
+            </div>
+        {% else %}
+            <label class="ged-field ged-field--wide">
+                <span>{{ this.fast ? 'Département qui traite le document (facultatif)' : 'Première étape (facultatif)' }}</span>
+                <select name="first_step" data-model="norender|firstStep">
+                    <option value="">— Je définirai le circuit après l'enregistrement —</option>
+                    {% for dep in ged_departments() %}
+                        <option value="{{ dep.id }}" {{ firstStep == dep.id ~ '' ? 'selected' }}>{{ dep.name }}</option>
+                    {% endfor %}
+                </select>
+                <span class="ged-help">
+                    {{ this.fast
+                        ? 'Circuit rapide : un seul département traite le document ; il est aussi enregistré comme département concerné.'
+                        : 'Vous pourrez ajouter d\'autres étapes sur la fiche du document, puis le soumettre.' }}
+                </span>
+            </label>
+        {% endif %}
+    {% endif %}
+</div>

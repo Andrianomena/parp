@@ -1,0 +1,9 @@
+lexik_jwt_authentication:
+    secret_key: '%env(resolve:JWT_SECRET_KEY)%'
+    public_key: '%env(resolve:JWT_PUBLIC_KEY)%'
+    pass_phrase: '%env(JWT_PASSPHRASE)%'
+    # Jeton d'accès de l'application mobile de scan : 1 h, renouvelé avec le
+    # jeton de rafraîchissement (POST /api/token/refresh, voir App\Security\Mobile).
+    token_ttl: 3600
+    # Tolérance d'horloge entre le serveur et les téléphones.
+    clock_skew: 30

@@ -1,0 +1,15 @@
+{% extends 'reception_service/base.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+{% block title %}{{ title }} - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title"><h1>{{ title }}</h1><p class="text-muted">{{ participant.person.lastName }} {{ participant.firstName }} — visite {{ participant.visit.reference }}. Cette opération est administrative et ne constitue pas un contrôle d’accès physique.</p></div>
+    <div class="card border-0 shadow-sm"><div class="card-body">
+        {% if participant.badgeAssignment %}<p>Badge : {{ participant.badgeAssignment.badge.code }}</p>{% endif %}
+        {{ form_start(form) }}{{ form_widget(form) }}
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Confirmer</button>
+            <a class="btn btn-gray" href="{{ path('reception_visit_show', {id: participant.visit.id}) }}">Annuler</a>
+        </div>
+        {{ form_end(form) }}
+    </div></div>
+{% endblock %}

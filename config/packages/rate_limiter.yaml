@@ -1,0 +1,20 @@
+framework:
+    rate_limiter:
+        tracking:
+            policy: 'sliding_window'
+            limit: 10
+            interval: '15 minutes'
+
+        # Téléchargement de pièces jointes : évite le balayage des identifiants
+        # avec un code de suivi volé ou deviné.
+        attachment:
+            policy: 'sliding_window'
+            limit: 30
+            interval: '15 minutes'
+
+        # Vérification / création d'identité publique : limite l'énumération
+        # des numéros de pièce d'identité.
+        doleance_identity:
+            policy: 'sliding_window'
+            limit: 20
+            interval: '10 minutes'

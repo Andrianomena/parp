@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon équipe - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title mb-3">
+    <h1>Mon équipe</h1>
+    <p class="text-muted mb-0">{{ team|length }} collaborateur(s) placé(s) sous votre responsabilité.</p>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-hourglass-half me-2 text-warning"></i>Demandes à valider ({{ awaiting|length }})</h2>
+    </div>
+    {{ include('workspace/_decisions.html.twig', {awaiting: awaiting, back: 'my_team'}) }}
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-people-group me-2 text-success"></i>Collaborateurs</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Nom</th>
+                    <th>Poste</th>
+                    <th>Contact</th>
+                    <th>Disponibilité (30 prochains jours)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in team %}
+                    {% set events = upcoming[member.id]|default([]) %}
+                    <tr>
+                        <td class="ps-3 fw-semibold">{{ member }}</td>
+                        <td>{{ member.position ?: '—' }}</td>
+                        <td class="small">
+                            {% if member.email %}<div>{{ member.email }}</div>{% endif %}
+                            {% if member.person and member.person.phone %}<div>{{ member.person.phone }}</div>{% endif %}
+                            {% if not member.email and not (member.person and member.person.phone) %}—{% endif %}
+                        </td>
+                        <td>
+                            {% for event in events %}
+                                {% set current = event.startDate <= today and event.endDate >= today %}
+                                <div class="small">
+                                    <span class="badge text-bg-{{ current ? 'danger' : 'light border text-dark' }}">{{ current ? 'Absent' : event.type.label }}</span>
+                                    {{ event.startDate|date('d/m') }}{% if event.endDate != event.startDate %} → {{ event.endDate|date('d/m') }}{% endif %}
+                                    {% if event.pending %}<span class="text-muted">(en attente)</span>{% endif %}
+                                </div>
+                            {% else %}
+                                <span class="badge text-bg-success">Disponible</span>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="fa-regular fa-folder-open fs-2 mb-3 d-block mx-auto"></i>
+                            Aucun collaborateur.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+<div {{ attributes }}>
+    {% set labels = {
+        requester: 'Demandeur',
+        request: 'Demande',
+        recipient: 'Destinataire',
+        participants: 'Participants',
+        documents: 'Documents',
+        summary: 'Récapitulatif'
+    } %}
+    {% include 'components/_form_stepper.html.twig' with {
+        flow_steps: form.vars.visible_steps,
+        labels: labels
+    } %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body" data-controller="audience-flow">
+        {{ form_start(form, {attr: {
+            'data-action': 'live#action:prevent',
+            'data-live-action-param': 'files|navigate',
+            'data-live-button-param': 'next'
+        }}) }}
+        {{ form_errors(form) }}
+
+        {% if form.requester is defined %}
+            {{ form_row(form.requester.requesterKind) }}
+            <div data-audience-flow-target="individual">
+                {{ form_row(form.requester.personMode) }}
+                <div data-when-mode="existing">{{ form_row(form.requester.requester) }}</div>
+                <div data-when-mode="new" class="row">
+                    <div class="col-md-6">{{ form_row(form.requester.lastName) }}</div>
+                    <div class="col-md-6">{{ form_row(form.requester.firstName) }}</div>
+                    <div class="col-md-4">{{ form_row(form.requester.documentType) }}</div>
+                    <div class="col-md-8">{{ form_row(form.requester.documentNumber) }}</div>
+                    <div class="col-md-6">{{ form_row(form.requester.email) }}</div>
+                    <div class="col-md-6">{{ form_row(form.requester.phone) }}</div>
+                </div>
+            </div>
+            <div data-audience-flow-target="organization">
+                {{ form_row(form.requester.organizationMode) }}
+                <div data-when-organization="existing">{{ form_row(form.requester.organization) }}</div>
+                <div data-when-organization="new" class="row">
+                    <div class="col-md-8">{{ form_row(form.requester.organizationName) }}</div>
+                    <div class="col-md-4">{{ form_row(form.requester.organizationType) }}</div>
+                </div>
+                {{ form_row(form.requester.representativeMode) }}
+                <div data-when-representative="existing">{{ form_row(form.requester.representative) }}</div>
+                <div data-when-representative="new" class="row">
+                    <div class="col-md-6">{{ form_row(form.requester.representativeLastName) }}</div>
+                    <div class="col-md-6">{{ form_row(form.requester.representativeFirstName) }}</div>
+                    <div class="col-md-4">{{ form_row(form.requester.representativeDocumentType) }}</div>
+                    <div class="col-md-8">{{ form_row(form.requester.representativeDocumentNumber) }}</div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if form.request is defined %}
+            <div class="row">
+                <div class="col-lg-8">{{ form_row(form.request.subject) }}</div>
+                <div class="col-lg-4">{{ form_row(form.request.category) }}</div>
+            </div>
+            {{ form_row(form.request.description) }}
+            <div class="row">
+                <div class="col-md-4">{{ form_row(form.request.requestedDate) }}</div>
+                <div class="col-md-4">{{ form_row(form.request.meetingMode) }}</div>
+                <div class="col-md-4">{{ form_row(form.request.durationMinutes) }}</div>
+                <div class="col-12">{{ form_row(form.request.location) }}</div>
+            </div>
+        {% endif %}
+
+        {% if form.recipient is defined %}
+            {{ form_row(form.recipient.recipientType) }}
+            <div data-audience-flow-target="vip">{{ form_row(form.recipient.recipientVip) }}</div>
+            <div data-audience-flow-target="department">{{ form_row(form.recipient.recipientDepartment) }}</div>
+        {% endif %}
+
+        {% if form.participants is defined %}
+            {% set field = form.participants.participants %}
+            <div data-controller="doleance-collection" data-doleance-collection-prototype-value="{{ form_widget(field.vars.prototype)|e('html_attr') }}" data-doleance-collection-index-value="{{ field|length }}">
+                <div data-doleance-collection-target="items">
+                    {% for participant in field %}
+                        <div class="collection-item card card-body mb-3">
+                            {{ form_row(participant.mode) }}
+                            <div data-when-participant="existing">{{ form_row(participant.person) }}</div>
+                            <div data-when-participant="new" class="row">
+                                <div class="col-md-6">{{ form_row(participant.lastName) }}</div>
+                                <div class="col-md-6">{{ form_row(participant.firstName) }}</div>
+                                <div class="col-md-4">{{ form_row(participant.documentType) }}</div>
+                                <div class="col-md-8">{{ form_row(participant.documentNumber) }}</div>
+                            </div>
+                            {{ form_row(participant.role) }}
+                            {{ form_row(participant.notes) }}
+                            <button type="button" class="btn btn-outline-danger btn-sm" data-action="doleance-collection#remove">Retirer</button>
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-outline-primary" data-action="doleance-collection#add">Ajouter une personne</button>
+                {{ form_errors(field) }}
+            </div>
+        {% endif %}
+
+        {% if form.documents is defined %}
+            {% if form.documents.removedDocuments is defined %}{{ form_row(form.documents.removedDocuments) }}{% endif %}
+            {{ form_row(form.documents.uploads) }}
+        {% endif %}
+
+        {% if form.summary is defined %}
+            {# Étape sans champ : sans cela, form_end() afficherait son libellé « Récapitulatif ». #}
+            {% do form.summary.setRendered %}
+            {% set data = form.vars.data %}
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Demandeur</dt>
+                <dd class="col-sm-8">{{ data.requesterKind == 'organization' ? data.representativeLabel : data.requesterLabel }}</dd>
+                {% if data.requesterKind == 'organization' %}
+                    <dt class="col-sm-4">Organisation</dt>
+                    <dd class="col-sm-8">{{ data.organizationLabel }}</dd>
+                    <dt class="col-sm-4">Représentant</dt>
+                    <dd class="col-sm-8">{{ data.representativeLabel }}</dd>
+                {% endif %}
+                <dt class="col-sm-4">Objet</dt>
+                <dd class="col-sm-8">{{ data.subject }}</dd>
+                <dt class="col-sm-4">Catégorie</dt>
+                <dd class="col-sm-8">{{ data.category ? data.category.label : '—' }}</dd>
+                <dt class="col-sm-4">Description</dt>
+                <dd class="col-sm-8">{{ data.description ?: '—' }}</dd>
+                <dt class="col-sm-4">Date souhaitée</dt>
+                <dd class="col-sm-8">{{ data.requestedDate ? data.requestedDate|date('d/m/Y') : '—' }}</dd>
+                <dt class="col-sm-4">Rencontre</dt>
+                <dd class="col-sm-8">{{ data.meetingMode ?: '—' }}{% if data.location %} — {{ data.location }}{% endif %}{% if data.durationMinutes %} — {{ data.durationMinutes }} min{% endif %}</dd>
+                <dt class="col-sm-4">Destinataire</dt>
+                <dd class="col-sm-8">{{ data.recipientLabel ?: '—' }}</dd>
+                <dt class="col-sm-4">Participants</dt>
+                <dd class="col-sm-8">
+                    {% if data.participants is empty %}Aucun{% else %}
+                        <ul class="mb-0">{% for person in data.participants %}<li>{{ person.personLabel ?: '—' }}{% if person.role %} — {{ person.role }}{% endif %}</li>{% endfor %}</ul>
+                    {% endif %}
+                </dd>
+                <dt class="col-sm-4">Documents</dt>
+                <dd class="col-sm-8">
+                    {% if data.documents is empty %}Aucun{% else %}
+                        <ul class="mb-0">{% for document in data.documents %}<li>{{ document.originalName }} ({{ (document.size / 1024)|round(1, 'floor') }} Ko)</li>{% endfor %}</ul>
+                    {% endif %}
+                </dd>
+            </dl>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            {% for button in form.navigator %}
+                <button type="button" class="{{ button.vars.attr.class }}" data-action="live#action" data-live-action-param="files|navigate" data-live-button-param="{{ button.vars.name }}">{{ button.vars.label }}</button>
+            {% endfor %}
+        </div>
+        {% do form.navigator.setRendered %}
+        {{ form_end(form) }}
+        </div>
+    </div>
+</div>

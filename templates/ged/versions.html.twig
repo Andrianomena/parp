@@ -1,0 +1,38 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Historique des versions - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page" style="max-width: 1100px;">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-code-branch"></i> Historique des versions</h1>
+            <p class="ged-muted">Les fichiers remplacés sont conservés : vous pouvez les télécharger ou les restaurer depuis la fiche du document.</p>
+        </div>
+    </div>
+
+    <div class="ged-card">
+        {% if versions is empty %}
+            <div class="ged-empty"><i class="fa-solid fa-code-branch"></i><p>Aucune ancienne version pour le moment. Une version est créée chaque fois qu'un fichier est remplacé.</p></div>
+        {% else %}
+            <div class="ged-table-wrap">
+                <table class="ged-table ged-table--cards">
+                    <thead><tr><th>Document</th><th>Version</th><th>Commentaire</th><th>Remplacée le</th><th>Par</th><th></th></tr></thead>
+                    <tbody>
+                        {% for v in versions %}
+                            <tr>
+                                <td data-label="Document"><a href="{{ path('ged_documents_show', {id: v.document.id}) }}#versions" class="ged-link"><strong>{{ v.document.number }}</strong></a><div class="ged-small ged-muted">{{ v.document.title }}</div></td>
+                                <td data-label="Version"><span class="ged-badge">v{{ v.versionNumber }}</span></td>
+                                <td data-label="Commentaire">{{ v.comment ?: '—' }}</td>
+                                <td class="ged-muted" data-label="Remplacée le">{{ v.createdAt|date('d/m/Y H:i') }}</td>
+                                <td class="ged-muted" data-label="Par">{{ v.createdBy.email ?? '—' }}</td>
+                                <td class="ged-right"><a href="{{ path('ged_documents_version_file', {id: v.document.id, versionId: v.id}) }}" class="ged-btn ged-btn--sm" data-turbo="false"><i class="fa-solid fa-download"></i></a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

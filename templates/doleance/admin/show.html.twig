@@ -1,0 +1,29 @@
+{% extends 'doleance/base.html.twig' %}
+
+{% form_theme statusForm 'bootstrap_5_layout.html.twig' %}
+{% form_theme noteForm 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}{{ doleance.trackingCode }} - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('app_doleance_admin_list') }}{% endblock %}
+
+{% block body %}
+    {% include 'doleance/admin/show/_header.html.twig' %}
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-8">
+            {% include 'doleance/admin/show/_general_information.html.twig' %}
+            {% include 'doleance/admin/show/_person.html.twig' %}
+            {% include 'doleance/admin/show/_facts.html.twig' %}
+            {% include 'doleance/admin/show/_opposing_parties.html.twig' %}
+            {% include 'doleance/admin/show/_previous_actions.html.twig' %}
+            {% include 'doleance/admin/show/_notes.html.twig' %}
+        </div>
+
+        <div class="col-12 col-xl-4">
+            {% include 'doleance/admin/show/_status_form.html.twig' %}
+            {% include 'doleance/admin/show/_history.html.twig' %}
+            {% include 'doleance/admin/show/_attachments.html.twig' %}
+        </div>
+    </div>
+{% endblock %}

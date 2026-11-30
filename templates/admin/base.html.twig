@@ -1,0 +1,41 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Administration - {{ parent() }}{% endblock %}
+
+{% block sidebar %}
+<div class="sidebar-header">
+    <h1><i class="fa-solid fa-user-shield"></i> Administration</h1>
+</div>
+
+<nav class="sidebar-nav">
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Accueil</div>
+        <a href="{{ path('admin_index') }}" class="sidebar-link{% if route_name == 'admin_index' %} active{% endif %}">
+            <span class="sidebar-link__icon"><i class="fa-solid fa-gauge-high"></i></span>
+            <span class="sidebar-link__label">Tableau de bord</span>
+        </a>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Accès</div>
+        <a href="{{ path('admin_users_index') }}" class="sidebar-link{% if route_name starts with 'admin_users_' %} active{% endif %}">
+            <span class="sidebar-link__icon"><i class="fa-solid fa-users-gear"></i></span>
+            <span class="sidebar-link__label">Utilisateurs</span>
+        </a>
+        <a href="{{ path('admin_roles_index') }}" class="sidebar-link{% if route_name starts with 'admin_roles_' %} active{% endif %}">
+            <span class="sidebar-link__icon"><i class="fa-solid fa-id-badge"></i></span>
+            <span class="sidebar-link__label">Rôles</span>
+        </a>
+    </div>
+
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Paramètres</div>
+        <a href="{{ path('admin_sequences_index') }}" class="sidebar-link{% if route_name starts with 'admin_sequences_' %} active{% endif %}">
+            <span class="sidebar-link__icon"><i class="fa-solid fa-list-ol"></i></span>
+            <span class="sidebar-link__label">Séquences</span>
+        </a>
+    </div>
+</nav>
+{% endblock %}
+
+{% block body %}{% endblock %}

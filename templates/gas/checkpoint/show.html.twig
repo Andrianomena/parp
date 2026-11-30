@@ -1,0 +1,198 @@
+{% extends 'gas/base.html.twig' %}
+
+{% block title %}{{ checkpoint.name }} - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('gas_checkpoints_index') }}{% endblock %}
+
+{% block body %}
+{# En-tête #}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1>{{ checkpoint.name }}</h1>
+        <p class="text-muted mb-0">
+            Consulter les informations du point de contrôle.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ path('gas_checkpoints_index') }}" class="btn btn-dark">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Retour à la liste
+        </a>
+
+        <a href="{{ path('gas_checkpoints_edit', {id: checkpoint.id}) }}"
+           class="btn btn-primary">
+            <i class="fa-solid fa-pen-to-square me-1"></i>
+            Modifier
+        </a>
+    </div>
+</div>
+
+{# Carte de présentation #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-4">
+            <div class="d-flex align-items-center justify-content-center bg-light border rounded"
+                 style="width:90px;height:90px;">
+                <i class="fa-solid fa-location-dot fa-3x text-primary"></i>
+            </div>
+
+            <div class="flex-grow-1">
+                <h2 class="h5 fw-bold mb-2">{{ checkpoint.name }}</h2>
+
+                <p class="text-muted mb-2">
+                    <i class="fa-solid fa-map-marker-alt me-1"></i>
+                    {{ checkpoint.location|default('Emplacement non renseigné') }}
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    {% if checkpoint.status %}
+                        <span class="badge text-bg-success">
+                            <i class="fa-solid fa-check-circle me-1"></i>
+                            Actif
+                        </span>
+                    {% else %}
+                        <span class="badge text-bg-secondary">
+                            <i class="fa-solid fa-ban me-1"></i>
+                            Inactif
+                        </span>
+                    {% endif %}
+
+                    {% if checkpoint.color %}
+                        <span class="badge text-bg-light border">
+                            <i class="fa-solid fa-palette me-1"></i>
+                            {{ checkpoint.color.label }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Informations générales #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-circle-info me-2 text-primary"></i>
+            Informations générales
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <div class="text-muted small">Identifiant</div>
+                <div class="fw-semibold">{{ checkpoint.id }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="text-muted small">Nom du point de contrôle</div>
+                <div class="fw-semibold">{{ checkpoint.name }}</div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="text-muted small">Emplacement</div>
+                <div class="fw-semibold">
+                    {{ checkpoint.location|default('—') }}
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="text-muted small">Couleur du badge</div>
+                <div class="fw-semibold">
+                    {{ checkpoint.color ? checkpoint.color.label : '—' }}
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="text-muted small mb-1">Description</div>
+                <div class="text-break">
+                    {% if checkpoint.description %}
+                        {{ checkpoint.description|nl2br }}
+                    {% else %}
+                        <span class="text-muted">Aucune description renseignée.</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# État du point de contrôle #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-toggle-on me-2 text-primary"></i>
+            État du point de contrôle
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <div class="text-muted small">Statut actuel</div>
+                <div class="fw-semibold">
+                    {% if checkpoint.status %}
+                        <span class="text-success">
+                            <i class="fa-solid fa-circle-check me-1"></i>
+                            Actif
+                        </span>
+                    {% else %}
+                        <span class="text-secondary">
+                            <i class="fa-solid fa-circle-xmark me-1"></i>
+                            Inactif
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Informations de suivi #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>
+            Informations de suivi
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <div class="text-muted small">Date de création</div>
+                <div class="fw-semibold">
+                    {{ checkpoint.createdAt
+                        ? checkpoint.createdAt|date('d/m/Y à H:i')
+                        : '—' }}
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <div class="text-muted small">Dernière modification</div>
+                <div class="fw-semibold">
+                    {{ checkpoint.updatedAt
+                        ? checkpoint.updatedAt|date('d/m/Y à H:i')
+                        : '—' }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Actions #}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-4">
+    <a href="{{ path('gas_checkpoints_index') }}" class="btn btn-dark">
+        <i class="fa-solid fa-arrow-left me-1"></i>
+        Retour à la liste
+    </a>
+
+    <a href="{{ path('gas_checkpoints_edit', {id: checkpoint.id}) }}"
+       class="btn btn-primary">
+        <i class="fa-solid fa-pen-to-square me-1"></i>
+        Modifier ce point de contrôle
+    </a>
+</div>
+{% endblock %}

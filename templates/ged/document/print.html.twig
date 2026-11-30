@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Fiche {{ doc.number }}</title>
+    <style>
+        body { font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 12px; margin: 24px; }
+        .head { display: flex; justify-content: space-between; border-bottom: 2px solid #1d4ed8; padding-bottom: 10px; margin-bottom: 16px; }
+        .head h1 { font-size: 18px; margin: 4px 0; }
+        .muted { color: #555; }
+        h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #1d4ed8; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin: 20px 0 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
+        th { width: 190px; color: #444; font-weight: 600; }
+        .list th { width: auto; background: #f3f4f6; }
+        .no-print { margin-bottom: 16px; }
+        @media print { .no-print { display: none; } body { margin: 0; } }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <button onclick="window.print()">🖨️ Imprimer / Enregistrer en PDF</button>
+        <span class="muted">— dans la fenêtre d'impression, choisissez « Enregistrer au format PDF ».</span>
+    </div>
+
+    <div class="head">
+        <div>
+            <div class="muted">Présidence de la République de Madagascar — Gestion électronique des documents</div>
+            <h1>{{ doc.title }}</h1>
+            <div><strong>{{ doc.number }}</strong> · {{ doc.typeLabel }} · {{ doc.status.label }}{% if doc.archived %} · Archivé{% endif %}</div>
+        </div>
+        <div class="muted" style="text-align:right;">Imprimé le {{ 'now'|date('d/m/Y à H:i') }}<br>par {{ app.user ? app.user.userIdentifier : '' }}</div>
+    </div>
+
+    <h2>Informations</h2>
+    <table>
+        <tr><th>Référence</th><td>{{ doc.reference ?: '—' }}</td></tr>
+        <tr><th>Date du document</th><td>{{ doc.documentDate ? doc.documentDate|date('d/m/Y') : '—' }}</td></tr>
+        <tr><th>Entité</th><td>{{ doc.department.name ?? '—' }}</td></tr>
+        <tr><th>Destination</th><td>{{ doc.mailAction ? doc.mailAction.label : '—' }}</td></tr>
+        <tr><th>Objet</th><td>{{ doc.subject ? doc.subject|nl2br : '—' }}</td></tr>
+        <tr><th>Description</th><td>{{ doc.description ? doc.description|nl2br : '—' }}</td></tr>
+        <tr><th>Mots-clés</th><td>{{ doc.keywords ?: '—' }}</td></tr>
+        <tr><th>Emplacement physique</th><td>{{ doc.physicalLocation ?: '—' }}</td></tr>
+        <tr><th>Référence de classement</th><td>{{ doc.storageReference ?: '—' }}</td></tr>
+        <tr><th>Auteur</th><td>{{ doc.author.email ?? '—' }}</td></tr>
+        <tr><th>Créé le</th><td>{{ doc.createdAt|date('d/m/Y à H:i') }}</td></tr>
+        <tr><th>Fichier</th><td>Version v{{ currentVersion }} — {{ doc.fileSize|ged_size }}{% if attachments is not empty %} · {{ attachments|length }} annexe(s) : {{ attachments|map(a => a.originalName)|join(', ') }}{% endif %}</td></tr>
+    </table>
+
+    {% if doc.aiSummary %}
+        <h2>Résumé (IA)</h2>
+        <p>{{ doc.aiSummary|nl2br }}</p>
+    {% endif %}
+
+    <h2>Circuit de validation</h2>
+    {% if steps is empty %}
+        <p class="muted">Aucune étape.</p>
+    {% else %}
+        <table class="list">
+            <tr><th>Étape</th><th>Entité</th><th>Statut</th></tr>
+            {% for step in steps %}
+                <tr><td>{{ step.stepOrder }}</td><td>{{ step.department.name }}</td><td>{{ step.status.label }}</td></tr>
+            {% endfor %}
+        </table>
+    {% endif %}
+
+    <h2>Historique</h2>
+    <table class="list">
+        <tr><th>Date</th><th>Action</th><th>Par</th><th>Détail</th></tr>
+        {% for log in logs|reverse %}
+            <tr>
+                <td>{{ log.createdAt|date('d/m/Y H:i') }}</td>
+                <td>{{ log.action.label }}{% if log.step %} (étape {{ log.step.stepOrder }}){% endif %}</td>
+                <td>{{ log.validator.email ?? '—' }}</td>
+                <td>{% if log.reason %}Motif : {{ log.reason }}. {% endif %}{{ log.comment }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

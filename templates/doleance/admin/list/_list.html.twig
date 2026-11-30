@@ -1,0 +1,52 @@
+{# Carte listant les doléances #}
+{% set hasFilters = filter.hasFilters %}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold">
+            <i class="fa-solid fa-inbox me-2 text-green"></i>
+            Dossiers reçus
+        </h2>
+
+        {% if pagination.getTotalItemCount() > 0 %}
+            <span class="badge text-bg-light">
+                {{ pagination.getTotalItemCount() }} dossier(s)
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">#</th>
+                        <th>Code de suivi</th>
+                        <th>Objet</th>
+                        <th>Type de litige</th>
+                        <th>Plaignant</th>
+                        <th>Statut</th>
+                        <th>Déposée le</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="_list">
+                    {# Colspan = 8 : # + code + objet + type + plaignant + statut + date + actions #}
+                    {% if pagination.getTotalItemCount() == 0 %}
+                        {% include 'doleance/admin/list/_empty_row.html.twig' with {hasFilters: hasFilters} only %}
+                    {% endif %}
+
+                    {% for doleance in pagination %}
+                        {% include 'doleance/admin/list/_row.html.twig' with {
+                            doleance: doleance,
+                            position: loop.index + (pagination.getCurrentPageNumber() - 1) * pagination.getItemNumberPerPage()
+                        } only %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'doleance/admin/list/_pagination.html.twig' with {pagination: pagination} only %}
+</div>

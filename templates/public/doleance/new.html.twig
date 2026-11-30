@@ -1,0 +1,38 @@
+{% extends 'form.html.twig' %}
+
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Déposer une doléance - {{ parent() }}{% endblock %}
+{% block meta %}<meta name="robots" content="nofollow,noindex">{% endblock %}
+
+{% block form_title %}Déposer une doléance{% endblock %}
+{% block form_description %}Quatre étapes courtes pour exposer votre situation et joindre vos pièces.{% endblock %}
+
+{% block body %}
+    {{ form_start(form, {attr: {
+        id: 'doleance-form',
+        'data-controller': 'doleance-wizard',
+        'data-doleance-wizard-lookup-url-value': path('app_doleance_identity_lookup'),
+        'data-doleance-wizard-register-url-value': path('app_doleance_identity_register'),
+        'data-doleance-wizard-csrf-token-value': csrf_token('doleance_identity')
+    }}) }}
+        {% include 'public/doleance/new/_stepper.html.twig' %}
+
+        <div class="service-form service-sheet">
+            {{ form_errors(form) }}
+
+            {% if form.vars.submitted and not form.vars.valid %}
+                <div class="alert alert-warning" role="alert">
+                    Vérifiez les champs signalés et sélectionnez à nouveau vos pièces jointes si nécessaire.
+                </div>
+            {% endif %}
+
+            {% include 'public/doleance/new/_step_identity.html.twig' %}
+            {% include 'public/doleance/new/_step_facts.html.twig' %}
+            {% include 'public/doleance/new/_step_parties.html.twig' %}
+            {% include 'public/doleance/new/_step_request.html.twig' %}
+
+            {% include 'public/doleance/new/_navigation.html.twig' %}
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

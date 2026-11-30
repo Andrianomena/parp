@@ -1,0 +1,248 @@
+security:
+    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    role_hierarchy:
+        ROLE_ADMIN:
+            - ROLE_HR
+            - ROLE_GED
+            - ROLE_GAS
+            - ROLE_SMS
+            - ROLE_RECEPTION_SERVICE
+            - ROLE_LOGISTIC
+            - ROLE_STOCK
+            - ROLE_ASSET
+            - ROLE_FACILITY
+            - ROLE_FURNITURE
+            - ROLE_FLEET
+            - ROLE_DOCUMENT
+            - ROLE_PARTNERSHIP
+            - ROLE_ASSOCIATION
+            - ROLE_PROGRAM
+            - ROLE_THIRD_PARTY
+
+        ROLE_SUPER_ADMIN:
+            - ROLE_ADMIN
+            - ROLE_ALLOWED_TO_SWITCH
+
+        ROLE_HR:
+            - ROLE_HR_VIEW
+            - ROLE_HR_CREATE
+            - ROLE_HR_EDIT
+            - ROLE_HR_DELETE
+            - ROLE_HR_IMPORT
+            - ROLE_HR_EXPORT
+            - ROLE_HR_APPROVE
+            - ROLE_HR_MANAGE
+            - ROLE_HR_REPORT
+
+        ROLE_GED:
+            - ROLE_GED_VIEW
+            - ROLE_GED_CREATE
+            - ROLE_GED_EDIT
+            - ROLE_GED_DELETE
+            - ROLE_GED_APPROVE
+            - ROLE_GED_POST
+            - ROLE_GED_CLOSE
+            - ROLE_GED_EXPORT
+            - ROLE_GED_REPORT
+
+        ROLE_GAS:
+            - ROLE_GAS_VIEW
+            - ROLE_GAS_CREATE
+            - ROLE_GAS_EDIT
+            - ROLE_GAS_DELETE
+            - ROLE_GAS_APPROVE
+            - ROLE_GAS_POST
+            - ROLE_GAS_CLOSE
+            - ROLE_GAS_EXPORT
+            - ROLE_GAS_REPORT
+
+        ROLE_SMS:
+            - ROLE_SMS_VIEW
+            - ROLE_SMS_CREATE
+            - ROLE_SMS_EDIT
+            - ROLE_SMS_DELETE
+            - ROLE_SMS_APPROVE
+            - ROLE_SMS_MANAGE
+            - ROLE_SMS_REPORT
+            - ROLE_SMS_EXPORT
+
+        ROLE_RECEPTION_SERVICE:
+            - ROLE_RECEPTION_SERVICE_VIEW
+            - ROLE_RECEPTION_SERVICE_CREATE
+            - ROLE_RECEPTION_SERVICE_EDIT
+            - ROLE_RECEPTION_SERVICE_DELETE
+            - ROLE_RECEPTION_SERVICE_APPROVE
+            - ROLE_RECEPTION_SERVICE_EVALUATE
+            - ROLE_RECEPTION_SERVICE_AWARD
+            - ROLE_RECEPTION_SERVICE_EXPORT
+            - ROLE_RECEPTION_SERVICE_REPORT
+
+        ROLE_LOGISTIC:
+            - ROLE_LOGISTIC_VIEW
+            - ROLE_LOGISTIC_CREATE
+            - ROLE_LOGISTIC_EDIT
+            - ROLE_LOGISTIC_DELETE
+            - ROLE_LOGISTIC_APPROVE
+            - ROLE_LOGISTIC_RECEIVE
+            - ROLE_LOGISTIC_CANCEL
+            - ROLE_LOGISTIC_EXPORT
+            - ROLE_LOGISTIC_REPORT
+
+        ROLE_STOCK:
+            - ROLE_STOCK_VIEW
+            - ROLE_STOCK_CREATE
+            - ROLE_STOCK_EDIT
+            - ROLE_STOCK_DELETE
+            - ROLE_STOCK_RECEIVE
+            - ROLE_STOCK_ISSUE
+            - ROLE_STOCK_TRANSFER
+            - ROLE_STOCK_ADJUST
+            - ROLE_STOCK_INVENTORY
+            - ROLE_STOCK_APPROVE
+            - ROLE_STOCK_REPORT
+
+        ROLE_ASSET:
+            - ROLE_ASSET_VIEW
+            - ROLE_ASSET_CREATE
+            - ROLE_ASSET_EDIT
+            - ROLE_ASSET_DELETE
+            - ROLE_ASSET_ASSIGN
+            - ROLE_ASSET_TRANSFER
+            - ROLE_ASSET_DEPRECIATION
+            - ROLE_ASSET_DISPOSE
+            - ROLE_ASSET_INVENTORY
+            - ROLE_ASSET_APPROVE
+            - ROLE_ASSET_REPORT
+
+        ROLE_FACILITY:
+            - ROLE_FACILITY_VIEW
+            - ROLE_FACILITY_CREATE
+            - ROLE_FACILITY_EDIT
+            - ROLE_FACILITY_DELETE
+            - ROLE_FACILITY_ASSIGN
+            - ROLE_FACILITY_MAINTENANCE
+            - ROLE_FACILITY_INSPECTION
+            - ROLE_FACILITY_INVENTORY
+            - ROLE_FACILITY_REPORT
+
+        ROLE_FURNITURE:
+            - ROLE_FURNITURE_VIEW
+            - ROLE_FURNITURE_CREATE
+            - ROLE_FURNITURE_EDIT
+            - ROLE_FURNITURE_DELETE
+            - ROLE_FURNITURE_ASSIGN
+            - ROLE_FURNITURE_TRANSFER
+            - ROLE_FURNITURE_INVENTORY
+            - ROLE_FURNITURE_DISPOSE
+            - ROLE_FURNITURE_REPORT
+
+        ROLE_FLEET:
+            - ROLE_FLEET_VIEW
+            - ROLE_FLEET_CREATE
+            - ROLE_FLEET_EDIT
+            - ROLE_FLEET_DELETE
+            - ROLE_FLEET_ASSIGN
+            - ROLE_FLEET_MAINTENANCE
+            - ROLE_FLEET_FUEL
+            - ROLE_FLEET_MISSION
+            - ROLE_FLEET_ACCIDENT
+            - ROLE_FLEET_DOCUMENT
+            - ROLE_FLEET_REPORT
+
+        ROLE_THIRD_PARTY:
+            - ROLE_THIRD_PARTY_VIEW
+            - ROLE_THIRD_PARTY_CREATE
+            - ROLE_THIRD_PARTY_EDIT
+            - ROLE_THIRD_PARTY_DELETE
+            - ROLE_THIRD_PARTY_DOWNLOAD
+            - ROLE_THIRD_PARTY_UPLOAD
+            - ROLE_THIRD_PARTY_VALIDATE
+            - ROLE_THIRD_PARTY_ARCHIVE
+            - ROLE_THIRD_PARTY_RESTORE
+            - ROLE_THIRD_PARTY_EXPORT
+
+        ROLE_DOCUMENT:
+            - ROLE_DOCUMENT_VIEW
+            - ROLE_DOCUMENT_CREATE
+            - ROLE_DOCUMENT_EDIT
+            - ROLE_DOCUMENT_DELETE
+            - ROLE_DOCUMENT_DOWNLOAD
+            - ROLE_DOCUMENT_UPLOAD
+            - ROLE_DOCUMENT_VALIDATE
+            - ROLE_DOCUMENT_ARCHIVE
+            - ROLE_DOCUMENT_RESTORE
+            - ROLE_DOCUMENT_EXPORT
+
+    firewalls:
+        dev:
+            # Ensure dev tools and static assets are always allowed
+            pattern: ^/(_profiler|_wdt|assets|build)/
+            security: false
+        # Application mobile de scan : connexion (e-mail, mot de passe, zone) → jetons.
+        api_login:
+            pattern: ^/api/login$
+            stateless: true
+            provider: app_user_provider
+            user_checker: App\Security\UserChecker
+            custom_authenticators:
+                - App\Security\Mobile\MobileLoginAuthenticator
+            # Limite les essais de mot de passe (par adresse e-mail et par IP).
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+        # Application mobile de scan : API protégée par le jeton JWT (en-tête Authorization: Bearer).
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: app_user_provider
+            user_checker: App\Security\UserChecker
+            jwt: ~
+        main:
+            lazy: true
+            # Refuse la connexion des comptes désactivés ou suspendus (administration).
+            user_checker: App\Security\UserChecker
+            custom_authenticators:
+                - App\Security\LoginFormAuthenticator
+            # form_login:
+            #     login_path: security_login
+            #     check_path: security_login
+            #     enable_csrf: true
+            logout:
+                path: security_logout
+                # where to redirect after logout
+                target: security_login
+
+            # Activate different ways to authenticate:
+            # https://symfony.com/doc/current/security.html#the-firewall
+
+            # https://symfony.com/doc/current/security/impersonating_user.html
+            switch_user: true
+
+    # Note: Only the *first* matching rule is applied
+    access_control:
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        # API mobile : seules la liste des zones, la connexion et le rafraîchissement sont publics.
+        - { path: ^/api/(login|zones|token/refresh)$, roles: PUBLIC_ACCESS }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+
+    providers:
+        # used to reload user from session & other features (e.g. switch_user)
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+        # - { path: ^/profile, roles: ROLE_USER }
+
+when@test:
+    security:
+        password_hashers:
+            # Password hashers are resource-intensive by design to ensure security.
+            # In tests, it's safe to reduce their cost to improve performance.
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4 # Lowest possible value for bcrypt
+                time_cost: 3 # Lowest possible value for argon
+                memory_cost: 10 # Lowest possible value for argon

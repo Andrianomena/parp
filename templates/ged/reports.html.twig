@@ -1,0 +1,239 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Rapports et synthèses - {{ parent() }}{% endblock %}
+
+{% macro bars(rows, labelKey, max) %}
+    {% if rows is empty %}
+        <div class="ged-empty" style="padding: 20px;"><i class="fa-regular fa-folder-open"></i><p>Aucune donnée sur la période.</p></div>
+    {% else %}
+        <ul class="ged-bars">
+            {% for row in rows %}
+                <li>
+                    <div class="ged-bars__row"><span>{{ attribute(row, labelKey) }}</span><strong>{{ row.nb }}</strong></div>
+                    <div class="ged-bar"><span style="width: {{ (row.nb / max * 100)|round }}%"></span></div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endmacro %}
+{% import _self as m %}
+
+{% block body %}
+{% set p = period %}
+<div class="ged-page ged-report">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-chart-column"></i> Rapports et synthèses</h1>
+            <p class="ged-muted">{{ p.label }} — activité documentaire des documents que vous pouvez consulter.</p>
+        </div>
+        <div class="ged-actions ged-no-print">
+            <button type="button" class="ged-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimer / PDF</button>
+        </div>
+    </div>
+
+    {# ---------- Choix de la période ---------- #}
+    <div class="ged-card ged-filters ged-no-print">
+        <form method="get" action="{{ path('ged_reports') }}" class="ged-period" data-turbo="false">
+            <div class="ged-period__tabs" role="tablist">
+                {% for key, label in types %}
+                    <a href="{{ path('ged_reports', {type: key, date: p.start|date('Y-m-d')}) }}" class="ged-btn ged-btn--sm{{ p.type == key ? ' ged-btn--primary' }}" role="tab" aria-selected="{{ p.type == key ? 'true' : 'false' }}">{{ label }}</a>
+                {% endfor %}
+            </div>
+            <div class="ged-inline">
+                <a href="{{ path('ged_reports', {type: p.type, date: p.previous}) }}" class="ged-btn ged-btn--sm" title="Période précédente"><i class="fa-solid fa-chevron-left"></i></a>
+                <input type="hidden" name="type" value="{{ p.type }}">
+                <input type="date" name="date" value="{{ p.start|date('Y-m-d') }}" class="ged-period__date" onchange="this.form.submit()" aria-label="Date de la période">
+                {% if p.next %}
+                    <a href="{{ path('ged_reports', {type: p.type, date: p.next}) }}" class="ged-btn ged-btn--sm" title="Période suivante"><i class="fa-solid fa-chevron-right"></i></a>
+                {% endif %}
+                <a href="{{ path('ged_reports', {type: p.type}) }}" class="ged-btn ged-btn--sm">Aujourd'hui</a>
+            </div>
+        </form>
+    </div>
+
+    {# ---------- Chiffres clés ---------- #}
+    <div class="ged-stats">
+        <div class="ged-stat ged-stat--accent">
+            <i class="fa-solid fa-file-circle-plus ged-stat__icon"></i>
+            <div class="ged-stat__label">Documents enregistrés</div>
+            <div class="ged-stat__value">{{ stats.added }}</div>
+            <div class="ged-small ged-muted">
+                {% if stats.addedChange is not null %}
+                    <i class="fa-solid {{ stats.addedChange >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down' }}"></i>
+                    {{ stats.addedChange > 0 ? '+' }}{{ stats.addedChange }} % vs période précédente ({{ stats.addedBefore }})
+                {% else %}
+                    période précédente : {{ stats.addedBefore }}
+                {% endif %}
+            </div>
+        </div>
+        <div class="ged-stat">
+            <i class="fa-solid fa-circle-check ged-stat__icon"></i>
+            <div class="ged-stat__label">Entièrement validés</div>
+            <div class="ged-stat__value">{{ stats.validated }}</div>
+            <div class="ged-small ged-muted">{{ stats.stepsValidated }} étape(s) approuvée(s)</div>
+        </div>
+        <div class="ged-stat">
+            <i class="fa-solid fa-circle-xmark ged-stat__icon"></i>
+            <div class="ged-stat__label">Rejetés</div>
+            <div class="ged-stat__value">{{ stats.rejected }}</div>
+        </div>
+        <a href="{{ path('ged_inbox') }}" class="ged-stat ged-stat--warning">
+            <i class="fa-solid fa-hourglass-half ged-stat__icon"></i>
+            <div class="ged-stat__label">En attente (aujourd'hui)</div>
+            <div class="ged-stat__value">{{ stats.pendingNow }}</div>
+            <div class="ged-small ged-muted">documents nécessitant une validation</div>
+        </a>
+        <div class="ged-stat">
+            <i class="fa-solid fa-box-archive ged-stat__icon"></i>
+            <div class="ged-stat__label">Archivés</div>
+            <div class="ged-stat__value">{{ stats.archived }}</div>
+        </div>
+        <div class="ged-stat">
+            <i class="fa-solid fa-hard-drive ged-stat__icon"></i>
+            <div class="ged-stat__label">Stockage ajouté</div>
+            <div class="ged-stat__value" style="font-size: 22px;">{{ stats.storageAdded|ged_size }}</div>
+            <div class="ged-small ged-muted">total : {{ stats.storageTotal|ged_size }}</div>
+        </div>
+    </div>
+
+    {# ---------- Synthèse IA ---------- #}
+    <div class="ged-card ged-ai">
+        <div class="ged-card__head">
+            <span><i class="fa-solid fa-wand-magic-sparkles"></i> Synthèse de la période (IA)</span>
+            {% if synthesis %}<span class="ged-muted ged-small">générée le {{ synthesis.at }}</span>{% endif %}
+        </div>
+        <div class="ged-card__body">
+            {% if synthesisError %}
+                <div class="ged-alert"><i class="fa-solid fa-triangle-exclamation"></i> {{ synthesisError }}</div>
+            {% endif %}
+            {% if synthesis %}
+                <div class="ged-ai__summary">{{ synthesis.text|nl2br }}</div>
+                <p class="ged-small ged-muted" style="margin: 8px 0 0;">Texte rédigé par l'IA à partir des chiffres ci-dessus et des résumés des documents : à relire avant diffusion.</p>
+            {% elseif stats.added + stats.validated + stats.rejected == 0 %}
+                <p class="ged-muted" style="margin: 0;">Aucune activité sur la période : pas de synthèse à produire.</p>
+            {% elseif not aiEnabled %}
+                <p class="ged-muted" style="margin: 0;">L'IA est désactivée sur ce serveur.</p>
+            {% else %}
+                <p class="ged-muted" style="margin: 0 0 10px;">L'IA peut rédiger un résumé de l'activité de la période pour les décideurs.</p>
+            {% endif %}
+            {% if aiEnabled and stats.added + stats.validated + stats.rejected > 0 %}
+                <a href="{{ path('ged_reports', {type: p.type, date: p.start|date('Y-m-d'), ai: 1}) }}" class="ged-btn ged-btn--sm ged-no-print{{ synthesis ? '' : ' ged-btn--primary' }}" data-turbo="false" style="margin-top: 10px;"
+                   onclick="this.innerHTML='<i class=&quot;fa-solid fa-spinner fa-spin&quot;></i> Rédaction en cours… (1 à 3 min)';">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> {{ synthesis ? 'Régénérer la synthèse' : 'Générer la synthèse' }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ---------- Évolution ---------- #}
+    {% set ev = stats.evolution %}
+    <div class="ged-card viz-root">
+        <div class="ged-card__head">
+            <span><i class="fa-solid fa-chart-column"></i> Évolution du volume documentaire</span>
+            <span class="ged-legend">
+                <span><i class="ged-legend__swatch" style="background: var(--viz-1);"></i> Enregistrés</span>
+                <span><i class="ged-legend__swatch" style="background: var(--viz-2);"></i> Traités (validés ou rejetés)</span>
+            </span>
+        </div>
+        <div class="ged-card__body">
+            <div class="ged-chart" role="img" aria-label="Documents enregistrés et traités par {{ p.type == 'year' ? 'mois' : 'jour' }} — détail dans le tableau ci-dessous">
+                <div class="ged-chart__grid">
+                    <span>{{ stats.evolutionMax }}</span><span>{{ (stats.evolutionMax / 2)|round(0, 'ceil') }}</span><span>0</span>
+                </div>
+                <div class="ged-chart__plot">
+                    {% for e in ev %}
+                        <div class="ged-chart__col" title="{{ e.label }} — {{ e.added }} enregistré(s), {{ e.processed }} traité(s)">
+                            <div class="ged-chart__bars">
+                                <span class="ged-chart__bar" style="height: {{ (e.added / stats.evolutionMax * 100)|round(1) }}%; background: var(--viz-1);"></span>
+                                <span class="ged-chart__bar" style="height: {{ (e.processed / stats.evolutionMax * 100)|round(1) }}%; background: var(--viz-2);"></span>
+                            </div>
+                            <span class="ged-chart__label">{{ (p.type != 'month' or loop.first or loop.index % 5 == 0) ? e.label : '' }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <details class="ged-no-print" style="margin-top: 12px;">
+                <summary class="ged-link" style="cursor: pointer;">Voir le tableau détaillé</summary>
+                <div class="ged-table-wrap">
+                    <table class="ged-table">
+                        <thead><tr><th>{{ p.type == 'year' ? 'Mois' : 'Jour' }}</th><th class="ged-right">Enregistrés</th><th class="ged-right">Traités</th></tr></thead>
+                        <tbody>
+                            {% for e in ev %}<tr><td>{{ e.label }}</td><td class="ged-right">{{ e.added }}</td><td class="ged-right">{{ e.processed }}</td></tr>{% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <div class="ged-grid-2 ged-grid-2--even">
+        <div class="ged-card">
+            <div class="ged-card__head"><span><i class="fa-solid fa-tags"></i> Types de documents</span></div>
+            {{ m.bars(stats.byType, 'label', stats.byType is empty ? 1 : max(stats.byType|map(r => r.nb))) }}
+        </div>
+        <div class="ged-card">
+            <div class="ged-card__head"><span><i class="fa-solid fa-building"></i> Entités émettrices</span></div>
+            {{ m.bars(stats.byDepartment, 'name', stats.byDepartment is empty ? 1 : max(stats.byDepartment|map(r => r.nb))) }}
+        </div>
+    </div>
+
+    <div class="ged-grid-2 ged-grid-2--even">
+        <div class="ged-card">
+            <div class="ged-card__head"><span><i class="fa-solid fa-route"></i> Flux de documents entre entités</span></div>
+            {% if stats.flows is empty %}
+                <div class="ged-empty" style="padding: 20px;"><i class="fa-regular fa-folder-open"></i><p>Aucun document transmis sur la période.</p></div>
+            {% else %}
+                <table class="ged-table">
+                    <thead><tr><th>De (entité émettrice)</th><th>Vers (étape du circuit)</th><th class="ged-right">Documents</th></tr></thead>
+                    <tbody>
+                        {% for f in stats.flows %}
+                            <tr><td>{{ f.from }}</td><td><i class="fa-solid fa-arrow-right ged-muted"></i> {{ f.to }}</td><td class="ged-right"><strong>{{ f.nb }}</strong></td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+        <div class="ged-card">
+            <div class="ged-card__head"><span><i class="fa-solid fa-hashtag"></i> Thèmes les plus fréquents (mots-clés)</span></div>
+            <div class="ged-card__body">
+                {% if stats.keywords is empty %}
+                    <div class="ged-empty" style="padding: 12px 0;"><i class="fa-solid fa-hashtag"></i><p>Aucun mot-clé sur la période.</p></div>
+                {% else %}
+                    <div class="ged-inline">
+                        {% for k in stats.keywords %}
+                            <a href="{{ path('ged_smart_search', {q: k.word}) }}" class="ged-badge ged-badge--info" style="text-decoration: none;">{{ k.word }} <strong>{{ k.nb }}</strong></a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ged-report { --viz-1: #2a78d6; --viz-2: #eb6834; }
+    .ged-period { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .ged-period__tabs { display: flex; gap: 6px; }
+    .ged-period__date { padding: 6px 10px; border: 1px solid var(--ged-border); border-radius: 8px; font-family: inherit; }
+    .ged-legend { display: flex; gap: 14px; font-weight: 400; font-size: 12px; color: var(--ged-muted); flex-wrap: wrap; }
+    .ged-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+    .ged-legend__swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .ged-chart { display: flex; gap: 8px; height: 220px; }
+    .ged-chart__grid { display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; color: var(--ged-muted); padding-bottom: 22px; text-align: right; min-width: 24px; }
+    .ged-chart__plot { flex: 1; display: flex; align-items: stretch; gap: 2px; border-bottom: 1px solid var(--ged-border); background: repeating-linear-gradient(to top, transparent 0, transparent calc(50% - 1px), #eef0f4 calc(50% - 1px), #eef0f4 50%); min-width: 0; }
+    .ged-chart__col { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; cursor: default; }
+    .ged-chart__col:hover { background: rgba(29, 78, 216, .05); }
+    .ged-chart__bars { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+    .ged-chart__bar { width: min(40%, 14px); border-radius: 4px 4px 0 0; min-height: 0; }
+    .ged-chart__label { height: 22px; line-height: 22px; font-size: 11px; color: var(--ged-muted); white-space: nowrap; overflow: visible; }
+    .ged-bars__row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .ged-grid-2--even { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 1100px) { .ged-grid-2--even { grid-template-columns: 1fr; } }
+    @media print {
+        #sidebar-nav, header, .ged-no-print, turbo-frame { display: none !important; }
+        #main, .ged-page { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+        .ged-card, .ged-stat { break-inside: avoid; }
+        .ged-chart__bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+</style>
+{% endblock %}

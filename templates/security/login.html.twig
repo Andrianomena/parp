@@ -1,0 +1,101 @@
+{% extends 'auth.html.twig' %}
+
+{% block title %}Connexion - {{ parent() }}{% endblock %}
+
+{% block meta %}
+<meta name="robots" content="follow,index" />
+{% endblock %}
+
+{% block body %}
+<form method="post">
+    <div class="text-center mb-4">
+        <img src="{{ absolute_url(asset('images/armoirie_resize.png')) }}" style="height:96px" alt="Logo" />
+    </div>
+
+    <div class="title mb-4">
+        <h1>Connexion</h1>
+    </div>
+    
+    {% if error %}
+    <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
+
+    <div class="mb-3">
+        <label for="username" class="required">N° d'identité ou e-mail</label>
+        <input type="text" placeholder="N° d'identité ou e-mail" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
+    </div>
+    
+    <div class="mb-3">
+        <label for="password" class="required">Mot de passe</label>
+        <div class="password-field">
+            <input type="password" placeholder="Mot de passe" name="_password" id="password" class="form-control" autocomplete="current-password" required>
+            <button type="button" class="password-field__toggle" data-password-toggle="password" aria-controls="password" aria-pressed="false" aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
+                <svg class="password-field__show" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="password-field__hide" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+    <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" name="_remember_me" id="_remember_me">
+        <label for="_remember_me">Se souvenir de moi</label>
+    </div>
+
+    <div class="text-end mb-3">
+        <a href="{{ url('security_forgot_password') }}">Mot de passe oublié ?</a>
+    </div>
+
+    <div class="pt-3 text-center">
+        <button class="btn w-100 btn-lg btn-primary" type="submit">Se connecter</button>
+    </div>
+</form>
+<style>
+    .password-field { position: relative; }
+    .password-field .form-control { padding-right: 48px; }
+    .password-field input::-ms-reveal, .password-field input::-ms-clear { display: none; } /* oeil natif d'Edge */
+    .password-field__toggle {
+        position: absolute; top: 0; right: 0; bottom: 0; width: 46px; padding: 0; border: 0; background: transparent;
+        display: flex; align-items: center; justify-content: center; color: #6c757d; cursor: pointer; border-radius: 0 .375rem .375rem 0;
+    }
+    .password-field__toggle:hover { color: #1e2639; }
+    .password-field__toggle:focus-visible { outline: 2px solid #067443; outline-offset: -3px; }
+    .password-field__toggle svg[hidden] { display: none; }
+</style>
+<script>
+    (function () {
+        if (window.passwordToggleReady) { return; }
+        window.passwordToggleReady = true;
+
+        function setVisible(button, input, visible) {
+            input.type = visible ? 'text' : 'password';
+            var label = visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe';
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+            button.setAttribute('aria-pressed', visible ? 'true' : 'false');
+            button.querySelector('.password-field__show').toggleAttribute('hidden', visible);
+            button.querySelector('.password-field__hide').toggleAttribute('hidden', !visible);
+        }
+
+        // Afficher ou masquer le mot de passe au clic sur l'oeil
+        document.addEventListener('click', function (e) {
+            var button = e.target.closest('[data-password-toggle]');
+            if (!button) { return; }
+            var input = document.getElementById(button.getAttribute('data-password-toggle'));
+            if (!input) { return; }
+            setVisible(button, input, input.type === 'password');
+            input.focus({ preventScroll: true });
+            try { input.setSelectionRange(input.value.length, input.value.length); } catch (err) {}
+        });
+
+        // Avant l'envoi : remettre le champ en mode masque (gestionnaires de mots de passe)
+        document.addEventListener('submit', function (e) {
+            e.target.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+                var input = document.getElementById(button.getAttribute('data-password-toggle'));
+                if (input) { setVisible(button, input, false); }
+            });
+        });
+    })();
+</script>
+{% endblock %}

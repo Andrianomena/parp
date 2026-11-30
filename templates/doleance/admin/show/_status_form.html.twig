@@ -1,0 +1,21 @@
+{# Changement de statut #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-arrows-rotate me-2 text-green"></i>
+            Traitement
+        </h2>
+    </div>
+
+    <div class="card-body">
+        {{ form_start(statusForm) }}
+            {{ form_row(statusForm.status) }}
+            {{ form_row(statusForm.comment) }}
+
+            <button type="submit" class="btn btn-green w-100">
+                <i class="fa-solid fa-check me-1"></i>
+                Mettre à jour le statut
+            </button>
+        {{ form_end(statusForm) }}
+    </div>
+</div>

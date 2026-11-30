@@ -1,0 +1,50 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Rôles - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title mb-4">
+    <h1>Rôles</h1>
+    <p class="text-muted mb-0">
+        Rôles groupés par module. Le code est utilisé par l’application et n’est pas modifiable ;
+        le rôle d’un module (ex. ROLE_HR) donne tous ses droits détaillés.
+    </p>
+</div>
+
+{% for group in groups %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">{{ group.label }} <span class="text-muted fw-normal">· {{ group.roles|length }} rôle(s)</span></h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th class="ps-3">Libellé</th><th>Code</th><th class="text-end">Utilisateurs</th><th></th></tr></thead>
+                <tbody>
+                {% for role in group.roles %}
+                    <tr>
+                        <td class="ps-3">
+                            {{ role.name }}
+                            {% if role.code in ['ROLE_SUPER_ADMIN', 'ROLE_ADMIN', 'ROLE_ALLOWED_TO_SWITCH'] %}
+                                <span class="badge bg-danger-subtle text-danger ms-1" title="Attribution réservée aux super administrateurs">Sensible</span>
+                            {% endif %}
+                        </td>
+                        <td><code>{{ role.code }}</code></td>
+                        <td class="text-end">
+                            {% set count = userCounts[role.id] ?? 0 %}
+                            {{ count }}
+                        </td>
+                        <td class="text-end text-nowrap pe-3">
+                            <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_roles_edit', {id: role.id}) }}" title="Renommer" aria-label="Renommer le rôle {{ role.code }}">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card border-0 shadow-sm"><div class="card-body text-center text-muted py-5">Aucun rôle enregistré. Chargez le catalogue avec les fixtures du groupe « roles ».</div></div>
+{% endfor %}
+{% endblock %}

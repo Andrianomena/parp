@@ -1,0 +1,139 @@
+{% extends "base.html.twig" %}
+
+{% block sidebar %}
+<div class="sidebar-header">
+    <h1><i class="fa fa-home"></i> Service d'accueil</h1>
+</div>
+
+<nav class="sidebar-nav">
+    {# ==================== #}
+    {# ACCUEIL               #}
+    {# ==================== #}
+
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Accueil</div>
+
+        <a href="{{ url('reception_service_index') }}" class="sidebar-link{% if route_name == 'reception_service_index' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-gauge-high"></i>
+            </span>
+            <span class="sidebar-link__label">Tableau de bord</span>
+        </a>
+    </div>
+
+    {# ==================== #}
+    {# VISITEURS             #}
+    {# ==================== #}
+
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Visiteurs</div>
+
+        {% if is_granted('ROLE_RECEPTION_SERVICE_CREATE') %}
+        <a href="{{ path('reception_audience_new') }}" class="sidebar-link{% if route_name == 'reception_audience_new' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-handshake"></i>
+            </span>
+            <span class="sidebar-link__label">Nouvelle demande d’audience</span>
+        </a>
+        <a href="{{ path('reception_visit_new') }}" class="sidebar-link{% if route_name == 'reception_visit_new' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </span>
+            <span class="sidebar-link__label">Nouvelle visite spontanée</span>
+        </a>
+        {% endif %}
+
+        <a href="{{ path('reception_visit_index') }}" class="sidebar-link{% if route_name in ['reception_visit_index', 'reception_visit_show', 'reception_visit_participant'] %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-users"></i>
+            </span>
+            <span class="sidebar-link__label">Visites et participants</span>
+        </a>
+
+        <a href="{{ path('reception_presence_today') }}" class="sidebar-link{% if route_name == 'reception_presence_today' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-right-to-bracket"></i>
+            </span>
+            <span class="sidebar-link__label">Arrivées du jour</span>
+        </a>
+    </div>
+
+
+    {# ==================== #}
+    {# AUDIENCES             #}
+    {# ==================== #}
+
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Audiences & rendez-vous</div>
+
+        <a href="{{ path('reception_registry_scheduled') }}" class="sidebar-link{% if route_name == 'reception_registry_scheduled' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-calendar-check"></i>
+            </span>
+            <span class="sidebar-link__label">Audiences programmées</span>
+        </a>
+
+        <a href="{{ path('reception_vip_index') }}" class="sidebar-link{% if route_name starts with 'reception_vip_' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-user-tie"></i>
+            </span>
+            <span class="sidebar-link__label">VIP</span>
+        </a>
+
+        <a href="{{ path('reception_registry_agenda') }}" class="sidebar-link{% if route_name == 'reception_registry_agenda' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-calendar-days"></i>
+            </span>
+            <span class="sidebar-link__label">Agenda des audiences</span>
+        </a>
+    </div>
+
+
+    {# ==================== #}
+    {# ACCÈS                 #}
+    {# ==================== #}
+
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Contrôle des accès</div>
+
+        <a href="{{ path('reception_registry_access_events') }}" class="sidebar-link{% if route_name == 'reception_registry_access_events' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-right-left"></i>
+            </span>
+            <span class="sidebar-link__label">Contrôles d’accès</span>
+        </a>
+
+        <a href="{{ path('reception_registry_badges') }}" class="sidebar-link{% if route_name == 'reception_registry_badges' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-id-card"></i>
+            </span>
+            <span class="sidebar-link__label">Badges</span>
+        </a>
+
+        <a href="{{ path('reception_registry_checkpoints') }}" class="sidebar-link{% if route_name == 'reception_registry_checkpoints' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-door-open"></i>
+            </span>
+            <span class="sidebar-link__label">Points d'accès</span>
+        </a>
+    </div>
+
+
+    {# ==================== #}
+    {# HISTORIQUE            #}
+    {# ==================== #}
+
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Suivi & historique</div>
+
+        <a href="{{ path('reception_registry_history') }}" class="sidebar-link{% if route_name == 'reception_registry_history' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </span>
+            <span class="sidebar-link__label">Historique des visites</span>
+        </a>
+    </div>
+</nav>
+{% endblock %}
+
+{% block body %}{% endblock %}

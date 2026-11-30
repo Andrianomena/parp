@@ -1,0 +1,41 @@
+{# Carte de synthèse : progression, état courant et informations clés #}
+{% set s = doleance.status.value %}
+{% set tone = toneMap[s] %}
+{% set toneContrast = tone in ['warning', 'info'] ? 'dark' : 'white' %}
+{% set isFinal = s in ['traitee', 'rejetee'] %}
+{% set stepIndex = {soumise: 1, en_cours_etude: 2, attente_pieces: 2, traitee: 3, rejetee: 3}[s] %}
+
+{% set steps = [
+    {label: 'Enregistré', icon: 'fa-inbox'},
+    {label: s == 'attente_pieces' ? 'Pièces demandées' : 'Étude', icon: s == 'attente_pieces' ? 'fa-paperclip' : 'fa-magnifying-glass'},
+    {label: s == 'rejetee' ? 'Rejeté' : 'Traité', icon: s == 'rejetee' ? 'fa-xmark' : 'fa-flag-checkered'},
+] %}
+
+{# Durée : jusqu'à maintenant si le dossier est ouvert, jusqu'à la décision sinon #}
+{% set endTs = isFinal ? (timeline|last).date|date('U') : 'now'|date('U') %}
+{% set days = max(0, ((endTs - doleance.createdAt|date('U')) / 86400)|round(0, 'floor')) %}
+
+<section class="service-section">
+    <div class="service-section__heading">
+        <span class="service-section__icon" aria-hidden="true">
+            <i class="fa-solid fa-folder-open"></i>
+        </span>
+        <div>
+            <h2>{{ doleance.trackingCode }}</h2>
+            <p>
+                Déposée le {{ doleance.createdAt|date('d/m/Y à H:i') }}
+                ·
+                <span class="badge {{ doleance.status.getBadgeClass() }}">{{ doleance.status.getLabel() }}</span>
+            </p>
+        </div>
+    </div>
+
+    {% include 'public/doleance/suivi/show/_stepper.html.twig' %}
+    {% include 'public/doleance/suivi/show/_status_message.html.twig' %}
+
+    <div class="service-summary">
+        <h3>Informations du dossier</h3>
+        {% include 'public/doleance/suivi/show/_facts.html.twig' %}
+        {% include 'public/doleance/suivi/show/_attachments.html.twig' %}
+    </div>
+</section>

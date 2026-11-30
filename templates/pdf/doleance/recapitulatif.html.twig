@@ -1,0 +1,317 @@
+{#
+    Récapitulatif PDF d'une doléance.
+
+    Document autonome : pas d'héritage de template, CSS embarqué compatible
+    Dompdf. Ne contient que les données du dossier : ni note interne, ni
+    commentaire de statut, ni nom d'agent.
+#}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Récapitulatif — {{ doleance.trackingCode }}</title>
+    <style>
+        @page {
+            margin: 20mm 16mm 18mm;
+        }
+
+        body {
+            font-family: "DejaVu Sans", sans-serif;
+            font-size: 10pt;
+            color: #1f2933;
+            line-height: 1.45;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #1f3a5f;
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+        }
+
+        .header .republic {
+            font-size: 11pt;
+            font-weight: bold;
+            letter-spacing: 0.08em;
+        }
+
+        .header .presidency {
+            font-size: 10pt;
+            margin-top: 2px;
+        }
+
+        .header .service {
+            font-size: 9pt;
+            color: #52606d;
+            margin-top: 2px;
+        }
+
+        h1 {
+            font-size: 16pt;
+            margin: 0 0 4px;
+            color: #1f3a5f;
+        }
+
+        .reference {
+            margin: 0 0 18px;
+            font-size: 10pt;
+        }
+
+        .reference .code {
+            font-family: "DejaVu Sans Mono", monospace;
+            font-size: 11pt;
+        }
+
+        h2 {
+            font-size: 11pt;
+            color: #1f3a5f;
+            margin: 18px 0 6px;
+            padding-bottom: 3px;
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 4px;
+        }
+
+        th,
+        td {
+            border: 1px solid #cbd5e1;
+            padding: 5px 7px;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        th {
+            background: #eef2f7;
+            font-weight: bold;
+            width: 30%;
+        }
+
+        thead th {
+            width: auto;
+        }
+
+        .facts dt {
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .facts dd {
+            margin: 2px 0 0;
+        }
+
+        .muted {
+            color: #6b7280;
+        }
+
+        .block {
+            page-break-inside: avoid;
+        }
+
+        .footer {
+            margin-top: 22px;
+            padding-top: 8px;
+            border-top: 1px solid #cbd5e1;
+            font-size: 8pt;
+            color: #6b7280;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="republic">RÉPUBLIQUE DE MADAGASCAR</div>
+        <div class="presidency">Présidence de la République</div>
+        <div class="service">Service des doléances</div>
+    </div>
+
+    <h1>Récapitulatif de doléance</h1>
+    <p class="reference">Dossier n° <span class="code">{{ doleance.trackingCode }}</span></p>
+
+    {# ------------------------------------------------------------------ #}
+    <h2>Informations du dossier</h2>
+    <table class="block">
+        <tr>
+            <th>Objet</th>
+            <td>{{ doleance.object ?: '—' }}</td>
+        </tr>
+        <tr>
+            <th>Statut</th>
+            <td>{{ doleance.status.getLabel() }}</td>
+        </tr>
+        <tr>
+            <th>Type de litige</th>
+            <td>{{ doleance.typeLitige ? doleance.typeLitige.getLabel() : 'Non qualifié' }}</td>
+        </tr>
+        <tr>
+            <th>Déposée le</th>
+            <td>{{ doleance.createdAt ? doleance.createdAt|date('d/m/Y à H:i') : '—' }}</td>
+        </tr>
+        <tr>
+            <th>Dernière mise à jour</th>
+            <td>{{ doleance.updatedAt ? doleance.updatedAt|date('d/m/Y à H:i') : 'Aucune' }}</td>
+        </tr>
+    </table>
+
+    {# ------------------------------------------------------------------ #}
+    <h2>Plaignant</h2>
+    {% if doleance.person %}
+        {% set documentLabels = {
+            'national_id': 'Carte nationale d’identité',
+            'passport': 'Passeport',
+            'driving_license': 'Permis de conduire',
+        } %}
+        <table class="block">
+            <tr>
+                <th>Nom</th>
+                <td>{{ doleance.person.lastName ?: '—' }}</td>
+            </tr>
+            <tr>
+                <th>Prénom(s)</th>
+                <td>{{ doleance.person.firstName ?: '—' }}</td>
+            </tr>
+            <tr>
+                <th>Pièce d’identité</th>
+                <td>
+                    {% if doleance.person.identityDocumentNumber %}
+                        {{ doleance.person.identityDocumentType
+                            ? (documentLabels[doleance.person.identityDocumentType.value] ?? 'Pièce d’identité')
+                            : 'Pièce d’identité' }}
+                        — {{ doleance.person.identityDocumentNumber }}
+                    {% else %}
+                        <span class="muted">Non renseignée</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Téléphone</th>
+                <td>{{ doleance.person.phone ?: '—' }}</td>
+            </tr>
+            <tr>
+                <th>E-mail</th>
+                <td>{{ doleance.person.email ?: '—' }}</td>
+            </tr>
+            <tr>
+                <th>Adresse</th>
+                <td>{{ doleance.person.address ?: '—' }}</td>
+            </tr>
+        </table>
+    {% else %}
+        <p class="muted">Plaignant non renseigné.</p>
+    {% endif %}
+
+    {# ------------------------------------------------------------------ #}
+    <h2>Exposé des faits</h2>
+    <dl class="facts">
+        <dt>Chronologie</dt>
+        <dd>{{ doleance.chronology ? doleance.chronology|nl2br : '—' }}</dd>
+
+        <dt>Situation actuelle</dt>
+        <dd>{{ doleance.actualSituation ? doleance.actualSituation|nl2br : '—' }}</dd>
+
+        <dt>Violations alléguées</dt>
+        <dd>{{ doleance.violations ? doleance.violations|nl2br : '—' }}</dd>
+
+        <dt>Requête</dt>
+        <dd>{{ doleance.request ? doleance.request|nl2br : '—' }}</dd>
+    </dl>
+
+    {# ------------------------------------------------------------------ #}
+    {% if doleance.opposingParties is not empty %}
+        <h2>Partie adverse</h2>
+        {% for party in doleance.opposingParties %}
+            <table class="block">
+                <tr>
+                    <th>Nom</th>
+                    <td>{{ party.nom ?: '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Fonction</th>
+                    <td>{{ party.functionRole ?: '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Contact</th>
+                    <td>{{ party.contact ? party.contact|nl2br : '—' }}</td>
+                </tr>
+            </table>
+        {% endfor %}
+    {% endif %}
+
+    {# ------------------------------------------------------------------ #}
+    {% if doleance.previousActions is not empty %}
+        <h2>Démarches antérieures</h2>
+        <table class="block">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Service consulté</th>
+                    <th>Résultat</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for action in doleance.previousActions %}
+                    <tr>
+                        <td>{{ action.date ? action.date|date('d/m/Y') : '—' }}</td>
+                        <td>{{ action.consultedDepartment ?: '—' }}</td>
+                        <td>{{ action.result ? action.result|nl2br : '—' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {# ------------------------------------------------------------------ #}
+    {% if doleance.doleanceAttachements is not empty %}
+        <h2>Pièces jointes</h2>
+        <table class="block">
+            <thead>
+                <tr>
+                    <th>Fichier</th>
+                    <th>Type</th>
+                    <th>Déposée le</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for piece in doleance.doleanceAttachements %}
+                    <tr>
+                        <td>{{ piece.originalName ?: '—' }}</td>
+                        <td>{{ piece.fileType ?: '—' }}</td>
+                        <td>{{ piece.createdAt ? piece.createdAt|date('d/m/Y à H:i') : '—' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {# ------------------------------------------------------------------ #}
+    <h2>Historique du dossier</h2>
+    <table class="block">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Étape</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ doleance.createdAt ? doleance.createdAt|date('d/m/Y à H:i') : '—' }}</td>
+                <td>Dossier déposé</td>
+            </tr>
+            {% for entry in doleance.history %}
+                <tr>
+                    <td>{{ entry.createdAt|date('d/m/Y à H:i') }}</td>
+                    <td>{{ entry.toStatus.getPublicTitle() }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p class="footer">
+        Document généré le {{ generated_at|date('d/m/Y à H:i') }} — doléance {{ doleance.trackingCode }}.<br>
+        Ce récapitulatif ne contient pas les notes internes du service.
+    </p>
+</body>
+</html>

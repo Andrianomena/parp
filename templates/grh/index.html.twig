@@ -1,0 +1,283 @@
+{% extends 'grh/base.html.twig' %}
+
+{% block title %}Tableau de bord - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('grh_employees_index') }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex align-items-center justify-content-between">
+    <div>
+        <h1>Tableau de bord GRH</h1>
+        <p class="text-muted mb-0">
+            Vue d'ensemble de la gestion des ressources humaines.
+        </p>
+    </div>
+
+    <a href="{{ path('grh_employees_new') }}" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i>
+        Nouvel employé
+    </a>
+</div>
+
+{# Indicateurs principaux #}
+<div class="row g-3 mb-4">
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-primary bg-opacity-10 text-primary
+                            d-flex align-items-center justify-content-center"
+                     style="width: 52px; height: 52px; flex-shrink: 0;">
+                    <i class="fa-solid fa-users fs-4"></i>
+                </div>
+
+                <div>
+                    <div class="text-muted small">Effectif total</div>
+                    <div class="fs-3 fw-bold">{{ totalEmployees }}</div>
+                    <small class="text-muted">Employés enregistrés</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-success bg-opacity-10 text-success
+                            d-flex align-items-center justify-content-center"
+                     style="width: 52px; height: 52px; flex-shrink: 0;">
+                    <i class="fa-solid fa-building fs-4"></i>
+                </div>
+
+                <div>
+                    <div class="text-muted small">Départements</div>
+                    <div class="fs-3 fw-bold">{{ totalDepartments }}</div>
+                    <small class="text-muted">Structures enregistrées</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-warning bg-opacity-10 text-warning
+                            d-flex align-items-center justify-content-center"
+                     style="width: 52px; height: 52px; flex-shrink: 0;">
+                    <i class="fa-solid fa-user-plus fs-4"></i>
+                </div>
+
+                <div>
+                    <div class="text-muted small">Nouveaux employés</div>
+                    <div class="fs-3 fw-bold">{{ newEmployeesThisMonth }}</div>
+                    <small class="text-muted">Créés ce mois-ci</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-danger bg-opacity-10 text-danger
+                            d-flex align-items-center justify-content-center"
+                     style="width: 52px; height: 52px; flex-shrink: 0;">
+                    <i class="fa-solid fa-user-slash fs-4"></i>
+                </div>
+
+                <div>
+                    <div class="text-muted small">Dossiers incomplets</div>
+                    <div class="fs-3 fw-bold">{{ incompleteEmployees }}</div>
+                    <small class="text-muted">CIN, poste ou département manquant</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Accès rapides #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-bolt me-2 text-primary"></i>
+            Accès rapides
+        </h2>
+    </div>
+
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-4">
+                <a href="{{ path('grh_employees_index') }}"
+                   class="btn btn-outline-primary w-100 py-3 text-start">
+                    <i class="fa-solid fa-users me-2"></i>
+                    Gestion des employés
+                    <i class="fa-solid fa-arrow-right float-end mt-1"></i>
+                </a>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-4">
+                <a href="{{ path('grh_employees_new') }}"
+                   class="btn btn-outline-primary w-100 py-3 text-start">
+                    <i class="fa-solid fa-user-plus me-2"></i>
+                    Ajouter un employé
+                    <i class="fa-solid fa-arrow-right float-end mt-1"></i>
+                </a>
+            </div>
+
+            {# Remplacer par les routes réelles de votre application #}
+            <div class="col-12 col-sm-6 col-lg-4">
+                <a href="{{ path('grh_departments_index') }}"
+                   class="btn btn-outline-secondary w-100 py-3 text-start">
+                    <i class="fa-solid fa-building me-2"></i>
+                    Départements
+                    <i class="fa-solid fa-arrow-right float-end mt-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Derniers employés et répartition #}
+<div class="row g-4">
+
+    {# Derniers employés #}
+    <div class="col-12 col-xl-8">
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-header bg-white py-3 d-flex
+                        justify-content-between align-items-center gap-2">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>
+                    Derniers employés enregistrés
+                </h2>
+
+                <a href="{{ path('grh_employees_index') }}"
+                   class="btn btn-sm btn-outline-secondary">
+                    Voir tout
+                </a>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3">Employé</th>
+                                <th>Poste</th>
+                                <th>Département</th>
+                                <th class="pe-3">Enregistré le</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for employee in recentEmployees %}
+                                <tr>
+                                    <td class="ps-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="bg-light text-primary
+                                                        d-flex align-items-center justify-content-center"
+                                                 style="width: 36px;flex-shrink: 0;">
+                                                <img
+                                                    src="{{ path('grh_employees_photo', {id: employee.id}) }}"
+                                                    alt="Photo de l’employé"
+                                                    loading="lazy"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <div class="fw-semibold">
+                                                    {% if employee.person %}
+                                                        {{ employee.person.lastName }}
+                                                        {{ employee.person.firstName }}
+                                                    {% else %}
+                                                        <span class="text-muted">
+                                                            Employé #{{ employee.id }}
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {{ employee.position ?: 'Non défini' }}
+                                    </td>
+
+                                    <td>
+                                        {{ employee.department ?: 'Non affecté' }}
+                                    </td>
+
+                                    <td class="pe-3 text-nowrap">
+                                        {% if employee.createdAt %}
+                                            {{ employee.createdAt|date('d/m/Y') }}
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5">
+                                        <i class="fa-solid fa-users d-block fs-3
+                                                  text-muted mb-2"></i>
+                                        <span class="text-muted">
+                                            Aucun employé enregistré pour le moment.
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Répartition par département #}
+    <div class="col-12 col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="fa-solid fa-chart-column me-2 text-primary"></i>
+                    Répartition par département
+                </h2>
+            </div>
+
+            <div class="card-body">
+                {% for department in employeesByDepartment %}
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between
+                                    align-items-center gap-2 mb-2">
+                            <span class="text-truncate">
+                                {{ department.departmentName }}
+                            </span>
+
+                            <span class="badge text-bg-light">
+                                {{ department.employeeCount }}
+                            </span>
+                        </div>
+
+                        <div class="progress" style="height: 7px;">
+                            <div class="progress-bar"
+                                 role="progressbar"
+                                 style="width: {{ totalEmployees > 0
+                                    ? (department.employeeCount / totalEmployees * 100)
+                                    : 0 }}%;"
+                                 aria-valuenow="{{ department.employeeCount }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="{{ totalEmployees }}">
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fa-solid fa-building d-block fs-3 mb-2"></i>
+                        Aucune affectation à un département.
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

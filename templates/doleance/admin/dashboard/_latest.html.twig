@@ -1,0 +1,63 @@
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold">
+            <i class="fa-solid fa-clock-rotate-left me-2 text-green"></i>
+            Derniers dossiers
+        </h2>
+
+        <a href="{{ url('app_doleance_admin_list') }}" class="small text-decoration-none">
+            Voir tout <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="card-body p-0">
+        {% if stats.latest is empty %}
+            <div class="text-center text-muted py-5">
+                <i class="fa-solid fa-inbox fs-2 mb-2 d-block"></i>
+                <p class="mb-0">Aucun dossier sur la période.</p>
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Code de suivi</th>
+                            <th>Objet</th>
+                            <th>Statut</th>
+                            <th class="text-end pe-3">Déposée le</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for doleance in stats.latest %}
+                            <tr>
+                                <td class="ps-3">
+                                    <a href="{{ path('app_doleance_admin_show', {id: doleance.id}) }}"
+                                       class="text-green text-decoration-underline font-monospace small">
+                                        {{ doleance.trackingCode }}
+                                    </a>
+                                </td>
+
+                                <td style="max-width: 260px;">
+                                    <div class="text-truncate" title="{{ doleance.object }}">
+                                        {{ doleance.object }}
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge {{ doleance.status.getBadgeClass() }}">
+                                        {{ doleance.status.getLabel() }}
+                                    </span>
+                                </td>
+
+                                <td class="text-end pe-3 text-nowrap small text-muted">
+                                    {{ doleance.createdAt ? doleance.createdAt|date('d/m/Y H:i') : '—' }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>

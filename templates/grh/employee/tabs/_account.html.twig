@@ -1,0 +1,17 @@
+{% import 'grh/employee/_macros.html.twig' as ui %}
+
+{{ ui.section('Compte', 'fa-user-lock') }}
+<div class="row g-3 mb-4">
+    {{ ui.field('Adresse e-mail', employee.email) }}
+    {{ ui.field('Statut du compte', employee.status ? employee.status.label : null) }}
+    {{ ui.field('Rôle', employee.roleLabel) }}
+    {{ ui.field('Fiche créée le', employee.createdAt ? employee.createdAt|date('d/m/Y à H:i') : null) }}
+    {{ ui.field('Dernière modification', employee.updatedAt ? employee.updatedAt|date('d/m/Y à H:i') : null) }}
+</div>
+
+{{ ui.section('Badge', 'fa-id-badge') }}
+<div class="row g-3">
+    {{ ui.field('N° de série', employee.serialNumber, 'col-12 col-md-4') }}
+    {{ ui.field('Couleur', employee.badgeColor ? employee.badgeColor.label : null, 'col-12 col-md-4') }}
+    {{ ui.field('Statut du badge', employee.badgeStatus ? employee.badgeStatus.label : null, 'col-12 col-md-4') }}
+</div>

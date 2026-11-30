@@ -1,0 +1,13 @@
+{% extends 'doleance/base.html.twig' %}
+
+{% block title %}Dossiers de doléance - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('app_doleance_admin_list') }}{% endblock %}
+
+{% block body %}
+    {% include 'doleance/admin/list/_header.html.twig' %}
+
+    {% include 'doleance/admin/list/_filters.html.twig' %}
+
+    {% include 'doleance/admin/list/_list.html.twig' %}
+{% endblock %}

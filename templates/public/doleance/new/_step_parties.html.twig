@@ -1,0 +1,27 @@
+<div class="wizard-step d-none" data-step="2" data-doleance-wizard-target="step">
+    <section class="service-section">
+        <div class="service-section__heading">
+            <span class="service-section__icon" aria-hidden="true">
+                <i class="fa-solid fa-users"></i>
+            </span>
+            <div>
+                <h2>Parties & démarches</h2>
+                <p>Précisez les personnes ou services concernés et les démarches déjà entreprises.</p>
+            </div>
+        </div>
+
+        {% include 'public/doleance/new/_collection.html.twig' with {
+            field: form.opposingParties,
+            id: 'opposing-parties',
+            title: 'Partie(s) adverse(s)',
+            add_label: '+ Ajouter une partie adverse'
+        } only %}
+
+        {% include 'public/doleance/new/_collection.html.twig' with {
+            field: form.previousActions,
+            id: 'previous-actions',
+            title: 'Démarches antérieures',
+            add_label: '+ Ajouter une démarche'
+        } only %}
+    </section>
+</div>

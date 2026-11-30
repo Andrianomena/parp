@@ -1,0 +1,31 @@
+{% extends 'form.html.twig' %}
+
+{% block title %}Dossier {{ tracking_code }} - {{ parent() }}{% endblock %}
+{% block meta %}<meta name="robots" content="nofollow,noindex">{% endblock %}
+
+{% block form_title %}Suivi de doléance{% endblock %}
+{% block form_description %}Consultez l’état d’avancement et l’historique de votre dossier.{% endblock %}
+
+{% block body %}
+{# Correspondance statut → couleur Bootstrap, partagée par les partials #}
+{% set toneMap = {
+    soumise: 'primary',
+    en_cours_etude: 'info',
+    attente_pieces: 'warning',
+    traitee: 'success',
+    rejetee: 'danger',
+} %}
+
+    <div class="service-form">
+        {% if limited %}
+            {% include 'public/doleance/suivi/show/_rate_limited.html.twig' %}
+        {% elseif doleance %}
+            {% include 'public/doleance/suivi/show/_summary.html.twig' %}
+            {% include 'public/doleance/suivi/show/_timeline.html.twig' %}
+        {% else %}
+            {% include 'public/doleance/suivi/show/_not_found.html.twig' %}
+        {% endif %}
+
+        {% include 'public/doleance/suivi/show/_links.html.twig' %}
+    </div>
+{% endblock %}

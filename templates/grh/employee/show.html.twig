@@ -1,0 +1,216 @@
+{% extends 'grh/base.html.twig' %}
+
+{% block title %}{{ employee }} - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('grh_employees_index') }}{% endblock %}
+
+{% block body %}
+{% set tabs = {
+    overview: {label: 'Vue d’ensemble', icon: 'fa-gauge'},
+    identity: {label: 'Identité', icon: 'fa-id-card'},
+    career: {label: 'Poste et carrière', icon: 'fa-briefcase'},
+    family: {label: 'Famille', icon: 'fa-people-group'},
+    account: {label: 'Compte et badge', icon: 'fa-user-lock'},
+    notes: {label: 'Observations', icon: 'fa-comments'},
+} %}
+{# En-tête #}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1>{{ employee }}</h1>
+        <p class="text-muted mb-0">
+            Consulter les informations personnelles et professionnelles de l’employé.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ path('grh_employees_index') }}" class="btn btn-dark">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Retour à la liste
+        </a>
+
+        <a href="{{ path('grh_employees_edit', {id: employee.id}) }}" class="btn btn-primary">
+            <i class="fa-solid fa-pen-to-square me-1"></i>
+            Modifier
+        </a>
+    </div>
+</div>
+
+{# Carte de présentation #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row align-items-center g-4">
+            <div class="col-auto">
+                {% if employee.person and employee.person.photo %}
+                    <img
+                        src="{{ path('grh_employees_photo', {id: employee.id}) }}"
+                        alt="Photo de l’employé"
+                        class="border"
+                        style="width:110px;min-height:110px;object-fit:cover;"
+                    >
+                {% else %}
+                    <div class="bg-light border d-flex align-items-center justify-content-center"
+                         style="width:110px;min-height:110px">
+                        <i class="fa-solid fa-user fa-3x text-secondary"></i>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="col">
+                <h2 class="h6 fw-bold mb-1">
+                    {% if employee.person %}
+                        {{ employee.person.lastName|default('') }}
+                        {{ employee.person.firstName|default('') }}
+                    {% else %}
+                        Employé sans personne associée
+                    {% endif %}
+                </h2>
+
+                <p class="text-muted mb-2">
+                    {{ employee.position ?: 'Poste non renseigné' }}
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    {% if employee.department %}
+                        <span class="badge text-bg-light border">
+                            <i class="fa-solid fa-building me-1"></i>
+                            {{ employee.department }}
+                        </span>
+                    {% endif %}
+
+                    {% if employee.email %}
+                        <span class="badge text-bg-light border">
+                            <i class="fa-solid fa-envelope me-1"></i>
+                            {{ employee.email }}
+                        </span>
+                    {% endif %}
+
+                    {% if employee.status %}
+                        <span class="badge text-bg-{{ employee.status.value == 'active' ? 'success' : 'secondary' }}">
+                            {{ employee.status.label }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Onglets #}
+{% set activeTab = activeTab|default('overview') %}
+<div class="card border-0 shadow-sm mb-4 employee-tabs"
+     data-controller="tab-memory"
+     data-tab-memory-forced="{{ openModal ? 'true' : 'false' }}">
+    <div class="card-header">
+        <ul class="nav nav-tabs" role="tablist">
+            {% for key, tab in tabs %}
+                <li class="nav-item" role="presentation">
+                    <button type="button"
+                            class="nav-link{{ key == activeTab ? ' active' : '' }}"
+                            id="tab-{{ key }}"
+                            data-bs-toggle="tab"
+                            data-bs-target="#pane-{{ key }}"
+                            data-tab-memory-name="{{ key }}"
+                            role="tab"
+                            aria-controls="pane-{{ key }}"
+                            aria-selected="{{ key == activeTab ? 'true' : 'false' }}">
+                        <i class="fa-solid {{ tab.icon }} me-1"></i>{{ tab.label }}
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card-body tab-content">
+        {% for key in tabs|keys %}
+            <div class="tab-pane fade{{ key == activeTab ? ' show active' : '' }}"
+                 id="pane-{{ key }}"
+                 role="tabpanel"
+                 aria-labelledby="tab-{{ key }}"
+                 tabindex="0">
+                {{ include('grh/employee/tabs/_' ~ key ~ '.html.twig') }}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{# Modale : situation matrimoniale #}
+<div class="modal fade" id="familyModal" tabindex="-1" aria-labelledby="familyModalLabel" aria-hidden="true"
+     data-controller="auto-modal"
+     data-auto-modal-open-value="{{ openModal == 'familyModal' ? 'true' : 'false' }}">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        {{ form_start(familyForm, {attr: {novalidate: 'novalidate', class: 'modal-content'}}) }}
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="familyModalLabel">Situation matrimoniale</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                {{ form_errors(familyForm) }}
+                {{ form_row(familyForm.maritalStatus) }}
+
+                <p class="text-muted small">
+                    Les informations du/de la conjoint(e) ne sont conservées que si la situation est « Marié(e) ».
+                </p>
+
+                <div class="form-check mb-3">
+                    {{ form_widget(familyForm.spouseEmployee) }}
+                    {{ form_label(familyForm.spouseEmployee, null, {label_attr: {class: 'form-check-label'}}) }}
+                    {{ form_errors(familyForm.spouseEmployee) }}
+                </div>
+
+                <fieldset class="border rounded p-3 mb-3">
+                    <legend class="float-none w-auto px-2 fs-6">Si le/la conjoint(e) est un(e) employé(e)</legend>
+                    {{ form_row(familyForm.spouseEmployeeRef) }}
+                </fieldset>
+
+                <fieldset class="border rounded p-3">
+                    <legend class="float-none w-auto px-2 fs-6">Sinon : informations du/de la conjoint(e)</legend>
+                    <div class="row g-3">
+                        {% for name in ['lastName', 'firstName', 'gender', 'birthDate', 'birthPlace', 'identityDocumentNumber', 'phone'] %}
+                            <div class="col-12 col-md-6">{{ form_row(familyForm.spouse[name]) }}</div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+            </div>
+        {{ form_end(familyForm) }}
+    </div>
+</div>
+
+{# Modale : ajout d'un enfant #}
+<div class="modal fade" id="childModal" tabindex="-1" aria-labelledby="childModalLabel" aria-hidden="true"
+     data-controller="auto-modal"
+     data-auto-modal-open-value="{{ openModal == 'childModal' ? 'true' : 'false' }}">
+    <div class="modal-dialog modal-dialog-scrollable">
+        {{ form_start(childForm, {attr: {novalidate: 'novalidate', class: 'modal-content'}}) }}
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="childModalLabel">Ajouter un enfant</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                {{ form_errors(childForm) }}
+                {{ form_widget(childForm) }}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" class="btn btn-primary">Ajouter</button>
+            </div>
+        {{ form_end(childForm) }}
+    </div>
+</div>
+
+{# Actions #}
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-4">
+    <a href="{{ path('grh_employees_index') }}" class="btn btn-dark">
+        <i class="fa-solid fa-arrow-left me-1"></i>
+        Retour à la liste
+    </a>
+
+    <a href="{{ path('grh_employees_edit', {id: employee.id}) }}" class="btn btn-primary">
+        <i class="fa-solid fa-pen-to-square me-1"></i>
+        Modifier cet employé
+    </a>
+</div>
+{% endblock %}

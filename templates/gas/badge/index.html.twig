@@ -1,0 +1,190 @@
+{% extends 'gas/base.html.twig' %}
+
+{% block title %}Liste des badges - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h1>Liste des badges</h1>
+        <p class="text-muted mb-0">
+            Gestion des badges physiques, des codes et de leur disponibilité.
+        </p>
+    </div>
+
+    <a href="{{ path('gas_badges_new') }}" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i> Nouveau badge
+    </a>
+</div>
+
+{# Liste des badges #}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold">
+            <i class="fa-solid fa-id-badge me-2 text-primary"></i>
+            Parc des badges
+        </h2>
+
+        {% if pagination.getTotalItemCount() > 0 %}
+            <span class="badge text-bg-light">
+                {{ pagination.getTotalItemCount() }}
+                badge(s)
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">#</th>
+                        <th>Code</th>
+                        <th>Numéro physique</th>
+                        <th>Couleur</th>
+                        <th>Statut</th>
+                        <th>Création</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% if pagination.getTotalItemCount() == 0 %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <i class="fa-solid fa-id-card-clip fs-2 text-muted mb-3 d-block mx-auto"></i>
+                                <p class="mb-0 text-muted">
+                                    {% if search is not empty or statusFilter is not empty %}
+                                        Aucun badge ne correspond aux critères de recherche.
+                                    {% else %}
+                                        Aucun badge enregistré pour le moment.
+                                    {% endif %}
+                                </p>
+
+                                {% if search is not empty or statusFilter is not empty %}
+                                    <a href="{{ path('gas_badges_index') }}"
+                                       class="btn btn-sm btn-outline-primary mt-3">
+                                        Réinitialiser les filtres
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                    {% for badge in pagination %}
+                        <tr id="_badge-{{ badge.id }}">
+                            <td class="ps-3 text-muted">
+                                {{ loop.index
+                                    + (pagination.getCurrentPageNumber() - 1)
+                                    * pagination.getItemNumberPerPage() }}
+                            </td>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    <i class="fa-solid fa-qrcode text-primary me-1"></i>
+                                    {{ badge.code }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if badge.physicalNumber %}
+                                    <span class="fw-medium">{{ badge.physicalNumber }}</span>
+                                {% else %}
+                                    <span class="text-muted">Non renseigné</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if badge.color %}
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        {% set colorValue = badge.color.value %}
+                                        <span
+                                            class="rounded-circle border"
+                                            style="display:inline-block;width:13px;height:13px;background-color:{{ colorValue }};"
+                                        ></span>
+                                        {{ badge.color.label() }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">Non définie</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% set badgeStatus = badge.status.value %}
+
+                                {% if badgeStatus == 'available' %}
+                                    <span class="badge text-bg-success">Disponible</span>
+                                {% elseif badgeStatus == 'assigned' %}
+                                    <span class="badge text-bg-primary">Attribué</span>
+                                {% elseif badgeStatus == 'lost' %}
+                                    <span class="badge text-bg-danger">Perdu</span>
+                                {% elseif badgeStatus == 'out_of_service' %}
+                                    <span class="badge text-bg-secondary">Hors service</span>
+                                {% else %}
+                                    <span class="badge text-bg-light border text-dark">
+                                        {{ badgeStatus|replace({'_': ' '})|capitalize }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-nowrap">
+                                {% if badge.createdAt %}
+                                    {{ badge.createdAt|date('d/m/Y') }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end pe-3">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ path('gas_badges_show', {
+                                        id: badge.id
+                                    }) }}"
+                                       class="btn btn-sm btn-outline-secondary"
+                                       title="Consulter"
+                                       aria-label="Consulter le badge">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+
+                                    <a href="{{ path('gas_badges_edit', {
+                                        id: badge.id
+                                    }) }}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Modifier"
+                                       aria-label="Modifier le badge">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+
+                                    <form method="post"
+                                          action="{{ path('gas_badges_delete', {
+                                              id: badge.id
+                                          }) }}"
+                                          onsubmit="return confirm('Voulez-vous vraiment supprimer ce badge ?');">
+                                        <input type="hidden"
+                                               name="_token"
+                                               value="{{ csrf_token('delete' ~ badge.id) }}">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="Supprimer"
+                                                aria-label="Supprimer le badge">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# Pagination #}
+    {% if pagination.pageCount > 1 %}
+    <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                align-items-center gap-3">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

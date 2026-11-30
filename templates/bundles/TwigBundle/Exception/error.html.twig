@@ -1,0 +1,22 @@
+{#
+    Page d'erreur par défaut, pour les codes sans page dédiée
+    (400, 405, 410, 422, 429, 503…).
+#}
+{% extends '@Twig/Exception/_layout.html.twig' %}
+
+{% set messages = {
+    400: 'La requête envoyée est incorrecte. Vérifiez les informations saisies puis réessayez.',
+    405: 'Cette action n’est pas autorisée sur cette page.',
+    410: 'Cette page n’est plus disponible.',
+    413: 'Les données envoyées sont trop volumineuses. Réduisez la taille des fichiers joints puis réessayez.',
+    419: 'Votre session a expiré. Rechargez la page puis réessayez.',
+    429: 'Trop de requêtes ont été envoyées. Patientez quelques instants avant de réessayer.',
+    503: 'Le service est momentanément indisponible, par exemple pour maintenance. Veuillez réessayer plus tard.',
+} %}
+
+{% block error_title %}{{ status_code >= 500 ? 'Service indisponible' : 'Une erreur est survenue' }}{% endblock %}
+{% block error_message %}
+    {{ messages[status_code] ?? (status_code >= 500
+        ? 'Une erreur inattendue s’est produite. Veuillez réessayer dans quelques instants.'
+        : 'La demande n’a pas pu être traitée. Vérifiez l’adresse ou les informations saisies puis réessayez.') }}
+{% endblock %}

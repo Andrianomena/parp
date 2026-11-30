@@ -1,0 +1,20 @@
+{% extends 'reception_service/base.html.twig' %}
+{% block title %}Contrôles d’accès - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title"><h1>Contrôles d’accès</h1><p class="text-muted">Journal de sécurité en lecture seule. Ces événements ne précisent pas le sens d’entrée ou de sortie.</p></div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">{{ pagination.getTotalItemCount() }} contrôle(s)</div>
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Date</th><th>Badge scanné</th><th>Personne</th><th>Point d’accès</th><th>Résultat</th></tr></thead>
+            <tbody>{% for event in pagination %}
+                <tr><td>{{ event.scannedAt|date('d/m/Y H:i') }}</td><td>{{ event.scannedBadgeCode }}</td><td>{{ event.person ? event.person.lastName ~ ' ' ~ event.person.firstName : 'Non identifiée' }}</td><td>{{ event.location.name }}</td><td>{{ event.result.label }}</td></tr>
+            {% else %}<tr><td colspan="5" class="text-center py-5 text-muted"><i class="fa-regular fa-clipboard fs-2 mb-3 d-block mx-auto"></i>Aucun contrôle enregistré.</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% if pagination.pageCount > 1 %}
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                    align-items-center gap-3">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

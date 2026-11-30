@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes documents - {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ include('ged/_styles.html.twig') }}
+{% endblock %}
+
+{% block body %}
+<div class="ged-page">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-regular fa-folder-open"></i> Mes documents</h1>
+            <p class="ged-muted">Tous les documents dont vous êtes l'auteur, y compris les archives.</p>
+        </div>
+        <div class="ged-actions">
+            <a href="{{ path('ged_index') }}" class="ged-btn"><i class="fa-solid fa-folder"></i> Ouvrir la GED</a>
+            <a href="{{ path('ged_documents_new') }}" class="ged-btn ged-btn--primary"><i class="fa-solid fa-plus"></i> Nouveau document</a>
+        </div>
+    </div>
+
+    <div class="ged-card">
+        <div class="ged-card__head"><span>{{ result.total }} document{{ result.total > 1 ? 's' }}</span></div>
+        {{ include('ged/document/_table.html.twig', {items: result.items, emptyMessage: 'Vous n\'avez encore créé aucun document.'}) }}
+    </div>
+
+    {{ include('ged/_pagination.html.twig') }}
+</div>
+{% endblock %}

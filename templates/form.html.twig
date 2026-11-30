@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('fr') }}">
+    <head>
+        <meta charset="UTF-8">
+
+        <title>
+            {% block title %}Présidence de la République de Madagascar{% endblock %}
+        </title>
+
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#067443">
+
+        {% block meta %}
+            <meta name="robots" content="follow,index">
+        {% endblock %}
+
+        {% block stylesheets %}
+            {{ encore_entry_link_tags('app') }}
+        {% endblock %}
+
+        {% block javascripts %}
+            {{ encore_entry_script_tags('app') }}
+        {% endblock %}
+    </head>
+
+    <body class="form-page">
+        {{ include('partials/_flash.html.twig') }}
+
+        <turbo-frame id="app_flash"></turbo-frame>
+        <turbo-frame id="app_modal"></turbo-frame>
+
+        <main class="form-page__main">
+            <header class="form-page__header">
+                <div class="container">
+                    <div class="form-page__brand">
+                        <div class="form-page__logo">
+                            <img
+                                src="{{ asset('images/armoirie_resize.png') }}"
+                                alt="Armoiries de Madagascar"
+                            >
+                        </div>
+
+                        <div class="form-page__identity">
+                            <span class="form-page__country">
+                                République de Madagascar
+                            </span>
+                            <span class="form-page__institution">Présidence de la République</span>
+                            <span class="form-page__motto">
+                                Fitiavana · Tanindrazana · Fandrosoana
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container form-page__container">
+                <div class="form-page__intro">
+                    <div class="form-page__intro-content">
+                        <span class="form-page__eyebrow">
+                            PORTAIL DES SERVICES EN LIGNE
+                        </span>
+
+                        <h1 class="form-page__title">
+                            {% block form_title %}{% endblock %}
+                        </h1>
+
+                        <p class="form-page__description">
+                            {% block form_description %}Veuillez renseigner les informations demandées afin de soumettre votre requête.{% endblock %}
+                        </p>
+                    </div>
+                    <div class="form-page__intro-mark" aria-hidden="true">
+                        <i class="fa-solid fa-landmark"></i>
+                    </div>
+                </div>
+
+                <div class="form-page__content">
+                    {% block body %}{% endblock %}
+                </div>
+
+                <footer class="form-page__footer">
+                    <span>
+                        Présidence de la République de Madagascar
+                    </span>
+                    <span>
+                        © {{ "now"|date("Y") }} — Tous droits réservés
+                    </span>
+                </footer>
+            </div>
+        </main>
+    </body>
+</html>

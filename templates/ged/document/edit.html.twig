@@ -1,0 +1,17 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Modifier {{ doc.number }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page" style="max-width: 980px;">
+    <a href="{{ path('ged_documents_show', {id: doc.id}) }}" class="ged-back"><i class="fa-solid fa-arrow-left"></i> Retour à la fiche</a>
+    <div class="ged-header">
+        <div>
+            <div class="ged-muted">{{ doc.number }}</div>
+            <h1><i class="fa-solid fa-pen"></i> Modifier le document</h1>
+        </div>
+    </div>
+
+    {{ include('ged/document/_form.html.twig', {isEdit: true}) }}
+</div>
+{% endblock %}

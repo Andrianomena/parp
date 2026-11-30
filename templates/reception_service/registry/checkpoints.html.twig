@@ -1,0 +1,20 @@
+{% extends 'reception_service/base.html.twig' %}
+{% block title %}Points d’accès - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title"><h1>Points d’accès</h1><p class="text-muted">Consultation du référentiel géré par le service de sécurité.</p></div>
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">{{ pagination.getTotalItemCount() }} point(s)</div>
+        <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Nom</th><th>Emplacement</th><th>Couleur</th><th>Statut</th></tr></thead>
+            <tbody>{% for checkpoint in pagination %}
+                <tr><td>{{ checkpoint.name }}</td><td>{{ checkpoint.location|default('—') }}</td><td>{{ checkpoint.color ? checkpoint.color.label : '—' }}</td><td>{{ checkpoint.status ? 'Actif' : 'Inactif' }}</td></tr>
+            {% else %}<tr><td colspan="4" class="text-center py-5 text-muted"><i class="fa-solid fa-door-open fs-2 mb-3 d-block mx-auto"></i>Aucun point d’accès enregistré.</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% if pagination.pageCount > 1 %}
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                    align-items-center gap-3">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

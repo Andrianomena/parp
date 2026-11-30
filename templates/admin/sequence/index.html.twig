@@ -1,0 +1,34 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Séquences - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title mb-4">
+    <h1>Séquences</h1>
+    <p class="text-muted mb-0">Numérotations attribuées automatiquement : numéro de série des employés et numéro physique des badges. Le compteur indique le dernier numéro attribué.</p>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th class="ps-3">Séquence</th><th>Format</th><th class="text-end">Dernier numéro</th><th>Prochain numéro</th><th></th></tr></thead>
+            <tbody>
+            {% for name, sequence in sequences %}
+                <tr>
+                    <td class="ps-3">
+                        <div class="fw-semibold">{{ definitions[name].label }}</div>
+                        <code class="small">{{ name }}</code>
+                    </td>
+                    <td><code>{{ sequence.format ?: '—' }}</code></td>
+                    <td class="text-end">{{ sequence.number }}</td>
+                    <td><strong>{{ sequence_preview(sequence.format, sequence.number + 1) }}</strong></td>
+                    <td class="text-end pe-3">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ path('admin_sequences_edit', {id: sequence.id}) }}" title="Modifier" aria-label="Modifier la séquence {{ definitions[name].label }}"><i class="fa-solid fa-pen"></i></a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

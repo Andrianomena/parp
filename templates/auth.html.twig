@@ -1,0 +1,29 @@
+{% set route_name = app.request.attributes.get('_route') %}
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title id="_title">{% block title %}ERP de la Présidence de la République de Madagascar{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {% block meta %}
+        <meta name="robots" content="follow,index" />
+        {% endblock %}
+        {% block stylesheets %}
+            {{ encore_entry_link_tags('app') }}
+        {% endblock %}
+        {% block javascripts %}
+            {{ encore_entry_script_tags('app') }}
+        {% endblock %}
+    </head>
+    <body>
+        {{ include('partials/_flash.html.twig') }}
+
+        <turbo-frame id="app_flash"></turbo-frame>
+        <turbo-frame id="app_modal"></turbo-frame>
+
+        <main id="auth-main">
+            {% block body %}{% endblock %}
+        </main>
+    </body>
+</html>

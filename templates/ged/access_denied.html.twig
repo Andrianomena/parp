@@ -1,0 +1,23 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Accès refusé - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page" style="max-width: 720px;">
+    <div class="ged-card" style="margin-top: 40px;">
+        <div class="ged-card__body" style="text-align: center; padding: 40px 28px;">
+            <div class="ged-denied__icon"><i class="fa-solid fa-lock"></i></div>
+            <h1 style="font-size: 22px; margin: 16px 0 8px;">Accès refusé</h1>
+            <p class="ged-muted" style="margin: 0 auto 8px; max-width: 520px; line-height: 1.6;">{{ message }}</p>
+            <p class="ged-muted ged-small" style="margin: 0 auto 24px; max-width: 520px;">
+                Vous pouvez consulter les documents de votre entité, ceux que vous avez créés et ceux dont le circuit de validation passe par votre entité.
+                Si vous pensez devoir y accéder, contactez l'auteur du document ou un administrateur.
+            </p>
+            <div class="ged-actions" style="justify-content: center;">
+                <a href="javascript:history.back()" class="ged-btn"><i class="fa-solid fa-arrow-left"></i> Retour</a>
+                <a href="{{ path('ged_documents_index') }}" class="ged-btn ged-btn--primary"><i class="fa-solid fa-folder-open"></i> Mes documents accessibles</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

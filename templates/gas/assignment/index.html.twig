@@ -1,0 +1,103 @@
+{% extends 'gas/base.html.twig' %}
+
+{% block title %}Habilitations - {{ parent() }}{% endblock %}
+{% block search_url %}{{ path('gas_assignments_index') }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1>Habilitations</h1>
+        <p class="text-muted mb-0">Badges remis aux personnes, avec la visite et l’état de restitution.</p>
+    </div>
+</div>
+
+<form method="get" action="{{ path('gas_assignments_index') }}" class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label class="form-label" for="assignment-q">Recherche</label>
+                <input class="form-control" id="assignment-q" type="search" name="q" value="{{ search }}" placeholder="Personne, badge ou visite">
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label" for="assignment-status">Statut</label>
+                <select class="form-select" id="assignment-status" name="status">
+                    <option value="">Tous</option>
+                    {% for item in statuses %}
+                        <option value="{{ item.value }}"{% if status == item.value %} selected{% endif %}>{{ item.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Filtrer</button>
+                {% if search or status %}
+                    <a class="btn btn-outline-secondary" href="{{ path('gas_assignments_index') }}">Réinitialiser</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold">Attributions</h2>
+        {% if pagination.getTotalItemCount() > 0 %}
+            <span class="badge text-bg-light">{{ pagination.getTotalItemCount() }} habilitation(s)</span>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">Personne</th>
+                    <th>Badge</th>
+                    <th>Visite</th>
+                    <th>Statut</th>
+                    <th>Attribué le</th>
+                    <th class="pe-3">Restitution</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for assignment in pagination %}
+                <tr>
+                    <td class="ps-3">{{ assignment.person }}</td>
+                    <td>
+                        <a href="{{ path('gas_badges_show', {id: assignment.badge.id}) }}">{{ assignment.badge.code }}</a>
+                        {% if assignment.badge.physicalNumber %}
+                            <div class="text-muted small">{{ assignment.badge.physicalNumber }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ assignment.visit.reference|default('—') }}</td>
+                    <td>{{ assignment.status.label }}</td>
+                    <td class="text-nowrap">{{ assignment.assignedAt|date('d/m/Y H:i') }}</td>
+                    <td class="pe-3">
+                        {% if assignment.returnedAt %}
+                            {{ assignment.returnedAt|date('d/m/Y H:i') }}
+                        {% elseif assignment.lostAt %}
+                            Perdu le {{ assignment.lostAt|date('d/m/Y H:i') }}
+                            {% if assignment.lossReason %}
+                                <div class="text-muted small">{{ assignment.lossReason }}</div>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">En cours</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-user-shield fs-2 mb-3 d-block mx-auto"></i>
+                        Aucune habilitation enregistrée.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pagination.pageCount > 1 %}
+    <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                align-items-center gap-3">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

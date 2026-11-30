@@ -1,0 +1,26 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Historique des actions - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page" style="max-width: 1000px;">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-clock-rotate-left"></i> Historique des actions</h1>
+            <p class="ged-muted">Les {{ logs|length }} dernières actions effectuées sur les documents.</p>
+        </div>
+    </div>
+
+    <div class="ged-card">
+        {% if logs is empty %}
+            <div class="ged-empty"><i class="fa-solid fa-clock-rotate-left"></i><p>Aucune action enregistrée pour le moment.</p></div>
+        {% else %}
+            <ul class="ged-timeline">
+                {% for log in logs %}
+                    {{ include('ged/_log_item.html.twig', {log: log, showDocument: true}) }}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

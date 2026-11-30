@@ -1,0 +1,28 @@
+{# En-tête de la fiche doléance #}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="font-monospace">{{ doleance.trackingCode }}</h1>
+        <p class="text-muted mb-0">
+            Déposée le {{ doleance.createdAt ? doleance.createdAt|date('d/m/Y à H:i') : '—' }}
+            {% if doleance.updatedAt %}
+                · Dernière mise à jour le {{ doleance.updatedAt|date('d/m/Y à H:i') }}
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge {{ doleance.status.getBadgeClass() }} fs-6">
+            {{ doleance.status.getLabel() }}
+        </span>
+
+        <a href="{{ path('app_doleance_admin_pdf', {id: doleance.id}) }}" class="btn btn-outline-dark" target="_blank" rel="noopener">
+            <i class="fa-solid fa-file-pdf me-1"></i>
+            Récapitulatif PDF
+        </a>
+
+        <a href="{{ path('app_doleance_admin_list') }}" class="btn btn-dark">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Retour à la liste
+        </a>
+    </div>
+</div>

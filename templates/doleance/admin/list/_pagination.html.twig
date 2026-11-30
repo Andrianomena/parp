@@ -1,0 +1,7 @@
+{# Pagination de la liste des doléances #}
+{% if pagination.pageCount > 1 %}
+    <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                align-items-center gap-3">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+{% endif %}

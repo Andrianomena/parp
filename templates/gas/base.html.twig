@@ -1,0 +1,134 @@
+{% extends "base.html.twig" %}
+
+{% block sidebar %}
+<div class="sidebar-header">
+    <h1><i class="fa-solid fa-lock"></i> Accès &amp; sécurité</h1>
+</div>
+
+<nav class="sidebar-nav">
+    {# ACCUEIL #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Accueil</div>
+
+        <a href="{{ url('gas_index') }}" class="sidebar-link{% if route_name == 'gas_index' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-gauge-high"></i>
+            </span>
+            <span class="sidebar-link__label">Tableau de bord</span>
+        </a>
+    </div>
+
+    {% if is_granted('ROLE_GAS_VIEW') %}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Audiences</div>
+        <a href="{{ path('gas_vips_index') }}" class="sidebar-link{% if route_name starts with 'gas_vips_' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-user-tie"></i>
+            </span>
+            <span class="sidebar-link__label">VIP</span>
+        </a>
+    </div>
+    {% endif %}
+
+    {% if is_granted('ROLE_GAS_VIEW') %}
+    {# BADGES #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Badges &amp; habilitations</div>
+
+        <a href="{{ url('gas_badges_index') }}" class="sidebar-link{% if route_name starts with 'gas_badges_' and route_name != 'gas_badges_suspended' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-id-card"></i>
+            </span>
+            <span class="sidebar-link__label">Gestion des badges</span>
+        </a>
+
+        <a href="{{ path('gas_assignments_index') }}" class="sidebar-link{% if route_name == 'gas_assignments_index' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-user-shield"></i>
+            </span>
+            <span class="sidebar-link__label">Habilitations</span>
+        </a>
+
+        <a href="{{ path('gas_badges_suspended') }}" class="sidebar-link{% if route_name == 'gas_badges_suspended' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-ban"></i>
+            </span>
+            <span class="sidebar-link__label">Badges suspendus</span>
+        </a>
+    </div>
+
+    {# CONTRÔLE DES ACCÈS #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Contrôle des accès</div>
+
+        <a href="{{ path('gas_access_points_index') }}" class="sidebar-link{% if route_name == 'gas_access_points_index' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-door-open"></i>
+            </span>
+            <span class="sidebar-link__label">Points d'accès</span>
+        </a>
+
+        <a href="{{ path('gas_access_today') }}" class="sidebar-link{% if route_name == 'gas_access_today' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-right-left"></i>
+            </span>
+            <span class="sidebar-link__label">Entrées et sorties</span>
+        </a>
+
+        <a href="{{ url('gas_checkpoints_index')}}" class="sidebar-link{% if route_name starts with 'gas_checkpoints_' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-building-shield"></i>
+            </span>
+            <span class="sidebar-link__label">Points de contrôle</span>
+        </a>
+    </div>
+
+    {# SURVEILLANCE #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Surveillance</div>
+
+        <a href="{{ path('gas_access_journal') }}" class="sidebar-link{% if route_name == 'gas_access_journal' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </span>
+            <span class="sidebar-link__label">Journal des accès</span>
+        </a>
+
+        <a href="{{ path('gas_access_incidents') }}" class="sidebar-link{% if route_name == 'gas_access_incidents' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </span>
+            <span class="sidebar-link__label">Incidents de sécurité</span>
+        </a>
+
+        <a href="{{ path('gas_access_search') }}" class="sidebar-link{% if route_name == 'gas_access_search' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <span class="sidebar-link__label">Recherche d'événements</span>
+        </a>
+    </div>
+
+    {# RAPPORTS #}
+    <div class="sidebar-section">
+        <div class="sidebar-section__title">Rapports</div>
+
+        <a href="{{ path('gas_access_report') }}" class="sidebar-link{% if route_name == 'gas_access_report' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-chart-column"></i>
+            </span>
+            <span class="sidebar-link__label">Rapports de sécurité</span>
+        </a>
+
+        <a href="{{ path('gas_access_incident_history') }}" class="sidebar-link{% if route_name == 'gas_access_incident_history' %} active{% endif %}">
+            <span class="sidebar-link__icon">
+                <i class="fa-solid fa-file-lines"></i>
+            </span>
+            <span class="sidebar-link__label">Historique des incidents</span>
+        </a>
+    </div>
+    {% endif %}
+</nav>
+{% endblock %}
+
+{% block body %}{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'form.html.twig' %}
+
+{% block title %}Demande d’audience - {{ parent() }}{% endblock %}
+{% block form_title %}Demande d’audience{% endblock %}
+{% block form_description %}Fiche de demande d’audience à la Présidence de la République.{% endblock %}
+
+{% block body %}
+    <noscript><div class="alert alert-warning">JavaScript est nécessaire pour afficher les champs dépendants du formulaire.</div></noscript>
+    <twig:AudienceRequestFormComponent />
+{% endblock %}

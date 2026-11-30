@@ -1,0 +1,71 @@
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="fa-solid fa-chart-pie me-2 text-green"></i>
+                    Répartition par statut
+                </h2>
+            </div>
+
+            <div class="card-body">
+                {% if stats.kpis.total > 0 %}
+                    <div style="position: relative; height: 280px;">
+                        {{ render_chart(charts.status, {'aria-label': 'Répartition des doléances par statut'}) }}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fa-solid fa-chart-pie fs-2 mb-2 d-block"></i>
+                        <p class="mb-0">Aucune doléance sur la période.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="fa-solid fa-chart-column me-2 text-green"></i>
+                    Répartition par type de litige
+                </h2>
+            </div>
+
+            <div class="card-body">
+                {% if stats.kpis.total > 0 %}
+                    <div style="position: relative; height: 280px;">
+                        {{ render_chart(charts.type, {'aria-label': 'Répartition des doléances par type de litige'}) }}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fa-solid fa-chart-column fs-2 mb-2 d-block"></i>
+                        <p class="mb-0">Aucune doléance sur la période.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-bold">
+            <i class="fa-solid fa-chart-line me-2 text-green"></i>
+            Évolution des dépôts
+        </h2>
+    </div>
+
+    <div class="card-body">
+        {% if stats.kpis.total > 0 %}
+            <div style="position: relative; height: 300px;">
+                {{ render_chart(charts.evolution, {'aria-label': 'Évolution des dépôts de doléances'}) }}
+            </div>
+        {% else %}
+            <div class="text-center text-muted py-5">
+                <i class="fa-solid fa-chart-line fs-2 mb-2 d-block"></i>
+                <p class="mb-0">Aucune doléance sur la période.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>

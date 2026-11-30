@@ -1,0 +1,20 @@
+{# État vide de la liste des doléances #}
+<tr id="_empty">
+    <td colspan="8" class="text-center py-5">
+        <i class="fa-solid fa-inbox fs-2 text-muted mb-3 d-block mx-auto"></i>
+        <p class="mb-0 text-muted">
+            {% if hasFilters %}
+                Aucun dossier ne correspond aux critères de recherche.
+            {% else %}
+                Aucune doléance n'a encore été déposée.
+            {% endif %}
+        </p>
+
+        {% if hasFilters %}
+            <a href="{{ url('app_doleance_admin_list') }}"
+               class="btn btn-sm btn-outline-green mt-3">
+                Réinitialiser les filtres
+            </a>
+        {% endif %}
+    </td>
+</tr>

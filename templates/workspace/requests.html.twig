@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes demandes - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1>Mes demandes</h1>
+        <p class="text-muted mb-0">Suivi de toutes vos demandes et de leur avancement.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ path('my_request_new', {category: 'permission'}) }}" class="btn btn-outline-dark">
+            <i class="fa-regular fa-clock me-1"></i> Permission
+        </a>
+        <a href="{{ path('my_request_new', {category: 'leave'}) }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus me-1"></i> Congé
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <form method="get" class="d-flex gap-2 align-items-center">
+            <label for="status" class="small text-muted mb-0">Statut</label>
+            <select id="status" name="status" class="form-select form-select-sm w-auto" onchange="this.form.requestSubmit()">
+                <option value="">Tous</option>
+                {% for s in statuses %}
+                    <option value="{{ s.value }}"{{ status and status.value == s.value ? ' selected' : '' }}>{{ s.label }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    {{ include('workspace/_requests_table.html.twig', {items: items, back: 'my_requests', show_category: true}) }}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html.twig" %}
+
+{% block sidebar %}
+    <div class="sidebar-header">
+        <h1><i class="fas fa-medkit"></i> Service Médico-Social</h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Accueil</div>
+
+            <a href="{{ url('sms_index') }}" class="sidebar-link{% if route_name == 'sms_index'  %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </span>
+                <span class="sidebar-link__label">Tableau de bord</span>
+            </a>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Mon activité</div>
+
+            <a href="" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-list-check"></i>
+                </span>
+                <span class="sidebar-link__label">Mes tâches</span>
+            </a>
+
+            <a href="" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-regular fa-calendar"></i>
+                </span>
+                <span class="sidebar-link__label">Mon agenda</span>
+            </a>
+        </div>
+    </nav>
+{% endblock %}
+
+{% block body %}{% endblock %}

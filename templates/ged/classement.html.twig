@@ -1,0 +1,53 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Classement - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-folder-tree"></i> Classement</h1>
+            <p class="ged-muted">Parcourez les documents par département ou par catégorie.</p>
+        </div>
+    </div>
+
+    <div class="ged-card" id="departements">
+        <div class="ged-card__head"><span><i class="fa-solid fa-folder-tree"></i> Dossiers par département</span></div>
+        {% set counts = {} %}
+        {% for row in byDepartment %}{% set counts = counts|merge({('d' ~ row.id): row.nb}) %}{% endfor %}
+        {% set departments = ged_departments() %}
+        {% if departments is empty %}
+            <div class="ged-empty"><i class="fa-regular fa-folder-open"></i><p>Aucun département. Créez-en dans le module GRH.</p></div>
+        {% else %}
+            <div class="ged-folders">
+                {% for dep in departments %}
+                    <a href="{{ path('ged_documents_index', {department: dep.id, archived: 'all'}) }}" class="ged-folder">
+                        <i class="fa-solid fa-folder"></i>
+                        <div>
+                            <div class="ged-folder__name">{{ dep.name }}</div>
+                            <div class="ged-muted ged-small">{{ counts['d' ~ dep.id] ?? 0 }} document(s)</div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="ged-card" id="categories">
+        <div class="ged-card__head"><span><i class="fa-solid fa-tags"></i> Catégories documentaires</span></div>
+        {% set typeCounts = {} %}
+        {% for row in byType %}{% set typeCounts = typeCounts|merge({(row.type): row.nb}) %}{% endfor %}
+        <div class="ged-folders">
+            {% for code, label in ged_types() %}
+                <a href="{{ path('ged_documents_index', {type: code, archived: 'all'}) }}" class="ged-folder ged-folder--type">
+                    <i class="fa-solid fa-tag"></i>
+                    <div>
+                        <div class="ged-folder__name">{{ label }}</div>
+                        <div class="ged-muted ged-small">{{ typeCounts[code] ?? 0 }} document(s)</div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

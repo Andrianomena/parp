@@ -1,0 +1,163 @@
+{% extends 'gas/base.html.twig' %}
+
+{% block title %}Rapports de sécurité - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title mb-4">
+    <h1>Rapports de sécurité</h1>
+    <p class="text-muted mb-0">Synthèse des contrôles, des incidents et des badges retirés du service.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    {% set indicators = [
+        {
+            label: "Accès autorisés aujourd'hui",
+            value: authorizedToday,
+            href: path('gas_access_today', {result: 'access_granted'}),
+            icon: 'fa-shield-halved',
+            color: 'success',
+        },
+        {
+            label: "Accès refusés aujourd'hui",
+            value: deniedToday,
+            href: path('gas_access_today', {result: 'access_denied'}),
+            icon: 'fa-shield-halved',
+            color: 'danger',
+        },
+        {
+            label: "Incendies aujourd'hui",
+            value: fireToday,
+            href: path('gas_access_incidents'),
+            icon: 'fa-fire',
+            color: 'warning',
+        },
+        {
+            label: 'Incidents à traiter',
+            value: openIncidents,
+            href: path('gas_access_incidents'),
+            icon: 'fa-triangle-exclamation',
+            color: 'danger',
+        },
+    ] %}
+    {% for item in indicators %}
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a class="card border-0 shadow-sm h-100 text-decoration-none text-body" href="{{ item.href }}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <p class="text-muted small mb-2">{{ item.label }}</p>
+                            <h3 class="fw-bold mb-0">{{ item.value }}</h3>
+                        </div>
+                        <div class="rounded-3 bg-{{ item.color }} bg-opacity-10 text-{{ item.color }} d-flex align-items-center justify-content-center"
+                             style="width: 44px; height: 44px; flex-shrink: 0;">
+                            <i class="fa-solid {{ item.icon }} fs-5"></i>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="fa-solid fa-chart-pie me-2 text-primary"></i>
+                    Répartition des contrôles
+                </h2>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th class="ps-3">Résultat</th><th class="text-end pe-3">Total</th></tr></thead>
+                    <tbody>
+                    {% for value, row in byResult %}
+                        <tr>
+                            <td class="ps-3"><a href="{{ path('gas_access_journal', {result: value}) }}">{{ row.label }}</a></td>
+                            <td class="text-end pe-3">{{ row.total }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="fa-solid fa-door-open me-2 text-primary"></i>
+                    Points d'accès aujourd'hui
+                </h2>
+                <a class="small text-decoration-none" href="{{ path('gas_access_today') }}">Journal du jour</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light"><tr><th class="ps-3">Point</th><th class="text-end pe-3">Contrôles</th></tr></thead>
+                    <tbody>
+                    {% for row in byCheckpoint %}
+                        <tr>
+                            <td class="ps-3">{{ row.name }}</td>
+                            <td class="text-end pe-3">{{ row.total }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="2" class="text-center py-5 text-muted">
+                                <i class="fa-regular fa-clipboard fs-2 mb-3 d-block mx-auto"></i>
+                                Aucun contrôle aujourd'hui.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="fa-solid fa-ban me-2 text-danger"></i>
+                    Badges retirés du service
+                </h2>
+                <a class="small text-decoration-none" href="{{ path('gas_badges_suspended') }}">Voir la liste</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <tbody>
+                    {% for row in withdrawn %}
+                        <tr>
+                            <td class="ps-3">{{ row.label }}</td>
+                            <td class="text-end pe-3">{{ row.total }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold">
+                    <i class="fa-solid fa-user-shield me-2 text-primary"></i>
+                    Habilitations en cours
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <h3 class="fw-bold mb-2">{{ activeAssignments }}</h3>
+                        <a href="{{ path('gas_assignments_index', {status: 'assigned'}) }}">Voir les attributions en cours</a>
+                    </div>
+                    <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center"
+                         style="width: 44px; height: 44px; flex-shrink: 0;">
+                        <i class="fa-solid fa-id-badge fs-5"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

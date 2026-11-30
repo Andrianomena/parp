@@ -1,0 +1,101 @@
+{% set identity = form.identity %}
+{% set hasIdentityDetails =
+    identity.firstName.vars.value
+    or identity.gender.vars.value
+    or identity.birthDate.vars.value
+    or identity.birthPlace.vars.value
+    or identity.identityDocumentDate.vars.value
+    or identity.identityDocumentPlace.vars.value
+    or identity.identityDocumentExpiryDate.vars.value
+    or identity.identityDocumentIssuingAuthority.vars.value
+    or identity.email.vars.value
+    or identity.phone.vars.value
+    or identity.address.vars.value
+%}
+
+<div
+    class="wizard-step"
+    data-step="0"
+    data-doleance-wizard-target="step"
+    data-action="input->doleance-wizard#invalidateIdentity change->doleance-wizard#invalidateIdentity"
+>
+    <section class="service-section">
+        <div class="service-section__heading">
+            <span class="service-section__icon" aria-hidden="true">
+                <i class="fa-solid fa-user"></i>
+            </span>
+            <div>
+                <h2>Vos coordonnées</h2>
+                <p>
+                    Indiquez votre nom et votre numéro de pièce d’identité. Nous vérifions
+                    s’il existe déjà un dossier à votre nom.
+                </p>
+            </div>
+        </div>
+
+        {{ form_errors(identity) }}
+
+        <div class="row g-3">
+            <div class="col-md-7">
+                {{ form_row(identity.lastName) }}
+            </div>
+            <div class="col-md-5">
+                {{ form_row(identity.identityDocumentType) }}
+            </div>
+            <div class="col-md-7">
+                {{ form_row(identity.identityDocumentNumber) }}
+            </div>
+        </div>
+
+        {{ form_widget(identity.personId) }}
+
+        <div
+            class="mt-4 pt-3 border-top {{ hasIdentityDetails ? '' : 'd-none' }}"
+            data-doleance-wizard-target="identityPanel"
+        >
+            <div class="service-notice" role="status">
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <p>
+                    Nous n’avons pas retrouvé vos informations. Complétez votre identité
+                    pour continuer : elle sera enregistrée une fois et réutilisée pour
+                    vos prochaines démarches.
+                </p>
+            </div>
+
+            <h3 class="service-section__subheading mt-4 mb-3">État civil</h3>
+            <div class="row g-3">
+                <div class="col-md-6">{{ form_row(identity.firstName) }}</div>
+                <div class="col-md-6">{{ form_row(identity.gender) }}</div>
+                <div class="col-md-6">{{ form_row(identity.birthDate) }}</div>
+                <div class="col-md-6">{{ form_row(identity.birthPlace) }}</div>
+            </div>
+
+            <h3 class="service-section__subheading mt-4 mb-3">Pièce d’identité</h3>
+            <div class="row g-3">
+                <div class="col-md-6">{{ form_row(identity.identityDocumentDate) }}</div>
+                <div class="col-md-6">{{ form_row(identity.identityDocumentPlace) }}</div>
+                <div class="col-md-6">{{ form_row(identity.identityDocumentExpiryDate) }}</div>
+                <div class="col-md-6">{{ form_row(identity.identityDocumentIssuingAuthority) }}</div>
+            </div>
+
+            <h3 class="service-section__subheading mt-4 mb-3">Coordonnées</h3>
+            <div class="row g-3">
+                <div class="col-md-6">{{ form_row(identity.phone) }}</div>
+                <div class="col-md-6">{{ form_row(identity.email) }}</div>
+                <div class="col-12">{{ form_row(identity.address) }}</div>
+            </div>
+        </div>
+
+        <div
+            class="alert alert-danger d-none mt-3"
+            role="alert"
+            data-doleance-wizard-target="identityError"
+        ></div>
+
+        <div
+            class="alert alert-warning d-none mt-3"
+            role="status"
+            data-doleance-wizard-target="identityWarning"
+        ></div>
+    </section>
+</div>

@@ -1,0 +1,25 @@
+{# Variables : balance (year, allowance, approved, pending, remaining) #}
+{% set used = balance.approved + balance.pending %}
+{% set percent = balance.allowance > 0 ? min(100, (used / balance.allowance * 100)|round) : 0 %}
+<div class="card border-0 shadow-sm h-100">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+                <div class="text-muted small">Solde de congé annuel {{ balance.year }}</div>
+                <div class="display-6 fw-bold {{ balance.remaining <= 0 ? 'text-danger' : 'text-success' }}">{{ balance.remaining }} <span class="fs-6 text-muted fw-normal">jour(s) restant(s)</span></div>
+            </div>
+            <div class="rounded-3 bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center"
+                 style="width: 44px; height: 44px; flex-shrink: 0;">
+                <i class="fa-solid fa-umbrella-beach fs-5"></i>
+            </div>
+        </div>
+        <div class="progress mb-2" style="height: 8px;" role="progressbar" aria-label="Jours consommés" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar bg-success" style="width: {{ percent }}%"></div>
+        </div>
+        <div class="small text-muted d-flex flex-wrap gap-3">
+            <span>Droit : <strong>{{ balance.allowance }}</strong> j</span>
+            <span>Pris : <strong>{{ balance.approved }}</strong> j</span>
+            <span>En attente : <strong>{{ balance.pending }}</strong> j</span>
+        </div>
+    </div>
+</div>

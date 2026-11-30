@@ -1,0 +1,63 @@
+{% set periodParameter = stats.period == 'all' ? {} : {'period': stats.period} %}
+{% set cards = [
+    {
+        label: 'Total dossiers',
+        value: stats.kpis.total,
+        icon: 'fa-folder-open',
+        tone: 'success',
+        hint: stats.periodLabel,
+        redirect: "app_doleance_admin_list",
+        parameter: periodParameter
+    },
+    {
+        label: 'Nouvelles',
+        value: stats.kpis.new,
+        icon: 'fa-file-circle-plus',
+        tone: 'info',
+        hint: 'En attente de prise en charge',
+        redirect: "app_doleance_admin_list",
+        parameter: periodParameter|merge({"status": "soumise"})
+    },
+    {
+        label: 'En traitement',
+        value: stats.kpis.inProgress,
+        icon: 'fa-hourglass-half',
+        tone: 'warning',
+        hint: 'En cours d\'étude ou en attente de pièces',
+        redirect: "app_doleance_admin_list",
+        parameter: periodParameter|merge({"status": "in_progress"})
+    },
+    {
+        label: 'Clôturées',
+        value: stats.kpis.closed,
+        icon: 'fa-circle-check',
+        tone: 'success',
+        hint: 'Traitées ou rejetées',
+        redirect: "app_doleance_admin_list",
+        parameter: periodParameter|merge({"status": "closed"})
+    }
+] %}
+
+<div class="row g-3 mb-4">
+    {% for card in cards %}
+        <a href="{{ path(card.redirect, card.parameter) }}"
+           class="col-12 col-sm-6 col-xl-3 d-flex text-decoration-none text-reset">
+            <div class="card border-0 shadow-sm h-100 w-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-3 h-100">
+                        <div class="d-flex flex-column" style="min-width: 0;">
+                            <p class="text-muted small mb-2">{{ card.label }}</p>
+                            <h3 class="fw-bold mb-1">{{ card.value }}</h3>
+                            <span class="text-{{ card.tone }} small mt-auto">{{ card.hint }}</span>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-center rounded-circle bg-{{ card.tone }}-subtle text-{{ card.tone }}"
+                             style="width: 44px; height: 44px; flex: 0 0 44px;">
+                            <i class="fa-solid {{ card.icon }}"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    {% endfor %}
+</div>

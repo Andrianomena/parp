@@ -1,0 +1,24 @@
+{% extends 'grh/base.html.twig' %}
+
+{% block title %}Calendrier RH - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div>
+        <h1>Calendrier RH</h1>
+        <p class="text-muted mb-0">Congés, permissions et absences du personnel.</p>
+    </div>
+
+    <form method="get" class="d-flex gap-2 align-items-center">
+        <input type="hidden" name="month" value="{{ month|date('Y-m') }}">
+        <select name="department" class="form-select form-select-sm" onchange="this.form.requestSubmit()" aria-label="Département">
+            <option value="">Tous les départements</option>
+            {% for department in departments %}
+                <option value="{{ department.id }}"{{ departmentId == department.id ? ' selected' : '' }}>{{ department.name }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+{{ include('grh/calendar/_grid.html.twig', {nav_route: 'grh_calendar', nav_query: departmentId ? {department: departmentId} : {}, link_events: true}) }}
+{% endblock %}

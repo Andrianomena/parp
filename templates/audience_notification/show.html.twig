@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+{% if form %}{% form_theme form 'bootstrap_5_layout.html.twig' %}{% endif %}
+{% block title %}Demande {{ audience.reference }} - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title"><h1>Demande d’audience</h1><p class="text-muted">{{ audience.reference }} · Reçue le {{ audience.requestedAt|date('d/m/Y H:i') }}</p></div>
+    <div class="card border-0 shadow-sm"><div class="card-body">
+        <dl class="row">
+            <dt class="col-md-4">Demandeur</dt><dd class="col-md-8">{{ audience.requester ? audience.requester.lastName : audience.requesterLastName }} {{ audience.requesterFirstName }}{% if not audience.requester %} <span class="text-muted">(non encore inscrit dans l’annuaire)</span>{% endif %}</dd>
+            {% if audience.requesterGender %}<dt class="col-md-4">Sexe</dt><dd class="col-md-8">{{ audience.requesterGender.label }}</dd>{% endif %}
+            {% if audience.requesterBirthDate or audience.requesterBirthPlace %}<dt class="col-md-4">Naissance</dt><dd class="col-md-8">{% if audience.requesterBirthDate %}Le {{ audience.requesterBirthDate|date('d/m/Y') }}{% endif %}{% if audience.requesterBirthPlace %} à {{ audience.requesterBirthPlace }}{% endif %}</dd>{% endif %}
+            {% if audience.requesterOrganizationName %}<dt class="col-md-4">Organisation</dt><dd class="col-md-8">{{ audience.requesterOrganizationName }}</dd>{% endif %}
+            <dt class="col-md-4">Pièce</dt><dd class="col-md-8">{{ audience.requesterIdentityDocumentNumber ?: (audience.requester ? audience.requester.identityDocumentNumber : 'Non renseignée') }}
+                {%- if audience.requesterIdentityDocumentDate or audience.requesterIdentityDocumentPlace %}
+                    <span class="text-muted">· délivrée{% if audience.requesterIdentityDocumentDate %} le {{ audience.requesterIdentityDocumentDate|date('d/m/Y') }}{% endif %}{% if audience.requesterIdentityDocumentPlace %} à {{ audience.requesterIdentityDocumentPlace }}{% endif %}</span>
+                {%- endif %}</dd>
+            <dt class="col-md-4">Objet</dt><dd class="col-md-8">{{ audience.subject }}</dd>
+            <dt class="col-md-4">Description</dt><dd class="col-md-8">{{ audience.description|default('Non renseignée') }}</dd>
+            <dt class="col-md-4">Date souhaitée</dt><dd class="col-md-8">{{ audience.requestedDate ? audience.requestedDate|date('d/m/Y') : 'Non renseignée' }}</dd>
+            <dt class="col-md-4">Statut</dt><dd class="col-md-8">{{ audience.statusLabel }}</dd>
+            {% if audience.status == 'draft' %}<dt class="col-md-4">Suite</dt><dd class="col-md-8">L’acceptation ou le report inscrit la personne et l’organisation dans l’annuaire, programme la visite, puis l’accueil attribue le badge à l’arrivée et l’enregistre à sa restitution.</dd>{% endif %}
+            {% if audience.identityVerification == 'manual' %}
+                <dt class="col-md-4">Pièce présentée</dt><dd class="col-md-8">{{ audience.identityDocumentCheckedAt ? 'Contrôle enregistré par la réception' : 'Contrôle non encore enregistré' }}</dd>
+            {% endif %}
+            <dt class="col-md-4">Date programmée</dt><dd class="col-md-8">{{ audience.scheduledAt ? audience.scheduledAt|date('d/m/Y H:i') : 'Non programmée' }}</dd>
+        </dl>
+        {% if latest %}
+            <p>Dernière décision : <strong>{{ latest.actionLabel }}</strong> le {{ latest.createdAt|date('d/m/Y H:i') }}{% if latest.actor %} par {{ latest.actor }}{% endif %}.
+                {% if latest.emailStatus == 'sent' %}E-mail envoyé au demandeur.
+                {% elseif latest.emailStatus == 'no_email' %}Le demandeur n’a pas fourni d’e-mail.
+                {% elseif latest.emailStatus in ['failed', 'pending'] %}E-mail au demandeur en attente ou en échec ; contactez la réception.{% endif %}
+            </p>
+        {% endif %}
+        {% if form %}
+            <h2 class="h5">Prendre une décision</h2>
+            {{ form_start(form) }}
+                <input type="hidden" name="expected_status" value="{{ audience.status }}">
+                <input type="hidden" name="expected_decision" value="{{ latest ? latest.id : 0 }}">
+                {{ form_row(form.action) }}
+                {{ form_row(form.scheduledAt) }}
+                {{ form_row(form.reason) }}
+                <button class="btn btn-primary mb-3" type="submit">Enregistrer la décision</button>
+            {{ form_end(form) }}
+        {% endif %}
+        <a class="btn btn-gray" href="{{ path('audience_notification_index') }}">Retour aux notifications</a>
+    </div></div>
+{% endblock %}

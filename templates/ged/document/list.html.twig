@@ -1,0 +1,34 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}{{ title }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid {{ icon }}"></i> {{ title }}</h1>
+            {% if subtitle is defined and subtitle %}<p class="ged-muted">{{ subtitle }}</p>{% endif %}
+        </div>
+        <div class="ged-actions">
+            {% if showFilters|default(false) %}
+                <a href="{{ path('ged_documents_export', filters|default({})|merge(route == 'ged_archives' ? {archived: '1'} : {})) }}" class="ged-btn" data-turbo="false"><i class="fa-solid fa-file-excel"></i> Exporter (Excel)</a>
+            {% endif %}
+            <a href="{{ path('ged_documents_new') }}" class="ged-btn ged-btn--primary"><i class="fa-solid fa-plus"></i> Nouveau document</a>
+        </div>
+    </div>
+
+    {% if showFilters|default(false) %}
+        {{ include('ged/document/_filters.html.twig') }}
+    {% endif %}
+
+    <div class="ged-card">
+        <div class="ged-card__head">
+            <span>{{ result.total }} document{{ result.total > 1 ? 's' }}</span>
+            {% if result.pages > 1 %}<span class="ged-muted ged-small">Page {{ result.page }} / {{ result.pages }}</span>{% endif %}
+        </div>
+        {{ include('ged/document/_table.html.twig', {items: result.items}) }}
+    </div>
+
+    {{ include('ged/_pagination.html.twig') }}
+</div>
+{% endblock %}

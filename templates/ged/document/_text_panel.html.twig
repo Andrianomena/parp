@@ -1,0 +1,78 @@
+{# Texte extrait. Variables : doc, can, token, textQuality, correctedQuality, correctionPending #}
+{% macro quality(q) %}
+    {% set pct = (q * 100)|round %}
+    <span class="ged-badge {{ q >= 0.8 ? 'ged-badge--validated' : (q >= 0.55 ? 'ged-badge--in_circuit' : 'ged-badge--rejected') }}" title="Proportion de mots lisibles dans le texte">
+        Lisibilité {{ pct }} %
+    </span>
+{% endmacro %}
+{% import _self as t %}
+<div class="ged-card">
+    <div class="ged-card__head">
+        <span><i class="fa-solid fa-align-left"></i> Texte du document</span>
+        {% if doc.ocrContent %}
+            <span class="ged-inline ged-small">
+                {{ t.quality(correctedQuality ?? textQuality) }}
+                <span class="ged-muted">{{ doc.readableContent|length|number_format(0, ',', ' ') }} caractères</span>
+            </span>
+        {% endif %}
+    </div>
+    <div class="ged-card__body">
+        {% if correctionPending %}
+            <div class="ged-alert ged-alert--info" style="margin: 0 0 12px;">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Correction du texte par l'IA en cours (demandée à {{ correctionPending|date('H:i') }}). Comptez environ une minute par page ; une notification vous préviendra.
+            </div>
+        {% endif %}
+
+        {% if doc.correctedContent %}
+            <p class="ged-small ged-muted" style="margin: 0 0 8px;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                Texte corrigé par l'IA le {{ doc.correctedAt|date('d/m/Y à H:i') }} à partir de la lecture du scan
+                (lisibilité {{ (textQuality * 100)|round }} % → {{ (correctedQuality * 100)|round }} %).
+                Il peut rester des erreurs : en cas de doute, le document original fait foi.
+            </p>
+            <details open>
+                <summary class="ged-link" style="cursor:pointer;">Texte corrigé (utilisé pour la recherche et l'IA)</summary>
+                <pre class="ged-ocr" style="font-family: inherit; font-size: 14px; line-height: 1.6;">{{ doc.correctedContent }}</pre>
+            </details>
+            <details style="margin-top: 8px;">
+                <summary class="ged-link ged-small" style="cursor:pointer;">Texte brut lu sur le scan (avant correction)</summary>
+                <pre class="ged-ocr">{{ doc.ocrContent }}</pre>
+            </details>
+        {% elseif doc.ocrContent %}
+            {% if textQuality is not null and textQuality < 0.8 %}
+                <div class="ged-alert ged-alert--warning" style="margin: 0 0 10px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Ce texte contient des erreurs de lecture (scan de qualité moyenne).
+                    {% if can.ai %}Cliquez sur « Corriger le texte avec l'IA » pour obtenir un texte lisible.{% endif %}
+                    Si le scan est flou, renumérisez-le à 300 dpi et déposez-le comme nouvelle version.
+                </div>
+            {% endif %}
+            <details>
+                <summary class="ged-link" style="cursor:pointer;">Afficher le texte extrait (utilisé pour la recherche et l'IA)</summary>
+                <pre class="ged-ocr">{{ doc.ocrContent }}</pre>
+            </details>
+        {% else %}
+            <p class="ged-muted" style="margin:0;">Aucun texte extrait pour l'instant.</p>
+        {% endif %}
+
+        {% if can.edit or can.act or can.attach %}
+            <div class="ged-inline" style="margin-top:12px;">
+                <form method="post" action="{{ path('ged_ai_extract', {id: doc.id}) }}" data-turbo="false"
+                      onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='<i class=&quot;fa-solid fa-spinner fa-spin&quot;></i> Lecture en cours…';">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button type="submit" class="ged-btn ged-btn--sm"><i class="fa-solid fa-file-lines"></i> {{ doc.ocrContent ? 'Relire le texte' : 'Extraire le texte' }} (OCR si scan)</button>
+                </form>
+                {% if can.ai and doc.ocrContent and not correctionPending %}
+                    <form method="post" action="{{ path('ged_ai_correct', {id: doc.id}) }}" data-turbo="false"
+                          onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='<i class=&quot;fa-solid fa-spinner fa-spin&quot;></i> Envoi…';">
+                        <input type="hidden" name="_token" value="{{ token }}">
+                        <button type="submit" class="ged-btn ged-btn--sm{{ not doc.correctedContent and textQuality is not null and textQuality < 0.8 ? ' ged-btn--primary' }}">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> {{ doc.correctedContent ? 'Refaire la correction IA' : 'Corriger le texte avec l\'IA' }}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>

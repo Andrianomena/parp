@@ -1,0 +1,139 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Tableau de bord GED - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-gauge-high"></i> Tableau de bord GED</h1>
+            <p class="ged-muted">Vue d'ensemble des documents et du circuit de validation.</p>
+        </div>
+        <div class="ged-actions">
+            <a href="{{ path('ged_reports') }}" class="ged-btn"><i class="fa-solid fa-chart-column"></i> Rapports</a>
+            <a href="{{ path('ged_documents_search') }}" class="ged-btn"><i class="fa-solid fa-magnifying-glass"></i> Rechercher</a>
+            <a href="{{ path('ged_documents_new') }}" class="ged-btn ged-btn--primary"><i class="fa-solid fa-plus"></i> Nouveau document</a>
+        </div>
+    </div>
+
+    <div class="ged-stats">
+        <a href="{{ path('ged_inbox') }}" class="ged-stat ged-stat--warning">
+            <i class="fa-solid fa-inbox ged-stat__icon"></i>
+            <div class="ged-stat__label">À traiter (moi)</div>
+            <div class="ged-stat__value">{{ pendingCount }}</div>
+        </a>
+        <a href="{{ path('ged_to_sign') }}" class="ged-stat ged-stat--warning">
+            <i class="fa-solid fa-file-signature ged-stat__icon"></i>
+            <div class="ged-stat__label">À signer</div>
+            <div class="ged-stat__value">{{ toSignCount }}</div>
+        </a>
+        <a href="{{ path('ged_documents_index') }}" class="ged-stat ged-stat--accent">
+            <i class="fa-solid fa-folder-open ged-stat__icon"></i>
+            <div class="ged-stat__label">Total documents</div>
+            <div class="ged-stat__value">{{ total }}</div>
+        </a>
+        {% set statusIcons = {
+            draft: 'fa-file-lines',
+            in_circuit: 'fa-route',
+            validated: 'fa-circle-check',
+            rejected: 'fa-circle-xmark',
+        } %}
+        {% for status in ged_statuses() %}
+            <a href="{{ path('ged_documents_index', {status: status.value}) }}" class="ged-stat">
+                <i class="fa-solid {{ statusIcons[status.value]|default('fa-file') }} ged-stat__icon"></i>
+                <div class="ged-stat__label">{{ status.label }}</div>
+                <div class="ged-stat__value">{{ stats[status.value] ?? 0 }}</div>
+            </a>
+        {% endfor %}
+        <a href="{{ path('ged_archives') }}" class="ged-stat">
+            <i class="fa-solid fa-box-archive ged-stat__icon"></i>
+            <div class="ged-stat__label">Archivés</div>
+            <div class="ged-stat__value">{{ archivedCount }}</div>
+        </a>
+        <div class="ged-stat" title="Fichiers actuels {{ storage.documents|ged_size }} · anciennes versions {{ storage.versions|ged_size }} · annexes {{ storage.attachments|ged_size }}">
+            <i class="fa-solid fa-hard-drive ged-stat__icon"></i>
+            <div class="ged-stat__label">Espace utilisé</div>
+            <div class="ged-stat__value" style="font-size: 22px;">{{ storage.total|ged_size }}</div>
+            <div class="ged-small ged-muted">versions {{ storage.versions|ged_size }} · annexes {{ storage.attachments|ged_size }}</div>
+        </div>
+    </div>
+
+    {% if ged_ai_enabled() %}
+        <form method="get" action="{{ path('ged_smart_search') }}" class="ged-card ged-filters" data-turbo="false">
+            <div class="ged-ai__ask">
+                <input type="search" name="q" placeholder="Recherche intelligente : décrivez le document que vous cherchez…" required>
+                <button type="submit" class="ged-btn ged-btn--primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Rechercher</button>
+            </div>
+        </form>
+    {% endif %}
+
+    <div class="ged-grid-2">
+        <div>
+            <div class="ged-card">
+                <div class="ged-card__head">
+                    <span><i class="fa-solid fa-inbox"></i> En attente de mon traitement</span>
+                    <a href="{{ path('ged_inbox') }}">Tout voir</a>
+                </div>
+                {{ include('ged/document/_table.html.twig', {items: pending, emptyMessage: 'Aucun document en attente de votre traitement.', compact: true}) }}
+            </div>
+
+            <div class="ged-card">
+                <div class="ged-card__head">
+                    <span><i class="fa-regular fa-clock"></i> Documents récents</span>
+                    <a href="{{ path('ged_documents_index') }}">Tous les documents</a>
+                </div>
+                {{ include('ged/document/_table.html.twig', {items: recent, emptyMessage: 'Aucun document pour le moment.', compact: true}) }}
+            </div>
+        </div>
+
+        <div>
+            <div class="ged-card">
+                <div class="ged-card__head"><span><i class="fa-solid fa-bell"></i> Dernières notifications</span><a href="{{ path('ged_notifications') }}">Tout voir</a></div>
+                {% if notifications is empty %}
+                    <div class="ged-empty" style="padding: 20px;"><i class="fa-regular fa-bell"></i><p>Aucune notification.</p></div>
+                {% else %}
+                    <ul class="ged-notifs">
+                        {% for n in notifications %}
+                            {{ include('ged/_notification_item.html.twig', {n: n}) }}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            {% set maxType = byType is empty ? 1 : max(byType|map(r => r.nb)) %}
+            <div class="ged-card">
+                <div class="ged-card__head"><span><i class="fa-solid fa-tags"></i> Par catégorie</span><a href="{{ path('ged_classement') }}">Classement</a></div>
+                {% if byType is empty %}
+                    <div class="ged-empty"><i class="fa-regular fa-folder-open"></i><p>Aucune donnée.</p></div>
+                {% else %}
+                    <ul class="ged-bars">
+                        {% for row in byType %}
+                            <li>
+                                <a href="{{ path('ged_documents_index', {type: row.type, archived: 'all'}) }}"><span>{{ row.type|ged_type }}</span><strong>{{ row.nb }}</strong></a>
+                                <div class="ged-bar"><span style="width: {{ (row.nb / maxType * 100)|round }}%"></span></div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+
+            {% set maxDep = byDepartment is empty ? 1 : max(byDepartment|map(r => r.nb)) %}
+            <div class="ged-card">
+                <div class="ged-card__head"><span><i class="fa-solid fa-folder-tree"></i> Par département</span></div>
+                {% if byDepartment is empty %}
+                    <div class="ged-empty"><i class="fa-regular fa-folder-open"></i><p>Aucune donnée.</p></div>
+                {% else %}
+                    <ul class="ged-bars">
+                        {% for row in byDepartment %}
+                            <li>
+                                <a href="{{ path('ged_documents_index', {department: row.id, archived: 'all'}) }}"><span>{{ row.name }}</span><strong>{{ row.nb }}</strong></a>
+                                <div class="ged-bar"><span style="width: {{ (row.nb / maxDep * 100)|round }}%"></span></div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'reception_service/base.html.twig' %}
+
+{% block title %}Nouvelle demande d’audience - {{ parent() }}{% endblock %}
+{% block body %}
+    <div class="title">
+        <h1>Nouvelle demande d’audience</h1>
+        <p class="text-muted">La demande est enregistrée à l’accueil. Elle ne constitue pas une confirmation de rendez-vous.</p>
+    </div>
+    <twig:ReceptionAudienceRequestForm />
+{% endblock %}

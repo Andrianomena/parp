@@ -1,0 +1,104 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Recherche intelligente - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page" style="max-width: 1100px;">
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-wand-magic-sparkles"></i> Recherche intelligente</h1>
+            <p class="ged-muted">Une phrase, quelques mots ou un mot partiel, en français, malagasy ou anglais : le moteur cherche dans le titre, la référence, les mots-clés, l'objet et le texte des documents, et par le sens.</p>
+        </div>
+    </div>
+
+    <form method="get" action="{{ path('ged_smart_search') }}" class="ged-card ged-filters" data-turbo="false"
+          onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='<i class=&quot;fa-solid fa-spinner fa-spin&quot;></i> Recherche…';">
+        <div class="ged-ai__ask">
+            <input type="search" name="q" value="{{ q }}" autofocus required
+                   placeholder="Ex. : réunion sécurité informatique 2025, financement école Toamasina…">
+            <button type="submit" class="ged-btn ged-btn--primary"><i class="fa-solid fa-magnifying-glass"></i> Rechercher</button>
+        </div>
+        <p class="ged-help" style="margin: 10px 0 0;">
+            {{ indexed }} document{{ indexed > 1 ? 's' }} sur {{ total }} indexé{{ indexed > 1 ? 's' }} pour la recherche par le sens.
+            {% if indexed < total %}Les autres sont trouvés par leurs mots ; lancez l'analyse IA (ou <code>php bin/console ged:process</code>) pour les indexer.{% endif %}
+        </p>
+    </form>
+
+    {% if data %}
+        {% if data.correction %}
+            <div class="ged-alert ged-alert--info">
+                <i class="fa-solid fa-spell-check"></i>
+                Vouliez-vous dire : <a href="{{ path('ged_smart_search', {q: data.correction}) }}" class="ged-link"><strong>{{ data.correction }}</strong></a> ?
+            </div>
+        {% endif %}
+
+        {% if data.semanticError %}
+            <div class="ged-alert ged-alert--warning">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Recherche par le sens indisponible ({{ data.semanticError }}). Résultats trouvés par les mots uniquement.
+            </div>
+        {% endif %}
+
+        {% if not data.exact %}
+            <div class="ged-card ged-suggest">
+                <div class="ged-card__body">
+                    {% if aiSuggestions %}
+                        <p style="margin-top:0;"><i class="fa-solid fa-robot"></i> {{ aiSuggestions.message }}</p>
+                        {% if aiSuggestions.suggestions is not empty %}
+                            <div class="ged-inline">
+                                {% for s in aiSuggestions.suggestions %}
+                                    <a href="{{ path('ged_smart_search', {q: s}) }}" class="ged-badge ged-badge--info" style="text-decoration:none;font-size:13px;padding:6px 12px;"><i class="fa-solid fa-magnifying-glass"></i> {{ s }}</a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <p style="margin:0 0 10px;">
+                            <strong>Aucun document ne correspond exactement à « {{ q }} ».</strong>
+                            {% if data.results is not empty %}Voici les documents les plus proches.{% endif %}
+                        </p>
+                        {% if aiError %}
+                            <div class="ged-alert" style="margin:0 0 10px;">{{ aiError }}</div>
+                        {% endif %}
+                        <a href="{{ path('ged_smart_search', {q: q, ai_suggest: 1}) }}" class="ged-btn ged-btn--sm" data-turbo="false"
+                           onclick="this.innerHTML='<i class=&quot;fa-solid fa-spinner fa-spin&quot;></i> L\'IA réfléchit… (jusqu\'à 1 min)';">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Demander des suggestions à l'IA
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="ged-card">
+            <div class="ged-card__head">
+                <span>{{ data.results|length }} résultat{{ data.results|length > 1 ? 's' }} pour « {{ q }} »</span>
+                <span class="ged-muted ged-small">{{ data.semanticUsed ? 'mots + sens' : 'mots uniquement' }}</span>
+            </div>
+            {% if data.results is empty %}
+                <div class="ged-empty"><i class="fa-regular fa-face-meh"></i><p>Aucun document trouvé. Essayez d'autres mots, ou demandez des suggestions à l'IA.</p></div>
+            {% else %}
+                <ul class="ged-results">
+                    {% for r in data.results %}
+                        {% set d = r.document %}
+                        <li>
+                            <div class="ged-results__score" title="Pertinence">{{ (r.score * 100)|round }}%</div>
+                            <div class="ged-results__body">
+                                <a href="{{ path('ged_documents_show', {id: d.id}) }}" class="ged-link"><strong>{{ d.number }}</strong>{% if d.reference %} · {{ d.reference }}{% endif %} — {{ d.title }}</a>
+                                <div class="ged-inline ged-small" style="margin: 4px 0;">
+                                    {{ include('ged/_status.html.twig', {status: d.status}) }}
+                                    <span class="ged-muted">{{ d.typeLabel }} · {{ d.department.name ?? 'sans entité' }} · {{ d.createdAt|date('d/m/Y') }}</span>
+                                    {% if d.archived %}<span class="ged-badge ged-badge--archived">Archivé</span>{% endif %}
+                                    {% if r.keywordScore > 0 %}<span class="ged-badge ged-badge--validated" title="Les mots recherchés figurent dans le document"><i class="fa-solid fa-font"></i> Mots trouvés</span>{% endif %}
+                                    {% if r.semanticScore is not null and r.semanticScore >= 0.5 %}<span class="ged-badge ged-badge--info" title="Contenu proche par le sens ({{ (r.semanticScore * 100)|round }} %)"><i class="fa-solid fa-brain"></i> Sens proche</span>{% endif %}
+                                </div>
+                                {% if r.snippet %}
+                                    <p class="ged-snippet">{% set src = r.snippetSource ?? '' %}{% if src == 'résumé' %}<span class="ged-muted"><i class="fa-solid fa-robot"></i> Résumé IA :</span> {% elseif src == 'objet' %}<span class="ged-muted">Objet :</span> {% endif %}{{ r.snippet|raw }}</p>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

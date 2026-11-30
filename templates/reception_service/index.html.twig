@@ -1,0 +1,269 @@
+{% extends 'reception_service/base.html.twig' %}
+
+{% block title %}Tableau de bord - {{ parent() }}{% endblock %}
+
+{% block body %}
+{# En-tête #}
+<div class="title d-flex align-items-center justify-content-between">
+    <div>
+        <h1>Tableau de bord</h1>
+        <p class="text-muted mb-0">
+            Gestion des audiences, des visiteurs et du contrôle des accès.
+        </p>
+    </div>
+
+    <div class="mt-3 mt-md-0">
+        <span class="badge bg-light text-dark border p-2">
+            <i class="fa-regular fa-calendar me-2"></i>
+            {{ "now"|date("d/m/Y") }}
+        </span>
+    </div>
+</div>
+
+{# Indicateurs #}
+<h2 class="h6 fw-bold mb-3">Vue d'ensemble</h2>
+
+{% set indicators = [
+    {
+        label: 'Visites programmées',
+        value: stats.audiences_today,
+        icon: 'fa-calendar-check',
+        color: 'primary',
+        description: 'Aujourd’hui'
+    },
+    {
+        label: 'Visites en cours',
+        value: stats.visitors_present,
+        icon: 'fa-users',
+        color: 'success',
+        description: 'Visites en cours'
+    },
+    {
+        label: 'Badges attribués',
+        value: stats.assigned_badges,
+        icon: 'fa-id-card',
+        color: 'secondary',
+        description: 'Affectations en cours'
+    },
+    {
+        label: 'Accès refusés',
+        value: stats.denied_access_today,
+        icon: 'fa-shield-halved',
+        color: 'warning',
+        description: 'Aujourd’hui'
+    },
+    {
+        label: 'Signalements incendie',
+        value: stats.fire_alerts_today,
+        icon: 'fa-fire-extinguisher',
+        color: 'danger',
+        description: 'Signalements du jour'
+    }
+] %}
+
+<div class="row g-3 mb-4">
+    {% for item in indicators %}
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted small mb-2">
+                                {{ item.label }}
+                            </p>
+
+                            <h3 class="h2 fw-bold mb-2">
+                                {{ item.value|number_format(0, ',', ' ') }}
+                            </h3>
+
+                            <span class="text-muted small">
+                                {{ item.description }}
+                            </span>
+                        </div>
+
+                        <div class="rounded-3 bg-{{ item.color }} bg-opacity-10 text-{{ item.color }} p-3">
+                            <i class="fa-solid {{ item.icon }} fa-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{# Programme des visites #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center">
+        <div>
+            <h2 class="h6 fw-bold mb-1">
+                <i class="fa-solid fa-calendar-day me-2 text-primary"></i>
+                Programme des visites
+            </h2>
+            <p class="text-muted small mb-0">
+                Visites prévues aujourd’hui.
+            </p>
+        </div>
+
+        <span class="badge bg-primary rounded-pill mt-2 mt-md-0">
+            {{ visitsToday|length }} visite(s)
+        </span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Heure</th>
+                        <th>Référence</th>
+                        <th>Objet</th>
+                        <th>Responsable</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for visit in visitsToday %}
+                        <tr>
+                            <td class="ps-3 text-nowrap">
+                                {{ visit.scheduledAt|date('H:i') }}
+                            </td>
+                            <td>{{ visit.reference }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ visit.subject }}</div>
+                                {% if visit.location %}
+                                    <small class="text-muted">
+                                        {{ visit.location }}
+                                    </small>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ visit.host ? visit.host : 'Non désigné' }}
+                            </td>
+                            <td>
+                                {% set status = visit.status.value %}
+                                {% set statusLabels = {
+                                    'scheduled': 'Programmée',
+                                    'postponed': 'Reportée',
+                                    'checked_in': 'Arrivée enregistrée',
+                                    'in_progress': 'En cours',
+                                    'completed': 'Terminée',
+                                    'cancelled': 'Annulée',
+                                    'no_show': 'Absent'
+                                } %}
+
+                                {% set statusClasses = {
+                                    'scheduled': 'bg-primary',
+                                    'postponed': 'bg-warning text-dark',
+                                    'checked_in': 'bg-info text-dark',
+                                    'in_progress': 'bg-success',
+                                    'completed': 'bg-secondary',
+                                    'cancelled': 'bg-danger',
+                                    'no_show': 'bg-dark'
+                                } %}
+
+                                <span class="badge {{ statusClasses[status]|default('bg-secondary') }}">
+                                    {{ statusLabels[status]|default(status) }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="fa-regular fa-calendar-xmark fa-2x text-muted mb-3"></i>
+                                <p class="mb-1 fw-semibold">
+                                    Aucune visite programmée aujourd’hui
+                                </p>
+                                <p class="text-muted small mb-0">
+                                    Les visites du jour apparaîtront ici.
+                                </p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{# Journal des accès #}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-1">
+            <i class="fa-solid fa-shield-halved me-2 text-primary"></i>
+            Derniers événements de contrôle d’accès
+        </h2>
+        <p class="text-muted small mb-0">
+            Historique des derniers scans de badges.
+        </p>
+    </div>
+
+    <div class="list-group list-group-flush">
+        {% for event in recentAccessEvents %}
+            {% set result = event.result.value %}
+
+            {% set resultLabels = {
+                'access_granted': 'Accès autorisé',
+                'access_denied': 'Accès refusé',
+                'unknown_badge': 'Badge inconnu',
+                'lost_badge': 'Badge déclaré perdu',
+                'badge_not_assigned': 'Badge non attribué',
+                'former_employee': 'Ne travaille plus à la Présidence'
+            } %}
+
+            <div class="list-group-item p-3">
+                <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                    <div class="d-flex gap-3">
+                        <div class="text-center pt-1">
+                            {% if event.fireDetected %}
+                                <i class="fa-solid fa-fire text-danger fa-lg"></i>
+                            {% elseif result == 'access_granted' %}
+                                <i class="fa-solid fa-circle-check text-success fa-lg"></i>
+                            {% else %}
+                                <i class="fa-solid fa-triangle-exclamation text-warning fa-lg"></i>
+                            {% endif %}
+                        </div>
+
+                        <div>
+                            <div class="fw-semibold">
+                                {{ event.person ?: 'Personne non identifiée' }}
+                            </div>
+
+                            <small class="text-muted">
+                                Badge : {{ event.scannedBadgeCode }}
+                                {% if event.location %}
+                                    — {{ event.location.name }}
+                                {% endif %}
+                            </small>
+
+                            {% if event.fireDetected %}
+                                <div class="small text-danger mt-1">
+                                    Signalement :
+                                    {{ event.fireDetails ?: 'Détails non renseignés' }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="text-md-end">
+                        <span class="badge {{ result == 'access_granted' ? 'bg-success' : 'bg-warning text-dark' }}">
+                            {{ resultLabels[result]|default(result) }}
+                        </span>
+
+                        <div class="text-muted small mt-1">
+                            {{ event.scannedAt|date('d/m/Y H:i') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fa-solid fa-shield fa-2x text-muted mb-3"></i>
+                <p class="fw-semibold mb-1">Aucun événement enregistré</p>
+                <p class="text-muted small mb-0">
+                    Les derniers contrôles d’accès apparaîtront ici.
+                </p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

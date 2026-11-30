@@ -1,0 +1,49 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Tableau de bord - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title mb-4">
+    <h1>Administration</h1>
+    <p class="text-muted mb-0">Comptes utilisateurs, rôles et paramètres de l’application.</p>
+</div>
+
+{% set tiles = [
+    {label: 'Comptes ouverts', value: stats.accounts, hint: stats.activeAccounts ~ ' actif(s)', icon: 'fa-user-check', color: 'success', url: path('admin_users_index', {account: 'with'})},
+    {label: 'Employés sans compte', value: stats.withoutAccount, hint: 'Compte à ouvrir si besoin', icon: 'fa-user-plus', color: 'warning', url: path('admin_users_index', {account: 'without'})},
+    {label: 'Rôles', value: stats.roles, hint: 'Groupés par module', icon: 'fa-id-badge', color: 'primary', url: path('admin_roles_index')},
+    {label: 'Séquences', value: stats.sequences, hint: 'Numérotations', icon: 'fa-list-ol', color: 'secondary', url: path('admin_sequences_index')},
+] %}
+
+<div class="row g-3 mb-4">
+    {% for tile in tiles %}
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a href="{{ tile.url }}" class="card border-0 shadow-sm h-100 text-decoration-none text-reset">
+                <div class="card-body d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="text-muted small mb-2">{{ tile.label }}</p>
+                        <h3 class="fw-bold mb-1">{{ tile.value }}</h3>
+                        <span class="text-muted small">{{ tile.hint }}</span>
+                    </div>
+                    <div class="rounded-3 bg-{{ tile.color }} bg-opacity-10 text-{{ tile.color }} d-flex align-items-center justify-content-center"
+                         style="width: 44px; height: 44px; flex-shrink: 0;">
+                        <i class="fa-solid {{ tile.icon }}" aria-hidden="true"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <h2 class="h6 fw-bold">Règles d’administration</h2>
+        <ul class="mb-0 text-muted">
+            <li>Un compte désactivé ou suspendu ne peut plus se connecter ; une session ouverte est fermée à la requête suivante.</li>
+            <li>Seul un super administrateur attribue les rôles d’administration et modifie le compte d’un administrateur.</li>
+            <li>Personne ne peut désactiver son propre compte ni retirer ses propres droits d’administration.</li>
+            <li>Le code d’un rôle est utilisé par l’application : seul son libellé est modifiable.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

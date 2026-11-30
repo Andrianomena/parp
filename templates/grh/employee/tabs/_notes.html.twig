@@ -1,0 +1,11 @@
+{% import 'grh/employee/_macros.html.twig' as ui %}
+
+{{ ui.section('Contact d’urgence', 'fa-phone-volume') }}
+<p class="fw-semibold mb-4">{{ employee.emergencyContact ?: 'Aucun contact renseigné' }}</p>
+
+{{ ui.section('Observations', 'fa-comments') }}
+{% if employee.notes %}
+    <div class="text-break">{{ employee.notes|e|nl2br }}</div>
+{% else %}
+    <p class="text-muted mb-0">Aucune observation.</p>
+{% endif %}

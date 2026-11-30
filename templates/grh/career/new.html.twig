@@ -1,0 +1,40 @@
+{% extends 'grh/base.html.twig' %}
+
+{% block title %}Nouvel événement de carrière - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1>Nouvel événement de carrière</h1>
+        <p class="text-muted mb-0">Enregistrer une promotion, une mutation ou un changement de poste.</p>
+    </div>
+    <a href="{{ path('grh_careers_index') }}" class="btn btn-dark"><i class="fa-solid fa-arrow-left me-1"></i> Retour à la liste</a>
+</div>
+
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        {{ form_errors(form) }}
+        <div class="row g-3">
+            <div class="col-12 col-md-6">{{ form_row(form.employee) }}</div>
+            <div class="col-12 col-md-3">{{ form_row(form.type) }}</div>
+            <div class="col-12 col-md-3">{{ form_row(form.effectiveDate) }}</div>
+            <div class="col-12 col-md-6">{{ form_row(form.toPosition) }}</div>
+            <div class="col-12 col-md-6">{{ form_row(form.toDepartment) }}</div>
+            <div class="col-12">{{ form_row(form.comment) }}</div>
+            <div class="col-12">
+                <div class="form-check">
+                    {{ form_widget(form.apply) }}
+                    {{ form_label(form.apply, null, {label_attr: {class: 'form-check-label'}}) }}
+                </div>
+                <div class="form-text">La situation actuelle (poste, département) est conservée dans l’historique avant la mise à jour.</div>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between">
+        <a href="{{ path('grh_careers_index') }}" class="btn btn-dark">Annuler</a>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check me-1"></i> Enregistrer</button>
+    </div>
+</div>
+{{ form_end(form) }}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% import 'grh/employee/_macros.html.twig' as ui %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    {{ ui.section('Situation familiale', 'fa-people-group') }}
+    <div class="d-flex gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#familyModal">
+            <i class="fa-solid fa-pen me-1"></i> Situation matrimoniale
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#childModal">
+            <i class="fa-solid fa-child me-1"></i> Ajouter un enfant
+        </button>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    {{ ui.field('Situation matrimoniale', employee.maritalStatus ? employee.maritalStatus.label : null) }}
+    {{ ui.field('Conjoint(e)', employee.spouse) }}
+    {{ ui.field('Conjoint(e) également employé(e)', employee.spouseEmployee ? 'Oui' : 'Non') }}
+    {% if employee.spouse and not employee.spouseEmployee %}
+        {{ ui.date('Date de naissance du/de la conjoint(e)', employee.spouse.birthDate) }}
+    {% endif %}
+</div>
+
+{{ ui.section('Enfants (' ~ employee.children|length ~ ')', 'fa-child') }}
+{% if employee.children is empty %}
+    <p class="text-muted mb-0">Aucun enfant enregistré.</p>
+{% else %}
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Nom et prénoms</th>
+                    <th>Sexe</th>
+                    <th>Date de naissance</th>
+                    <th>Âge</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for child in employee.children %}
+                    <tr>
+                        <td>{{ child }}</td>
+                        <td>{{ child.gender ? child.gender.label : '—' }}</td>
+                        <td>{{ child.birthDate ? child.birthDate|date('d/m/Y') : '—' }}</td>
+                        <td>{{ child.birthDate ? date('today').diff(child.birthDate).y ~ ' an(s)' : '—' }}</td>
+                        <td class="text-end">
+                            <form method="post"
+                                  action="{{ path('grh_employees_child_remove', {id: employee.id, childId: child.id}) }}"
+                                  onsubmit="return confirm('Retirer cet enfant du dossier ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('remove_child' ~ child.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        title="Retirer" aria-label="Retirer l'enfant">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

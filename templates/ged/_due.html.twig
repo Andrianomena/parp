@@ -1,0 +1,18 @@
+{# Échéance de réponse d'un document. Variables : doc, long (optionnel : texte complet) #}
+{% set days = doc.daysUntilDue %}
+{% if days is not null %}
+    {% set closed = doc.status.value != 'in_circuit' %}
+    {% if closed %}
+        {% set cls, txt = 'ged-badge--archived', 'avant le ' ~ doc.responseDueAt|date('d/m/Y') %}
+    {% elseif days < 0 %}
+        {% set cls, txt = 'ged-badge--rejected', 'En retard de ' ~ (-days) ~ ' j' %}
+    {% elseif days == 0 %}
+        {% set cls, txt = 'ged-badge--rejected', 'Échéance aujourd’hui' %}
+    {% elseif days <= 3 %}
+        {% set cls, txt = 'ged-badge--pending', (days == 1 ? 'Échéance demain' : 'Dans ' ~ days ~ ' jours') %}
+    {% else %}
+        {% set cls, txt = 'ged-badge--info', 'Avant le ' ~ doc.responseDueAt|date('d/m/Y') %}
+    {% endif %}
+    <span class="ged-badge {{ cls }}" title="Réponse souhaitée avant le {{ doc.responseDueAt|date('d/m/Y') }}"><i class="fa-regular fa-clock"></i> {{ txt }}</span>
+    {% if long|default(false) and not closed %}<span class="ged-muted ged-small"> {{ doc.responseDueAt|date('d/m/Y') }}</span>{% endif %}
+{% endif %}

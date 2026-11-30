@@ -1,0 +1,21 @@
+<div class="wizard-step d-none" data-step="3" data-doleance-wizard-target="step">
+    <section class="service-section">
+        <div class="service-section__heading">
+            <span class="service-section__icon" aria-hidden="true">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </span>
+            <div>
+                <h2>Votre requête</h2>
+                <p>Indiquez ce que vous attendez de la Présidence de la République.</p>
+            </div>
+        </div>
+
+        <div class="service-sheet__grid">
+            {{ form_row(form.request) }}
+        </div>
+
+        {% include 'public/doleance/new/_attachments.html.twig' with {
+            field: form.attachments
+        } only %}
+    </section>
+</div>

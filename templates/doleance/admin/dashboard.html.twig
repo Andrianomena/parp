@@ -1,0 +1,15 @@
+{% extends 'doleance/base.html.twig' %}
+
+{% block title %}Tableau de bord - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('app_doleance_admin_list') }}{% endblock %}
+
+{% block body %}
+    {% include 'doleance/admin/dashboard/_header.html.twig' %}
+
+    {% include 'doleance/admin/dashboard/_kpis.html.twig' %}
+
+    {% include 'doleance/admin/dashboard/_charts.html.twig' %}
+
+    {% include 'doleance/admin/dashboard/_latest.html.twig' %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% include 'components/_form_stepper.html.twig' with {
+    interactive: true,
+    steps: [
+        {label: 'Plaignant', goto: 0, current: true},
+        {label: 'Les faits', goto: 1},
+        {label: 'Parties & démarches', goto: 2},
+        {label: 'Requête & pièces', goto: 3},
+    ]
+} %}

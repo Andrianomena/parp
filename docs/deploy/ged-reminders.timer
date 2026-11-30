@@ -1,0 +1,10 @@
+# Lance ged-reminders.service toutes les heures (et au démarrage du serveur s'il a été manqué).
+[Unit]
+Description=GED Présidence - rappels d'échéance toutes les heures
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

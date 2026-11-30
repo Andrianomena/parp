@@ -1,0 +1,20 @@
+{% extends 'admin/base.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+
+{% block title %}Rôle {{ role.code }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title mb-4">
+    <h1>Renommer un rôle</h1>
+    <p class="text-muted mb-0">Code : <code>{{ role.code }}</code> — utilisé par l’application, il n’est pas modifiable.</p>
+</div>
+<div class="card border-0 shadow-sm"><div class="card-body">
+    {{ form_start(form) }}
+        {{ form_row(form.name) }}
+        <div class="d-flex gap-2">
+            <a class="btn btn-dark" href="{{ path('admin_roles_index') }}"><i class="fa-solid fa-arrow-left me-1"></i> Retour aux rôles</a>
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+        </div>
+    {{ form_end(form) }}
+</div></div>
+{% endblock %}

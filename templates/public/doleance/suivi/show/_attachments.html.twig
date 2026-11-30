@@ -1,0 +1,18 @@
+{# Pièces jointes téléchargeables, masquées s'il n'y en a aucune #}
+{% if doleance.doleanceAttachements is not empty %}
+    <div class="service-summary__attachments">
+        <div class="service-summary__label mb-1">Pièces jointes</div>
+        <ul class="list-unstyled mb-0">
+            {% for piece in doleance.doleanceAttachements %}
+                <li class="d-flex align-items-center gap-2">
+                    <span class="text-muted" aria-hidden="true">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </span>
+                    <a href="{{ path('app_doleance_attachment', {tracking_code: doleance.trackingCode, id: piece.id}) }}">
+                        {{ piece.originalName }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

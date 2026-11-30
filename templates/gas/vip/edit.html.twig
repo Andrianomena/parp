@@ -1,0 +1,22 @@
+{% extends 'gas/base.html.twig' %}
+{% form_theme form 'bootstrap_5_layout.html.twig' %}
+{% block title %}Configuration d’un VIP - {{ parent() }}{% endblock %}
+{% block body %}
+<div class="title mb-4">
+    <h1>{{ vip.id ? 'Configurer le VIP' : 'Ajouter un VIP' }}</h1>
+    <p class="text-muted mb-0">Le décisionnaire reçoit les demandes d’audience adressées à ce VIP.</p>
+</div>
+<div class="card border-0 shadow-sm"><div class="card-body">
+    {{ form_start(form) }}
+        {{ form_row(form.name) }}
+        {{ form_row(form.audienceDecisionMaker) }}
+        {{ form_row(form.active) }}
+        <div class="d-flex gap-2">
+            <a class="btn btn-dark" href="{{ path('gas_vips_index') }}">
+                <i class="fa-solid fa-arrow-left me-1"></i> Retour à la liste
+            </a>
+            <button class="btn btn-primary" type="submit">Enregistrer</button>
+        </div>
+    {{ form_end(form) }}
+</div></div>
+{% endblock %}

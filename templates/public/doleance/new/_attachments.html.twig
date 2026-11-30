@@ -1,0 +1,53 @@
+<h3 class="service-section__subheading mt-4 mb-1">
+    Pièces jointes
+    <span class="text-muted fw-normal fs-6">(facultatif)</span>
+</h3>
+<p class="text-muted small mb-3">
+    Vous pouvez ajouter <strong>plusieurs fichiers</strong> : PDF, JPG ou PNG,
+    5 Mo maximum chacun. Ajoutez-les un par un ou en une seule fois.
+</p>
+
+<div
+    class="service-attachments"
+    data-controller="doleance-attachments"
+    data-doleance-attachments-max-file-value="{{ 5 * 1024 * 1024 }}"
+    data-doleance-attachments-max-total-value="{{ 40 * 1024 * 1024 }}"
+    data-doleance-attachments-max-count-value="10"
+    data-doleance-attachments-allowed-value='["application/pdf","image/jpeg","image/png"]'
+>
+    <div
+        class="service-dropzone"
+        role="button"
+        tabindex="0"
+        data-doleance-attachments-target="dropzone"
+        data-action="click->doleance-attachments#openPicker keydown->doleance-attachments#onKeydown dragenter->doleance-attachments#onDragEnter dragover->doleance-attachments#onDragOver dragleave->doleance-attachments#onDragLeave drop->doleance-attachments#onDrop"
+    >
+        <div class="fs-2" aria-hidden="true">📎</div>
+        <div class="fw-semibold">Glissez vos fichiers ici</div>
+        <div class="text-muted small mb-2">ou</div>
+        <button type="button" class="btn btn-outline-green btn-sm">
+            Parcourir mes fichiers
+        </button>
+    </div>
+
+    <div
+        class="text-danger small mt-2"
+        role="alert"
+        data-doleance-attachments-target="error"
+    ></div>
+    <div
+        class="small text-muted mt-1 d-none"
+        data-doleance-attachments-target="summary"
+    ></div>
+    <ul
+        class="list-group mt-2"
+        data-doleance-attachments-target="list"
+    ></ul>
+
+    {{ form_widget(field, {attr: {
+        class: 'd-none',
+        'data-doleance-attachments-target': 'input',
+        'data-action': 'change->doleance-attachments#onInputChange'
+    }}) }}
+    {{ form_errors(field) }}
+</div>

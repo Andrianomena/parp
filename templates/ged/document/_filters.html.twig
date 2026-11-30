@@ -1,0 +1,84 @@
+{# Variables : route, filters, showArchivedFilter #}
+<form method="get" action="{{ path(route) }}" class="ged-card ged-filters" data-turbo="false">
+    <div class="ged-filters__grid">
+        <label class="ged-field ged-field--wide">
+            <span>Recherche</span>
+            <input type="search" name="q" value="{{ filters.q ?? '' }}" placeholder="Titre, numéro, objet, mots-clés…" autofocus>
+        </label>
+        <label class="ged-field ged-filters__more">
+            <span>Statut</span>
+            <select name="status">
+                <option value="">Tous</option>
+                {% for s in ged_statuses() %}
+                    <option value="{{ s.value }}" {{ (filters.status ?? '') == s.value ? 'selected' }}>{{ s.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="ged-field ged-filters__more">
+            <span>Type</span>
+            <select name="type">
+                <option value="">Tous</option>
+                {% for code, label in ged_types() %}
+                    <option value="{{ code }}" {{ (filters.type ?? '') == code ? 'selected' }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="ged-field ged-filters__more">
+            <span>Département</span>
+            <select name="department">
+                <option value="">Tous</option>
+                {% for dep in ged_departments() %}
+                    <option value="{{ dep.id }}" {{ (filters.department ?? '') == dep.id ~ '' ? 'selected' }}>{{ dep.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="ged-field ged-filters__more">
+            <span>Destination</span>
+            <select name="mailAction">
+                <option value="">Toutes</option>
+                {% for m in ged_mail_actions() %}
+                    <option value="{{ m.value }}" {{ (filters.mailAction ?? '') == m.value ? 'selected' }}>{{ m.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label class="ged-field ged-filters__more">
+            <span>Du</span>
+            <input type="date" name="from" value="{{ filters.from ?? '' }}">
+        </label>
+        <label class="ged-field ged-filters__more">
+            <span>Au</span>
+            <input type="date" name="to" value="{{ filters.to ?? '' }}">
+        </label>
+        {% if showArchivedFilter|default(false) %}
+            <label class="ged-field ged-filters__more">
+                <span>Archives</span>
+                <select name="archived">
+                    <option value="0" {{ (filters.archived ?? '0') == '0' ? 'selected' }}>Documents actifs</option>
+                    <option value="1" {{ (filters.archived ?? '') == '1' ? 'selected' }}>Archivés uniquement</option>
+                    <option value="all" {{ (filters.archived ?? '') == 'all' ? 'selected' }}>Tous</option>
+                </select>
+            </label>
+        {% endif %}
+        {% set activeFilters = filters|filter((v, k) => k != 'q' and k != 'page' and v != '' and not (k == 'archived' and v == '0'))|length %}
+        <div class="ged-filters__buttons">
+            <button type="button" class="ged-btn ged-filters__toggle" aria-expanded="false" data-ged-filters-toggle>
+                <i class="fa-solid fa-sliders"></i> Filtres{% if activeFilters > 0 %} ({{ activeFilters }}){% endif %}
+            </button>
+            <button type="submit" class="ged-btn ged-btn--primary"><i class="fa-solid fa-filter"></i> Filtrer</button>
+            <a href="{{ path(route) }}" class="ged-btn">Réinitialiser</a>
+        </div>
+    </div>
+</form>
+<script>
+    (function () {
+        if (window.gedFiltersReady) { return; }
+        window.gedFiltersReady = true;
+        document.addEventListener('click', function (e) {
+            var button = e.target.closest('[data-ged-filters-toggle]');
+            if (!button) { return; }
+            var form = button.closest('.ged-filters');
+            form.classList.toggle('is-open');
+            button.setAttribute('aria-expanded', form.classList.contains('is-open') ? 'true' : 'false');
+        });
+    })();
+</script>

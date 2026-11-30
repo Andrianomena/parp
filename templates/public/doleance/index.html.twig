@@ -1,0 +1,52 @@
+{% extends 'form.html.twig' %}
+
+{% block title %}Doléances - {{ parent() }}{% endblock %}
+{% block meta %}<meta name="robots" content="nofollow,noindex">{% endblock %}
+
+{% block form_title %}Déposez votre doléance{% endblock %}
+{% block form_description %}Exposez un litige ou une difficulté, joignez vos pièces et suivez l’avancement de votre dossier avec un code personnel.{% endblock %}
+
+{% block body %}
+    <div class="service-form">
+        <h2 class="service-sheet__title">Comment ça se passe ?</h2>
+
+        {% set steps = [
+            {n: 1, t: 'Vous remplissez le formulaire', d: 'Vos coordonnées, les faits, les parties concernées, les démarches déjà faites et votre requête. Ce sont 4 étapes courtes.'},
+            {n: 2, t: 'Vous joignez vos pièces', d: 'Photos ou documents (PDF, JPG, PNG) pour appuyer votre dossier. C’est facultatif.'},
+            {n: 3, t: 'Vous recevez un code de suivi', d: 'À la fin, un code du type DOL-20261028-A1B2C3 s’affiche. Notez-le ou faites-en une capture d’écran.'},
+            {n: 4, t: 'Vous suivez l’avancement', d: 'Saisissez votre code sur la page de suivi pour connaître l’état de votre dossier à tout moment.'},
+        ] %}
+
+        <ol class="service-steps">
+            {% for step in steps %}
+                <li>
+                    <span class="service-steps__number" aria-hidden="true">{{ step.n }}</span>
+                    <div>
+                        <h3>{{ step.t }}</h3>
+                        <p>{{ step.d }}</p>
+                    </div>
+                </li>
+            {% endfor %}
+        </ol>
+
+        <div class="service-notice">
+            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            <p>
+                <strong>Bon à savoir :</strong> vos coordonnées (téléphone, email) sont facultatives,
+                mais <strong>le code de suivi est le seul moyen de retrouver votre dossier</strong>.
+                Conservez-le précieusement.
+            </p>
+        </div>
+
+        <div class="service-actions">
+            <a href="{{ path('app_doleance_new') }}" class="btn btn-primary btn-lg">
+                <i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>
+                Déposer une doléance
+            </a>
+            <a href="{{ path('app_doleance_suivi') }}" class="btn btn-outline-secondary btn-lg">
+                <i class="fa-solid fa-magnifying-glass me-2" aria-hidden="true"></i>
+                Suivre ma doléance
+            </a>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{# Chronologie publique : dépôt et changements de statut uniquement #}
+<section class="service-section">
+    <div class="service-section__heading">
+        <span class="service-section__icon" aria-hidden="true">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+        </span>
+        <div>
+            <h2>Historique de votre dossier</h2>
+            <p>Dépôt et changements de statut, du plus ancien au plus récent.</p>
+        </div>
+    </div>
+
+    <ol class="list-unstyled mb-0">
+        {% for event in timeline %}
+            {% set eventTone = event.status ? toneMap[event.status.value] : 'primary' %}
+            <li class="d-flex gap-3">
+                <div class="d-flex flex-column align-items-center">
+                    <span class="d-inline-block rounded-circle bg-{{ eventTone }} p-2 mt-1 flex-shrink-0" aria-hidden="true"></span>
+                    {% if not loop.last %}
+                        <div class="border-start border-2 border-{{ eventTone }}-subtle flex-grow-1 my-1"></div>
+                    {% endif %}
+                </div>
+
+                <div class="flex-grow-1{{ loop.last ? '' : ' pb-3' }}">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <strong class="small">
+                            {{ event.title }}
+                            {% if loop.last %}
+                                <span class="badge text-bg-light ms-1">Actuel</span>
+                            {% endif %}
+                        </strong>
+                        <small class="text-muted text-nowrap">
+                            <time datetime="{{ event.date|date('c') }}">
+                                {{ event.date|date('d/m/Y à H:i') }}
+                            </time>
+                        </small>
+                    </div>
+
+                    <p class="mb-0 mt-1 small text-muted">{{ event.description }}</p>
+                </div>
+            </li>
+        {% endfor %}
+    </ol>
+</section>

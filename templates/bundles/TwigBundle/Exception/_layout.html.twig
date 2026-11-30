@@ -1,0 +1,45 @@
+{#
+    Gabarit commun des pages d'erreur (TwigBundle) : une seule carte centrée,
+    avec les armoiries de la Présidence, sans en-tête ni menu.
+
+    Page autonome : elle ne dépend ni de l'utilisateur connecté ni de la base
+    de données, et reste donc affichable même quand l'erreur vient de l'un
+    d'eux. Aucun détail technique de l'exception n'est montré : le message est
+    journalisé côté serveur.
+
+    Blocs : error_title, error_message, error_actions.
+#}
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#067443">
+        <meta name="robots" content="noindex,nofollow">
+        <title>{{ block('error_title') }} - Présidence de la République de Madagascar</title>
+        {{ encore_entry_link_tags('app') }}
+        {{ encore_entry_script_tags('app') }}
+    </head>
+    <body class="error-standalone">
+        <main class="error-standalone__main">
+            <section class="error-page" aria-labelledby="error-page-title">
+                <img class="error-page__logo" src="{{ asset('images/armoirie_resize.png') }}"
+                     alt="Armoiries de la Présidence de la République de Madagascar" width="400" height="298">
+                <p class="error-page__code" aria-hidden="true">{{ status_code }}</p>
+                <h1 id="error-page-title" class="error-page__title">{% block error_title %}{% endblock %}</h1>
+                <p class="error-page__message">{% block error_message %}{% endblock %}</p>
+
+                <div class="error-page__actions">
+                    {% block error_actions %}
+                        <a class="btn btn-primary" href="{{ path('homepage') }}">
+                            <i class="fa-solid fa-house" aria-hidden="true"></i> Retour à l’accueil
+                        </a>
+                        <button type="button" class="btn btn-gray" onclick="history.back()">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Page précédente
+                        </button>
+                    {% endblock %}
+                </div>
+            </section>
+        </main>
+    </body>
+</html>

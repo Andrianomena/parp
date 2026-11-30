@@ -1,0 +1,20 @@
+{% extends '@Twig/Exception/_layout.html.twig' %}
+
+{% block error_title %}Accès refusé{% endblock %}
+{% block error_message %}
+    {% if app.user %}
+        Votre compte ne dispose pas des droits nécessaires pour accéder à cette page.
+        Si vous pensez qu’il s’agit d’une erreur, contactez l’administrateur de l’application.
+    {% else %}
+        Cette page est réservée aux utilisateurs connectés disposant des droits nécessaires.
+    {% endif %}
+{% endblock %}
+
+{% block error_actions %}
+    {% if not app.user %}
+        <a class="btn btn-primary" href="{{ path('security_login') }}">
+            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Se connecter
+        </a>
+    {% endif %}
+    {{ parent() }}
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html.twig" %}
+
+{% block sidebar %}
+    <div class="sidebar-header">
+        <h1><i class="fa fa-users"></i> GRH</h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        {# ==================== #}
+        {# TABLEAU DE BORD      #}
+        {# ==================== #}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Accueil</div>
+
+            <a href="{{ url('grh_index') }}" class="sidebar-link{% if route_name == 'grh_index' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </span>
+                <span class="sidebar-link__label">Tableau de bord</span>
+            </a>
+        </div>
+
+        {# ==================== #}
+        {# PERSONNEL             #}
+        {# ==================== #}
+
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Personnel</div>
+
+            <a href="{{ url('grh_employees_index') }}" class="sidebar-link{% if route_name starts with 'grh_employees_' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-users"></i>
+                </span>
+                <span class="sidebar-link__label">Employés</span>
+            </a>
+
+            <a href="" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-user-clock"></i>
+                </span>
+                <span class="sidebar-link__label">Contrats</span>
+            </a>
+
+            <a href="" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-user-slash"></i>
+                </span>
+                <span class="sidebar-link__label">Départs</span>
+            </a>
+        </div>
+
+        {# ==================== #}
+        {# ORGANISATION          #}
+        {# ==================== #}
+
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Organisation</div>
+
+            <a href="{{ url('grh_departments_index') }}" class="sidebar-link{% if route_name starts with 'grh_departments_' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-building"></i>
+                </span>
+                <span class="sidebar-link__label">Départements</span>
+            </a>
+
+            <a href="" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-briefcase"></i>
+                </span>
+                <span class="sidebar-link__label">Postes</span>
+            </a>
+        </div>
+
+        {# ==================== #}
+        {# TEMPS ET ABSENCES     #}
+        {# ==================== #}
+
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Temps &amp; absences</div>
+
+            <a href="{{ url('grh_time_off_index', {category: 'leave'}) }}" class="sidebar-link{% if route_name starts with 'grh_time_off_' and app.request.attributes.get('_route_params').category|default('') == 'leave' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-regular fa-calendar-check"></i>
+                </span>
+                <span class="sidebar-link__label">Congés</span>
+            </a>
+
+            <a href="{{ url('grh_time_off_index', {category: 'permission'}) }}" class="sidebar-link{% if route_name starts with 'grh_time_off_' and app.request.attributes.get('_route_params').category|default('') == 'permission' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-user-clock"></i>
+                </span>
+                <span class="sidebar-link__label">Permissions</span>
+            </a>
+
+            <a href="{{ url('grh_time_off_index', {category: 'absence'}) }}" class="sidebar-link{% if route_name starts with 'grh_time_off_' and app.request.attributes.get('_route_params').category|default('') == 'absence' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-user-xmark"></i>
+                </span>
+                <span class="sidebar-link__label">Absences</span>
+            </a>
+
+            <a href="{{ url('grh_calendar') }}" class="sidebar-link{% if route_name == 'grh_calendar' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </span>
+                <span class="sidebar-link__label">Calendrier RH</span>
+            </a>
+        </div>
+
+        {# ==================== #}
+        {# DÉVELOPPEMENT RH      #}
+        {# ==================== #}
+
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Développement RH</div>
+
+            <a href="{{ url('grh_skills_index') }}" class="sidebar-link{% if route_name starts with 'grh_skills_' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                </span>
+                <span class="sidebar-link__label">Compétences</span>
+            </a>
+
+            <a href="{{ url('grh_careers_index') }}" class="sidebar-link{% if route_name starts with 'grh_careers_' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-arrow-up-right-dots"></i>
+                </span>
+                <span class="sidebar-link__label">Carrières</span>
+            </a>
+        </div>
+
+        {# ==================== #}
+        {# DOCUMENTS RH         #}
+        {# ==================== #}
+
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Documents RH</div>
+
+            <a href="" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-regular fa-folder-open"></i>
+                </span>
+                <span class="sidebar-link__label">Dossiers du personnel</span>
+            </a>
+
+            <a href="" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-file-contract"></i>
+                </span>
+                <span class="sidebar-link__label">Documents contractuels</span>
+            </a>
+
+            <a href="" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-file-signature"></i>
+                </span>
+                <span class="sidebar-link__label">Documents à signer</span>
+            </a>
+        </div>
+    </nav>
+{% endblock %}
+
+{% block body %}{% endblock %}

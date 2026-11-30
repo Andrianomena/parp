@@ -1,0 +1,37 @@
+{# Bandeau d'étapes.
+   Mode flux : flow_steps + labels (étape courante côté serveur).
+   Mode interactif : steps = [{label, goto, current}] et interactive = true.
+   Les étapes précédentes sont déduites en CSS (tout ce qui précède .is-current). #}
+<ol class="form-stepper" aria-label="Étapes du formulaire">
+    {% if flow_steps is defined %}
+        {% for step in flow_steps %}
+            <li class="form-stepper__item{{ step.is_current_step ? ' is-current' : '' }}"{% if step.is_current_step %} aria-current="step"{% endif %}>
+                <span class="form-stepper__hit">
+                    <span class="form-stepper__marker">{{ step.position }}</span>
+                    <span class="form-stepper__label">{{ labels[step.name]|default(step.name) }}</span>
+                </span>
+            </li>
+        {% endfor %}
+    {% else %}
+        {% for step in steps %}
+            {% set current = step.current|default(false) %}
+            <li
+                class="form-stepper__item{{ current ? ' is-current' : '' }}"
+                {% if current %}aria-current="step"{% endif %}
+                {% if interactive|default(false) %}data-doleance-wizard-target="indicator"{% endif %}
+            >
+                {% if interactive|default(false) %}
+                    <button type="button" class="form-stepper__hit" data-action="doleance-wizard#goToStep" data-goto="{{ step.goto }}">
+                        <span class="form-stepper__marker">{{ loop.index }}</span>
+                        <span class="form-stepper__label">{{ step.label }}</span>
+                    </button>
+                {% else %}
+                    <span class="form-stepper__hit">
+                        <span class="form-stepper__marker">{{ loop.index }}</span>
+                        <span class="form-stepper__label">{{ step.label }}</span>
+                    </span>
+                {% endif %}
+            </li>
+        {% endfor %}
+    {% endif %}
+</ol>

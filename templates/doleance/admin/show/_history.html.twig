@@ -1,0 +1,48 @@
+{# Historique du traitement #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-clock-rotate-left me-2 text-green"></i>
+            Historique
+        </h2>
+        <span class="badge text-bg-light">{{ doleance.history|length }}</span>
+    </div>
+
+    <div class="card-body">
+        <ol class="list-unstyled mb-0">
+            <li class="border-start border-2 ps-3 pb-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <strong class="small">Dépôt de la doléance</strong>
+                    <small class="text-muted text-nowrap">
+                        {{ doleance.createdAt ? doleance.createdAt|date('d/m/Y H:i') : '—' }}
+                    </small>
+                </div>
+            </li>
+
+            {% for entry in doleance.history %}
+                <li class="border-start border-2 ps-3 pb-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <strong class="small">
+                            {% if entry.fromStatus %}
+                                {{ entry.fromStatus.getLabel() }} → {{ entry.toStatus.getLabel() }}
+                            {% else %}
+                                {{ entry.toStatus.getLabel() }}
+                            {% endif %}
+                        </strong>
+                        <small class="text-muted text-nowrap">
+                            {{ entry.createdAt|date('d/m/Y H:i') }}
+                        </small>
+                    </div>
+
+                    {% if entry.author %}
+                        <div class="text-muted small">{{ entry.author }}</div>
+                    {% endif %}
+
+                    {% if entry.comment %}
+                        <p class="mb-0 mt-1 small" style="white-space: pre-line;">{{ entry.comment }}</p>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ol>
+    </div>
+</div>

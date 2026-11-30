@@ -1,0 +1,23 @@
+# Service systemd du worker GED (OCR + analyse IA en arrière-plan).
+# Installation : voir docs/deploy/README-worker-linux.md
+# Adapter User= et WorkingDirectory= au serveur.
+
+[Unit]
+Description=GED Présidence - worker (OCR et analyse IA)
+After=network.target mariadb.service mysql.service ollama.service
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/parp.presidency.gov
+Environment=APP_ENV=prod
+ExecStart=/usr/bin/php bin/console messenger:consume async --time-limit=3600 --memory-limit=512M
+# Le worker s'arrête volontairement toutes les heures (--time-limit) : systemd le relance aussitôt.
+Restart=always
+RestartSec=5
+# Arrêt propre : laisse le message en cours se terminer
+KillSignal=SIGTERM
+TimeoutStopSec=600
+
+[Install]
+WantedBy=multi-user.target

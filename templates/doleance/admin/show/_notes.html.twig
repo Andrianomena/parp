@@ -1,0 +1,47 @@
+{# Notes internes confidentielles #}
+<div class="card border-0 shadow-sm mb-4" id="notes">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="fa-solid fa-lock me-2 text-green"></i>
+            Notes internes
+        </h2>
+        <span class="badge text-bg-light">{{ doleance.notes|length }}</span>
+    </div>
+
+    {% if doleance.notes is not empty %}
+        <ul class="list-group list-group-flush">
+            {% for note in doleance.notes %}
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div class="fw-semibold">
+                            <i class="fa-solid fa-user-shield me-1 text-muted"></i>
+                            {{ note.author ?: 'Auteur supprimé' }}
+                        </div>
+                        <small class="text-muted text-nowrap">
+                            {{ note.createdAt|date('d/m/Y H:i') }}
+                        </small>
+                    </div>
+
+                    <p class="mb-0 mt-2" style="white-space: pre-line;">{{ note.content }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="card-body">
+            <p class="text-muted mb-0">
+                Aucune note interne. Ces notes sont confidentielles et ne sont pas visibles par le plaignant.
+            </p>
+        </div>
+    {% endif %}
+
+    <div class="card-footer bg-white">
+        {{ form_start(noteForm) }}
+            {{ form_row(noteForm.content) }}
+
+            <button type="submit" class="btn btn-outline-green">
+                <i class="fa-solid fa-plus me-1"></i>
+                Ajouter la note
+            </button>
+        {{ form_end(noteForm) }}
+    </div>
+</div>

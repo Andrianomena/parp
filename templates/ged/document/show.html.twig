@@ -1,0 +1,484 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}{{ doc.number }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+{% set token = csrf_token('ged' ~ doc.id) %}
+<div class="ged-page">
+    <a href="{{ path('ged_documents_index') }}" class="ged-back"><i class="fa-solid fa-arrow-left"></i> Retour aux documents</a>
+
+    <div class="ged-header">
+        <div>
+            <div class="ged-muted">{{ doc.number }}{% if doc.reference %} · Réf. {{ doc.reference }}{% endif %} · {{ doc.typeLabel }}</div>
+            <h1>{{ doc.title }}</h1>
+            <div class="ged-inline">
+                {{ include('ged/_status.html.twig', {status: doc.status}) }}
+                {% if doc.archived %}
+                    <span class="ged-badge ged-badge--archived"><i class="fa-solid fa-box-archive"></i> Archivé{% if doc.archivedAt %} le {{ doc.archivedAt|date('d/m/Y') }}{% endif %}</span>
+                {% endif %}
+                {% if doc.mailAction %}<span class="ged-badge ged-badge--info">{{ doc.mailAction.label }}</span>{% endif %}
+                {% if doc.circuitType %}<span class="ged-badge">{{ doc.circuitType.label }}</span>{% endif %}
+            </div>
+        </div>
+        <div class="ged-actions">
+            <a href="{{ path('ged_documents_print', {id: doc.id}) }}" class="ged-btn" target="_blank" data-turbo="false"><i class="fa-solid fa-print"></i> Imprimer / PDF</a>
+            {% if fileExists %}
+                <a href="{{ path('ged_documents_file', {id: doc.id, download: 1}) }}" class="ged-btn" data-turbo="false"><i class="fa-solid fa-download"></i> Télécharger</a>
+            {% endif %}
+            {% if can.edit %}
+                <a href="{{ path('ged_documents_edit', {id: doc.id}) }}" class="ged-btn"><i class="fa-solid fa-pen"></i> Modifier</a>
+            {% endif %}
+            {% if can.delete %}
+                <form method="post" action="{{ path('ged_documents_delete', {id: doc.id}) }}" data-turbo="false"
+                      onsubmit="return confirm('Supprimer définitivement ce document, son fichier et son historique ?');">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <button type="submit" class="ged-btn ged-btn--danger"><i class="fa-solid fa-trash"></i> Supprimer</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="ged-layout">
+        {# ============================================================ Colonne principale #}
+        <div>
+            <div class="ged-card">
+                <div class="ged-card__head">
+                    <span><i class="fa-regular fa-eye"></i> Aperçu</span>
+                    <span class="ged-muted ged-small">.{{ ext }} · {{ doc.fileSize|ged_size }}</span>
+                </div>
+                <div class="ged-preview">
+                    {% if not fileExists %}
+                        <div class="ged-empty">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <p>Le fichier est introuvable sur le serveur.</p>
+                        </div>
+                    {% elseif doc.isImage %}
+                        <img src="{{ path('ged_documents_file', {id: doc.id}) }}" alt="{{ doc.title }}">
+                    {% elseif ext == 'pdf' %}
+                        <iframe src="{{ path('ged_documents_file', {id: doc.id}) }}" title="Aperçu de {{ doc.number }}"></iframe>
+                        {# Téléphones : les navigateurs mobiles n'affichent pas les PDF dans la page #}
+                        <div class="ged-preview__mobile">
+                            <i class="fa-regular fa-file-pdf"></i>
+                            <p>{{ doc.number }} · PDF · {{ doc.fileSize|ged_size }}</p>
+                            <a href="{{ path('ged_documents_file', {id: doc.id}) }}" target="_blank" rel="noopener" class="ged-btn ged-btn--primary" data-turbo="false"><i class="fa-solid fa-up-right-from-square"></i> Ouvrir le PDF</a>
+                        </div>
+                    {% else %}
+                        <div class="ged-empty">
+                            <i class="fa-regular fa-file-lines"></i>
+                            <p>Aperçu non disponible pour les fichiers .{{ ext }}</p>
+                            <a href="{{ path('ged_documents_file', {id: doc.id, download: 1}) }}" class="ged-btn ged-btn--primary" data-turbo="false"><i class="fa-solid fa-download"></i> Télécharger le fichier</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {{ include('ged/document/_ai_panel.html.twig') }}
+
+            <div class="ged-card">
+                <div class="ged-card__head"><span><i class="fa-solid fa-circle-info"></i> Informations</span></div>
+                <dl class="ged-dl">
+                    <dt>Numéro</dt><dd><strong>{{ doc.number }}</strong></dd>
+                    <dt>Référence</dt><dd>{{ doc.reference ?: '—' }}</dd>
+                    {% if doc.responseDueAt %}<dt>Réponse souhaitée</dt><dd>{{ include('ged/_due.html.twig', {doc: doc, long: true}) }}</dd>{% endif %}
+                    <dt>Date du document</dt><dd>{{ doc.documentDate ? doc.documentDate|date('d/m/Y') : '—' }}</dd>
+                    <dt>Type</dt><dd>{{ doc.typeLabel }}</dd>
+                    <dt>Département</dt><dd>{{ doc.department.name ?? '—' }}</dd>
+                    <dt>Objet</dt><dd>{{ doc.subject ? doc.subject|nl2br : '—' }}</dd>
+                    <dt>Description</dt><dd>{{ doc.description ? doc.description|nl2br : '—' }}</dd>
+                    <dt>Mots-clés</dt>
+                    <dd>
+                        {% if doc.keywords %}
+                            <div class="ged-inline">
+                                {% for kw in doc.keywords|split(',') %}
+                                    {% if kw|trim %}<a href="{{ path('ged_documents_index', {q: kw|trim, archived: 'all'}) }}" class="ged-badge ged-badge--info" style="text-decoration:none">{{ kw|trim }}</a>{% endif %}
+                                {% endfor %}
+                            </div>
+                        {% else %}—{% endif %}
+                    </dd>
+                    <dt>Emplacement physique</dt><dd>{{ doc.physicalLocation ?: '—' }}</dd>
+                    <dt>Référence de classement</dt><dd>{{ doc.storageReference ?: '—' }}</dd>
+                    <dt>Auteur</dt><dd>{{ doc.author.email ?? '—' }}</dd>
+                    <dt>Créé le</dt><dd>{{ doc.createdAt|date('d/m/Y à H:i') }}</dd>
+                    <dt>Modifié le</dt><dd>{{ doc.updatedAt ? doc.updatedAt|date('d/m/Y à H:i') : '—' }}</dd>
+                </dl>
+            </div>
+
+            {{ include('ged/document/_attachments.html.twig') }}
+            {{ include('ged/document/_versions.html.twig') }}
+            {{ include('ged/document/_text_panel.html.twig') }}
+        </div>
+
+        {# ============================================================ Colonne latérale #}
+        <div>
+            {# ---------- Actions ---------- #}
+            <div class="ged-card">
+                <div class="ged-card__head"><span><i class="fa-solid fa-bolt"></i> Actions</span></div>
+
+                {% if can.act %}
+                    <div class="ged-action-block">
+                        <h3>Étape {{ actionStep.stepOrder }} — {{ actionStep.department.name }}</h3>
+                        {% if isMail %}<p class="ged-small ged-muted" style="margin-top:-6px">{{ stepRoles[actionStep.id] ?? '' }}</p>{% endif %}
+
+                        {% if actionRole == 'dispatch' %}
+                            <p>Courrier adressé au Secrétariat Général de la Présidence. Choisissez la suite :</p>
+                            <form method="post" action="{{ path('ged_documents_dispatch', {id: doc.id}) }}" data-turbo="false" class="ged-dispatch" data-ged-dispatch>
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <label class="ged-choice">
+                                    <input type="radio" name="decision" value="sign" required>
+                                    <span><strong><i class="fa-solid fa-signature"></i> Signer directement</strong><small>Le circuit se termine.</small></span>
+                                </label>
+                                <label class="ged-choice">
+                                    <input type="radio" name="decision" value="advisory">
+                                    <span><strong><i class="fa-solid fa-comments"></i> Envoyer pour avis</strong><small>Les départements choisis donnent leur avis en même temps, puis le document vous revient pour signature.</small></span>
+                                </label>
+                                <div class="ged-dispatch__more" data-ged-dispatch-for="advisory" hidden>
+                                    <div class="ged-checklist">
+                                        {% for dep in ged_departments() %}
+                                            {% if dep.id != actionStep.department.id %}
+                                                <label><input type="checkbox" name="advisory_departments[]" value="{{ dep.id }}"> {{ dep.name }}</label>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <label class="ged-choice">
+                                    <input type="radio" name="decision" value="execution">
+                                    <span><strong><i class="fa-solid fa-list-check"></i> Envoyer pour exécution</strong><small>Le département choisi traite le document ; le circuit se termine ensuite.</small></span>
+                                </label>
+                                <div class="ged-dispatch__more" data-ged-dispatch-for="execution" hidden>
+                                    <select name="execution_department" aria-label="Département chargé de l'exécution">
+                                        <option value="">— Département —</option>
+                                        {% for dep in ged_departments() %}
+                                            {% if dep.id != actionStep.department.id %}<option value="{{ dep.id }}">{{ dep.name }}</option>{% endif %}
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <textarea name="comment" placeholder="Instructions / commentaire (facultatif)"></textarea>
+                                <button type="submit" class="ged-btn ged-btn--primary ged-btn--block"><i class="fa-solid fa-share"></i> Valider la décision</button>
+                            </form>
+                            <script>
+                                (function () {
+                                    var form = document.currentScript.previousElementSibling;
+                                    function sync() {
+                                        var checked = form.querySelector('input[name="decision"]:checked');
+                                        var value = checked ? checked.value : '';
+                                        form.querySelectorAll('[data-ged-dispatch-for]').forEach(function (box) {
+                                            box.hidden = box.getAttribute('data-ged-dispatch-for') !== value;
+                                        });
+                                        form.querySelector('select[name="execution_department"]').required = value === 'execution';
+                                    }
+                                    form.addEventListener('change', sync);
+                                    form.addEventListener('submit', function (e) {
+                                        var checked = form.querySelector('input[name="decision"]:checked');
+                                        if (checked && checked.value === 'advisory' && !form.querySelector('input[name="advisory_departments[]"]:checked')) {
+                                            e.preventDefault();
+                                            alert('Choisissez au moins un département à consulter pour avis.');
+                                        }
+                                    });
+                                    sync();
+                                })();
+                            </script>
+
+                        {% elseif actionRole == 'opinion' %}
+                            <p>Le Secrétariat Général vous demande votre avis{% if waitingSteps|length > 1 %} ({{ waitingSteps|length - 1 }} autre{{ waitingSteps|length > 2 ? 's' }} département{{ waitingSteps|length > 2 ? 's' }} en attente de réponse){% endif %}.</p>
+                            <form method="post" action="{{ path('ged_documents_opinion', {id: doc.id}) }}" data-turbo="false">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <select name="sense" required aria-label="Sens de l'avis">
+                                    <option value="">— Sens de l'avis —</option>
+                                    {% for value, label in opinionChoices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                                </select>
+                                <textarea name="opinion" placeholder="Votre avis (obligatoire)" required></textarea>
+                                <button type="submit" class="ged-btn ged-btn--success ged-btn--block"><i class="fa-solid fa-paper-plane"></i> Envoyer mon avis</button>
+                            </form>
+
+                        {% elseif actionRole == 'signature' %}
+                            <p>Tous les avis demandés sont reçus (voir « Avis des départements »). Le document attend votre signature.</p>
+                            <form method="post" action="{{ path('ged_documents_validate', {id: doc.id}) }}" data-turbo="false">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <textarea name="comment" placeholder="Commentaire (facultatif)"></textarea>
+                                <button type="submit" class="ged-btn ged-btn--success ged-btn--block"><i class="fa-solid fa-signature"></i> Signer le document</button>
+                            </form>
+
+                        {% elseif actionRole == 'execution' %}
+                            <p>Le Secrétariat Général vous a transmis ce courrier pour exécution.</p>
+                            <form method="post" action="{{ path('ged_documents_validate', {id: doc.id}) }}" data-turbo="false">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <textarea name="comment" placeholder="Compte rendu d'exécution (facultatif)"></textarea>
+                                <button type="submit" class="ged-btn ged-btn--success ged-btn--block"><i class="fa-solid fa-list-check"></i> Marquer comme exécuté</button>
+                            </form>
+
+                        {% else %}
+                            <p>Ce document attend votre décision.</p>
+                            <form method="post" action="{{ path('ged_documents_validate', {id: doc.id}) }}" data-turbo="false">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <textarea name="comment" placeholder="Commentaire (facultatif)"></textarea>
+                                <button type="submit" class="ged-btn ged-btn--success ged-btn--block"><i class="fa-solid fa-check"></i> Approuver  l'étape</button>
+                            </form>
+                        {% endif %}
+
+                        {% if can.reject %}
+                            <details>
+                                <summary><i class="fa-solid fa-xmark"></i> Rejeter le document</summary>
+                                <form method="post" action="{{ path('ged_documents_reject', {id: doc.id}) }}" data-turbo="false"
+                                      onsubmit="return confirm('Confirmer le rejet de ce document ?');">
+                                    <input type="hidden" name="_token" value="{{ token }}">
+                                    <input type="text" name="reason" placeholder="Motif du rejet (obligatoire)" maxlength="255" required>
+                                    <textarea name="comment" placeholder="Précisions (facultatif)"></textarea>
+                                    <button type="submit" class="ged-btn ged-btn--danger-solid ged-btn--block"><i class="fa-solid fa-xmark"></i> Confirmer le rejet</button>
+                                </form>
+                            </details>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if can.edit %}
+                    <div class="ged-action-block">
+                        <h3>Soumettre au circuit</h3>
+                        {% if can.submit %}
+                            {% if isMail %}
+                                <p>Le courrier sera adressé au <strong>{{ (steps|first).department.name }}</strong>, qui décidera de la suite (signature, avis ou exécution).</p>
+                            {% else %}
+                                <p>Le document sera transmis à l'étape 1 ({{ (steps|first).department.name }}).</p>
+                            {% endif %}
+                            <form method="post" action="{{ path('ged_documents_submit', {id: doc.id}) }}" data-turbo="false">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <label class="ged-field" style="margin-bottom: 10px;">
+                                    <span>Réponse souhaitée avant le (facultatif)</span>
+                                    <input type="date" name="response_due_at" min="{{ 'now'|date('Y-m-d') }}" value="{{ doc.responseDueAt ? doc.responseDueAt|date('Y-m-d') : '' }}">
+                                    <span class="ged-help">L'entité concernée sera prévenue 3 jours avant, la veille et le jour même ; vous serez prévenu en cas de retard.</span>
+                                </label>
+                                <button type="submit" class="ged-btn ged-btn--primary ged-btn--block"><i class="fa-solid fa-paper-plane"></i> Soumettre</button>
+                            </form>
+                        {% else %}
+                            {% if isFast and steps|length > 1 %}
+                                <p>Le circuit rapide n'accepte qu'un seul département : retirez les étapes en trop (ci-dessous).</p>
+                            {% else %}
+                                <p>Ajoutez au moins une étape au circuit (ci-dessous) avant de soumettre.</p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if can.reset %}
+                    <div class="ged-action-block">
+                        <h3>Document rejeté</h3>
+                        <p>Remettez-le en brouillon pour le corriger, modifier le circuit et le soumettre à nouveau.</p>
+                        <form method="post" action="{{ path('ged_documents_reset', {id: doc.id}) }}" data-turbo="false">
+                            <input type="hidden" name="_token" value="{{ token }}">
+                            <button type="submit" class="ged-btn ged-btn--block"><i class="fa-solid fa-rotate-left"></i> Remettre en brouillon</button>
+                        </form>
+                    </div>
+                {% endif %}
+
+                {% if can.archive %}
+                    <div class="ged-action-block">
+                        <h3>Archivage</h3>
+                        <p>Le document est validé : indiquez où l'original papier est rangé, puis archivez.</p>
+                        <form method="post" action="{{ path('ged_documents_archive', {id: doc.id}) }}" data-turbo="false">
+                            <input type="hidden" name="_token" value="{{ token }}">
+                            <input type="text" name="physical_location" value="{{ doc.physicalLocation }}" maxlength="255" placeholder="Emplacement physique (ex. Iavoloha – Porte 237)">
+                            <input type="text" name="storage_reference" value="{{ doc.storageReference }}" maxlength="150" placeholder="Référence de stockage (ex. Classeur arrivée 2025)">
+                            <button type="submit" class="ged-btn ged-btn--block"><i class="fa-solid fa-box-archive"></i> Archiver</button>
+                        </form>
+                    </div>
+                {% endif %}
+
+                {% if can.unarchive %}
+                    <div class="ged-action-block">
+                        <form method="post" action="{{ path('ged_documents_unarchive', {id: doc.id}) }}" data-turbo="false">
+                            <input type="hidden" name="_token" value="{{ token }}">
+                            <button type="submit" class="ged-btn ged-btn--block"><i class="fa-solid fa-box-open"></i> Sortir des archives</button>
+                        </form>
+                    </div>
+                {% endif %}
+
+                {% if not (can.act or can.edit or can.reset or can.archive or can.unarchive) %}
+                    <div class="ged-action-block">
+                        <p>
+                            {% if doc.status.value == 'in_circuit' and waitingSteps|length > 1 %}
+                                En attente des avis de : <strong>{{ waitingSteps|map(s => s.department.name)|join(', ') }}</strong>.
+                            {% elseif doc.status.value == 'in_circuit' and currentStep %}
+                                En attente de l'étape {{ currentStep.stepOrder }} : <strong>{{ currentStep.department.name }}</strong>{% if isMail %} ({{ (stepRoles[currentStep.id] ?? '')|lower }}){% endif %}.
+                            {% elseif doc.status.value == 'validated' and isMail %}
+                                {{ doc.mailAction and doc.mailAction.value == 'execution' ? 'Courrier exécuté : circuit terminé.' : 'Courrier signé : circuit terminé.' }}
+                            {% elseif doc.status.value == 'validated' %}
+                                Document entièrement validé.
+                            {% else %}
+                                Aucune action disponible pour vous sur ce document.
+                            {% endif %}
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# ---------- Circuit ---------- #}
+            <div class="ged-card">
+                <div class="ged-card__head">
+                    <span><i class="fa-solid fa-route"></i> Circuit de validation</span>
+                    {% if steps is not empty %}<span class="ged-muted ged-small">{{ steps|length }} étape{{ steps|length > 1 ? 's' }}</span>{% endif %}
+                </div>
+
+                {% if steps is empty %}
+                    <div class="ged-empty" style="padding: 24px 18px;"><i class="fa-solid fa-route"></i><p>Aucune étape définie.</p></div>
+                {% else %}
+                    <ol class="ged-steps">
+                        {% for step in steps %}
+                            {% set isCurrent = doc.status.value == 'in_circuit' and step.stepOrder == currentOrder and step.status.value == 'pending' %}
+                            <li class="ged-step ged-step--{{ step.status.value }}{{ isCurrent ? ' ged-step--current' }}">
+                                <span class="ged-step__num">
+                                    {% if step.status.value == 'validated' %}<i class="fa-solid fa-check"></i>
+                                    {% elseif step.status.value == 'rejected' %}<i class="fa-solid fa-xmark"></i>
+                                    {% else %}{{ step.stepOrder }}{% endif %}
+                                </span>
+                                <div class="ged-step__body">
+                                    <strong>{{ step.department.name }}</strong>
+                                    <div class="ged-small ged-muted">
+                                        {% if isMail %}{{ stepRoles[step.id] ?? '' }} · {% endif %}{{ isCurrent ? 'Étape en cours' : step.status.label }}
+                                        {% if (groupSizes[step.stepOrder] ?? 1) > 1 %}<span class="ged-badge ged-badge--info ged-badge--xs">en parallèle</span>{% endif %}
+                                    </div>
+                                </div>
+                                {% if can.editSteps %}
+                                    <form method="post" action="{{ path('ged_documents_step_remove', {id: doc.id, stepId: step.id}) }}" data-turbo="false">
+                                        <input type="hidden" name="_token" value="{{ token }}">
+                                        <button type="submit" class="ged-btn ged-btn--icon" title="Retirer cette étape"><i class="fa-solid fa-trash-can"></i></button>
+                                    </form>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% endif %}
+
+                {% if can.edit and isMail %}
+                    <p class="ged-help" style="padding: 0 18px 14px;"><i class="fa-solid fa-circle-info"></i> Circuit courrier : après la soumission, le SGP choisira la suite (signature, avis ou exécution).</p>
+                {% elseif can.edit and isFast and not can.addStep %}
+                    <p class="ged-help" style="padding: 0 18px 14px;"><i class="fa-solid fa-circle-info"></i> Circuit rapide : un seul département.</p>
+                {% endif %}
+                {% if can.addStep %}
+                    <form method="post" action="{{ path('ged_documents_step_add', {id: doc.id}) }}" class="ged-inline-form" data-turbo="false">
+                        <input type="hidden" name="_token" value="{{ token }}">
+                        <select name="department" required aria-label="Département de l'étape">
+                            <option value="">Ajouter une étape…</option>
+                            {% for dep in ged_departments() %}
+                                <option value="{{ dep.id }}">{{ dep.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="ged-btn ged-btn--sm ged-btn--primary"><i class="fa-solid fa-plus"></i></button>
+                    </form>
+                {% endif %}
+            </div>
+
+            {# ---------- Commentaire ---------- #}
+            {# ---------- Partage ---------- #}
+            {% if can.share %}
+                <div class="ged-card" id="partage">
+                    <div class="ged-card__head">
+                        <span><i class="fa-solid fa-share-nodes"></i> Partage</span>
+                        {% if shares is not empty %}<span class="ged-muted ged-small">{{ shares|length }} département{{ shares|length > 1 ? 's' }}</span>{% endif %}
+                    </div>
+                    {% if shares is empty %}
+                        <p class="ged-help" style="padding: 12px 18px 0;">Non partagé. Seuls votre département et ceux du circuit y ont accès.</p>
+                    {% else %}
+                        <ul class="ged-shares">
+                            {% for sh in shares %}
+                                <li>
+                                    <div>
+                                        <strong>{{ sh.department.name }}</strong>
+                                        <div class="ged-small ged-muted">Consultation et commentaire · {{ sh.sharedBy ? sh.sharedBy.email ~ ' · ' }}{{ sh.createdAt|date('d/m/Y') }}</div>
+                                    </div>
+                                    <form method="post" action="{{ path('ged_documents_unshare', {id: doc.id, shareId: sh.id}) }}" data-turbo="false"
+                                          onsubmit="return confirm('Retirer le partage avec {{ sh.department.name|e('js') }} ?');">
+                                        <input type="hidden" name="_token" value="{{ token }}">
+                                        <button type="submit" class="ged-btn ged-btn--icon" title="Retirer le partage"><i class="fa-solid fa-link-slash"></i></button>
+                                    </form>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% set sharedIds = shares|map(sh => sh.department.id) %}
+                    <form method="post" action="{{ path('ged_documents_share', {id: doc.id}) }}" data-turbo="false" class="ged-share-form">
+                        <input type="hidden" name="_token" value="{{ token }}">
+                        <details>
+                            <summary><i class="fa-solid fa-plus"></i> Partager avec des départements</summary>
+                            <div class="ged-checklist" style="margin-top: 8px;">
+                                {% for dep in ged_departments() %}
+                                    {% if dep.id not in sharedIds and not (doc.department and doc.department.id == dep.id) %}
+                                        <label><input type="checkbox" name="departments[]" value="{{ dep.id }}"> {{ dep.name }}</label>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <p class="ged-help">Leurs agents pourront consulter le document, ses annexes et le commenter, sans intervenir dans le circuit.</p>
+                            <button type="submit" class="ged-btn ged-btn--primary ged-btn--block"><i class="fa-solid fa-share-nodes"></i> Partager</button>
+                        </details>
+                    </form>
+                </div>
+            {% elseif sharedWithMe %}
+                <div class="ged-card">
+                    <div class="ged-card__head"><span><i class="fa-solid fa-share-nodes"></i> Partage</span></div>
+                    <p class="ged-help" style="padding: 12px 18px;">Ce document a été partagé avec votre département : vous pouvez le consulter et le commenter.</p>
+                </div>
+            {% endif %}
+
+            {% if opinions is not empty %}
+                <div class="ged-card">
+                    <div class="ged-card__head"><span><i class="fa-solid fa-comments"></i> Avis des départements</span><span class="ged-muted ged-small">{{ opinions|length }}</span></div>
+                    <ul class="ged-opinions">
+                        {% for o in opinions %}
+                            {% set tone = o.reason starts with 'Défavorable' ? 'rejected' : (o.reason starts with 'Favorable avec' ? 'pending' : 'validated') %}
+                            <li>
+                                <div><strong>{{ o.step ? o.step.department.name : '—' }}</strong> <span class="ged-badge ged-badge--{{ tone }}">{{ o.reason }}</span></div>
+                                <div class="ged-timeline__comment">{{ o.comment }}</div>
+                                <div class="ged-muted ged-small">{{ o.validator.email ?? '' }} · {{ o.createdAt|date('d/m/Y à H:i') }}</div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if can.comment %}
+                <div class="ged-card">
+                    <div class="ged-card__head"><span><i class="fa-regular fa-comment"></i> Ajouter un commentaire</span></div>
+                    <div class="ged-action-block">
+                        <form method="post" action="{{ path('ged_documents_comment', {id: doc.id}) }}" data-turbo="false">
+                            <input type="hidden" name="_token" value="{{ token }}">
+                            <textarea name="comment" placeholder="Votre commentaire…" required></textarea>
+                            <button type="submit" class="ged-btn ged-btn--block"><i class="fa-solid fa-paper-plane"></i> Publier</button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+
+            {# ---------- Documents similaires ---------- #}
+            {% if similar is not empty %}
+                <div class="ged-card">
+                    <div class="ged-card__head"><span><i class="fa-solid fa-clone"></i> Documents similaires</span></div>
+                    <ul class="ged-files">
+                        {% for r in similar %}
+                            <li>
+                                <span class="ged-results__score" style="flex-basis:46px;height:46px;font-size:13px;">{{ (r.score * 100)|round }}%</span>
+                                <div class="ged-files__body">
+                                    <a href="{{ path('ged_documents_show', {id: r.document.id}) }}" class="ged-link"><strong>{{ r.document.number }}</strong> — {{ r.document.title }}</a>
+                                    <div class="ged-small ged-muted">{{ r.document.typeLabel }} · {{ r.document.createdAt|date('d/m/Y') }}</div>
+                                    {% if r.score >= 0.95 %}<span class="ged-badge ged-badge--rejected"><i class="fa-solid fa-triangle-exclamation"></i> Doublon probable</span>{% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {# ---------- Historique ---------- #}
+            <div class="ged-card">
+                <div class="ged-card__head"><span><i class="fa-solid fa-clock-rotate-left"></i> Historique</span></div>
+                {% if logs is empty %}
+                    <div class="ged-empty" style="padding: 24px 18px;"><i class="fa-regular fa-clock"></i><p>Aucune action enregistrée.</p></div>
+                {% else %}
+                    <ul class="ged-timeline">
+                        {% for log in logs %}
+                            {{ include('ged/_log_item.html.twig', {log: log, showDocument: false}) }}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,425 @@
+<div{{ attributes }}>
+    {% set labels = {
+        requester: 'Demandeur',
+        request: 'Demande',
+        recipient: 'Destinataire',
+        documents: 'Documents',
+        summary: 'Récapitulatif'
+    } %}
+
+    {% include 'components/_form_stepper.html.twig' with {
+        flow_steps: form.vars.visible_steps,
+        labels: labels
+    } %}
+
+    {# flow-step-validity#guard est déclaré avant live#action : l'envoi par Entrée
+       est bloqué tant que l'étape affichée contient un champ invalide. #}
+    {{ form_start(form, {attr: {
+        class: 'audience-form audience-sheet',
+        'data-controller': 'flow-step-validity',
+        'data-action': 'submit->flow-step-validity#guard submit->live#action:prevent input->flow-step-validity#refresh change->flow-step-validity#touch focusout->flow-step-validity#touch',
+        'data-live-action-param': 'files|navigate',
+        'data-live-button-param': 'next',
+        'novalidate': 'novalidate'
+    }}) }}
+
+        {{ form_errors(form) }}
+
+        {% if form.vars.submitted and not form.vars.valid %}
+            <div class="alert alert-warning">
+                Vérifiez les champs signalés avant de continuer.
+                Si vous avez sélectionné des documents, vérifiez également leur présence.
+            </div>
+        {% endif %}
+
+        <div class="audience-sheet__grid">
+
+            {# ================================================== #}
+            {# ÉTAPE 1 : DEMANDEUR #}
+            {# ================================================== #}
+
+            {% if form.requester is defined %}
+
+                <h2 class="audience-sheet__title">
+                    Informations sur le demandeur
+                </h2>
+
+                {% set requester = form.requester %}
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        {{ form_row(requester.requesterKind) }}
+                    </div>
+
+                    {% if requester.organizationName is defined %}
+                        {% if requester.vars.data.requesterKind == 'organization' %}
+                            <div class="col-md-6">
+                                {{ form_row(requester.organizationName) }}
+                            </div>
+                        {% else %}
+                            {% do requester.organizationName.setRendered %}
+                        {% endif %}
+                    {% endif %}
+
+                </div>
+
+                {# Identité du demandeur #}
+                {% if requester.identity is defined %}
+
+                    {% set identity = requester.identity %}
+
+                    <h3 class="h6 fw-bold mt-4 mb-3">
+                        Informations d'identité
+                    </h3>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.lastName) }}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.firstName) }}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.gender) }}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.birthDate) }}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.birthPlace) }}
+                        </div>
+
+                    </div>
+
+                    <h3 class="h6 fw-bold mt-4 mb-3">
+                        Pièce d'identité
+                    </h3>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.identityDocumentType) }}
+                        </div>
+
+                        {% if identity.identityDocumentNumber is defined %}
+                            <div class="col-md-6">
+                                {{ form_row(identity.identityDocumentNumber) }}
+                            </div>
+                        {% endif %}
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.identityDocumentIssueDate) }}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.identityDocumentIssuePlace) }}
+                        </div>
+
+                        {% if identity.identityDocumentExpiryDate is defined %}
+                            <div class="col-md-6">
+                                {{ form_row(identity.identityDocumentExpiryDate) }}
+                            </div>
+                        {% endif %}
+
+                        {% if identity.identityDocumentIssuingAuthority is defined %}
+                            <div class="col-md-6">
+                                {{ form_row(identity.identityDocumentIssuingAuthority) }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                    <h3 class="h6 fw-bold mt-4 mb-3">
+                        Coordonnées
+                    </h3>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.phone) }}
+                        </div>
+
+                        <div class="col-md-6">
+                            {{ form_row(identity.email) }}
+                        </div>
+
+                        {% if identity.address is defined %}
+                            <div class="col-12">
+                                {{ form_row(identity.address) }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+                {# Informations complémentaires #}
+                {% if requester.numberOfPeople is defined %}
+                    {% if requester.vars.data.requesterKind in ['organization', 'group'] %}
+                        <div class="mt-3">
+                            {{ form_row(requester.numberOfPeople) }}
+                        </div>
+                    {% else %}
+                        {% do requester.numberOfPeople.setRendered %}
+                    {% endif %}
+                {% endif %}
+
+            {% endif %}
+
+
+            {# ================================================== #}
+            {# ÉTAPE 2 : DEMANDE #}
+            {# ================================================== #}
+
+            {% if form.request is defined %}
+
+                <h2 class="audience-sheet__title">
+                    Informations sur la demande
+                </h2>
+
+                {{ form_row(form.request.subject) }}
+                {{ form_row(form.request.category) }}
+                {{ form_row(form.request.description) }}
+                {{ form_row(form.request.requestedDate) }}
+
+                <div class="audience-notice">
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <p>
+                        La date souhaitée ne constitue pas une confirmation
+                        de rendez-vous.
+                    </p>
+                </div>
+
+                {# Personnes supplémentaires #}
+                {% if form.request.additionalPeople is defined %}
+
+                    <h3 class="h6 fw-bold mt-4 mb-3">
+                        Personnes participant à l'audience
+                    </h3>
+
+                    <div class="audience-people">
+                        {% for person in form.request.additionalPeople %}
+                            <div class="audience-person-item border rounded p-3 mb-3">
+
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <strong>
+                                        Participant {{ loop.index }}
+                                    </strong>
+                                </div>
+
+                                {{ form_widget(person) }}
+                                {{ form_errors(person) }}
+
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+
+            {# ================================================== #}
+            {# ÉTAPE 3 : DESTINATAIRE #}
+            {# ================================================== #}
+
+            {% if form.recipient is defined %}
+
+                <h2 class="audience-sheet__title">
+                    Destinataire de la demande
+                </h2>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        {{ form_row(form.recipient.recipientType) }}
+                    </div>
+
+                    {# Champs toujours présents : seul celui du type choisi est affiché. #}
+                    {% set recipient_type = form.recipient.vars.data.recipientType.value|default(null) %}
+
+                    {% if recipient_type == 'department' %}
+                        <div class="col-md-6">
+                            {{ form_row(form.recipient.recipientDepartment) }}
+                        </div>
+                    {% else %}
+                        {% do form.recipient.recipientDepartment.setRendered %}
+                    {% endif %}
+
+                    {% if recipient_type == 'vip' %}
+                        <div class="col-md-6">
+                            {{ form_row(form.recipient.recipientVip) }}
+                        </div>
+                    {% else %}
+                        {% do form.recipient.recipientVip.setRendered %}
+                    {% endif %}
+
+                    {% if form.recipient.recipientEmployee is defined %}
+                        <div class="col-md-6">
+                            {{ form_row(form.recipient.recipientEmployee) }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+
+            {# ================================================== #}
+            {# ÉTAPE 4 : DOCUMENTS #}
+            {# ================================================== #}
+
+            {% if form.documents is defined %}
+
+                <h2 class="audience-sheet__title">
+                    Documents justificatifs
+                </h2>
+
+                <p class="text-muted mb-3">
+                    Vous pouvez joindre plusieurs documents pour compléter
+                    votre demande.
+                </p>
+
+                <div class="audience-attachments">
+
+                    {% if form.documents.removedDocuments is defined %}
+                        {{ form_row(form.documents.removedDocuments) }}
+                    {% endif %}
+
+                    {{ form_row(form.documents.uploads) }}
+
+                </div>
+
+            {% endif %}
+
+
+            {# ================================================== #}
+            {# ÉTAPE 5 : RÉCAPITULATIF #}
+            {# ================================================== #}
+
+            {% if form.summary is defined %}
+
+                {# Étape sans champ : sans cela, form_end() afficherait son libellé « Récapitulatif ». #}
+                {% do form.summary.setRendered %}
+
+                <h2 class="audience-sheet__title">
+                    Vérification de votre demande
+                </h2>
+
+                {% set data = form.vars.data %}
+
+                <dl class="row mb-0">
+
+                    <dt class="col-sm-4">Demandeur</dt>
+                    <dd class="col-sm-8">
+                        {{ data.identity.lastName }}
+                        {{ data.identity.firstName }}
+                    </dd>
+
+                    <dt class="col-sm-4">Sexe</dt>
+                    <dd class="col-sm-8">
+                        {{ data.identity.gender ? data.identity.gender.label : '—' }}
+                    </dd>
+
+                    <dt class="col-sm-4">Date de naissance</dt>
+                    <dd class="col-sm-8">
+                        {{ data.identity.birthDate ? data.identity.birthDate|date('d/m/Y') : '—' }}
+                    </dd>
+
+                    <dt class="col-sm-4">Pièce d'identité</dt>
+                    <dd class="col-sm-8">
+                        {{ data.identity.identityDocumentNumber }}
+                    </dd>
+
+                    <dt class="col-sm-4">Téléphone</dt>
+                    <dd class="col-sm-8">
+                        {{ data.identity.phone ?: '—' }}
+                    </dd>
+
+                    <dt class="col-sm-4">E-mail</dt>
+                    <dd class="col-sm-8">
+                        {{ data.identity.email ?: '—' }}
+                    </dd>
+
+                    {% if data.organizationLabel %}
+                        <dt class="col-sm-4">Organisation</dt>
+                        <dd class="col-sm-8">
+                            {{ data.organizationLabel }}
+                        </dd>
+                    {% endif %}
+
+                    <dt class="col-sm-4">Objet</dt>
+                    <dd class="col-sm-8">
+                        {{ data.subject }}
+                    </dd>
+
+                    <dt class="col-sm-4">Catégorie</dt>
+                    <dd class="col-sm-8">
+                        {{ data.category ? data.category.label : '—' }}
+                    </dd>
+
+                    <dt class="col-sm-4">Motif</dt>
+                    <dd class="col-sm-8">
+                        {{ data.description ?: '—' }}
+                    </dd>
+
+                    <dt class="col-sm-4">Date souhaitée</dt>
+                    <dd class="col-sm-8">
+                        {{ data.requestedDate ? data.requestedDate|date('d/m/Y') : '—' }}
+                    </dd>
+
+                    <dt class="col-sm-4">Destinataire</dt>
+                    <dd class="col-sm-8">
+                        {{ data.recipientLabel ?: '—' }}
+                    </dd>
+
+                    <dt class="col-sm-4">Documents</dt>
+                    <dd class="col-sm-8">
+                        {% if data.documents is empty %}
+                            Aucun
+                        {% else %}
+                            <ul class="mb-0">
+                                {% for document in data.documents %}
+                                    <li>{{ document.originalName }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </dd>
+
+                </dl>
+
+            {% endif %}
+
+        </div>
+
+
+        {# ================================================== #}
+        {# NAVIGATION #}
+        {# ================================================== #}
+
+        <div class="audience-form__actions pt-5">
+
+            {% for button in form.navigator %}
+                <button
+                    type="button"
+                    class="{{ button.vars.attr.class|default('btn btn-primary') }}"
+                    data-action="live#action"
+                    data-live-action-param="files|navigate"
+                    data-live-button-param="{{ button.vars.name }}"
+                >
+                    {{ button.vars.label }}
+                </button>
+            {% endfor %}
+
+        </div>
+
+        {% do form.navigator.setRendered %}
+
+    {{ form_end(form) }}
+</div>

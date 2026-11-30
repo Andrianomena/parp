@@ -1,0 +1,174 @@
+{# Variables : doc, errors, isEdit #}
+{% set isEdit = isEdit|default(false) %}
+
+{% macro err(errors, field) %}
+    {% if errors[field] is defined %}<span class="ged-error">{{ errors[field] }}</span>{% endif %}
+{% endmacro %}
+{% import _self as f %}
+
+<form method="post" enctype="multipart/form-data" class="ged-card" data-turbo="false"
+      action="{{ isEdit ? path('ged_documents_edit', {id: doc.id}) : path('ged_documents_new') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('ged_document_form') }}">
+
+    <div class="ged-card__body">
+        {% if errors is not empty %}
+            <div class="ged-alert">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                {{ errors._form ?? 'Le formulaire contient des erreurs, veuillez les corriger.' }}
+            </div>
+        {% endif %}
+
+        <div class="ged-form">
+            <div class="ged-fieldset-title">Identification</div>
+
+            <label class="ged-field ged-field--wide{{ errors.title is defined ? ' ged-field--error' }}">
+                <span>Titre <span class="ged-req">*</span></span>
+                <input type="text" name="title" value="{{ doc.title }}" maxlength="255" required>
+                {{ f.err(errors, 'title') }}
+            </label>
+
+            <label class="ged-field{{ errors.reference is defined ? ' ged-field--error' }}">
+                <span>Référence</span>
+                <input type="text" name="reference" value="{{ doc.reference }}" maxlength="100" placeholder="N° du courrier / de la lettre (ex. 125/PRM/SG/2026)">
+                <span class="ged-help">Facultatif. Le numéro GED (GED-AAAA-NNNNN) est attribué automatiquement.</span>
+                {{ f.err(errors, 'reference') }}
+            </label>
+
+            <label class="ged-field{{ errors.document_date is defined ? ' ged-field--error' }}">
+                <span>Date du document</span>
+                <input type="date" name="document_date" value="{{ doc.documentDate ? doc.documentDate|date('Y-m-d') : '' }}">
+                <span class="ged-help">Facultatif. Date de signature ou d'émission écrite sur le document (l'IA peut la proposer).</span>
+                {{ f.err(errors, 'document_date') }}
+            </label>
+
+            <label class="ged-field{{ errors.type is defined ? ' ged-field--error' }}">
+                <span>Type de document <span class="ged-req">*</span></span>
+                <select name="type" required data-ged-type>
+                    <option value="">— Choisir —</option>
+                    {% for code, label in ged_types() %}
+                        <option value="{{ code }}" {{ doc.type == code ? 'selected' }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                {{ f.err(errors, 'type') }}
+            </label>
+
+            {% set otherSuggestions = ged_type_other_suggestions() %}
+            <div class="ged-field ged-type-other{{ errors.type_other is defined ? ' ged-field--error' }}" data-ged-type-other {{ doc.type != 'other' ? 'hidden' }}>
+                <label for="ged-type-other"><span>Préciser le type <span class="ged-req">*</span></span></label>
+                <input type="text" id="ged-type-other" name="type_other" value="{{ doc.typeOther }}" maxlength="100" list="ged-type-other-list" autocomplete="off" placeholder="Ex. : Note verbale" {{ doc.type == 'other' ? 'required' }}>
+                <datalist id="ged-type-other-list">
+                    {% for label in otherSuggestions %}<option value="{{ label }}"></option>{% endfor %}
+                </datalist>
+                {% if otherSuggestions is not empty %}
+                    <span class="ged-help">Déjà utilisés :</span>
+                    <div class="ged-type-other__chips">
+                        {% for label in otherSuggestions|slice(0, 8) %}
+                            <button type="button" class="ged-chip" data-ged-type-other-pick="{{ label }}">{{ label }}</button>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <span class="ged-help">Le type que vous saisissez sera proposé aux autres agents.</span>
+                {% endif %}
+                {{ f.err(errors, 'type_other') }}
+            </div>
+            <script>
+                (function () {
+                    if (window.gedTypeOtherReady) { return; }
+                    window.gedTypeOtherReady = true;
+                    function sync(select) {
+                        var form = select.form;
+                        var box = form && form.querySelector('[data-ged-type-other]');
+                        if (!box) { return; }
+                        var input = box.querySelector('input[name="type_other"]');
+                        var isOther = select.value === 'other';
+                        box.hidden = !isOther;
+                        input.required = isOther;
+                        if (isOther && !input.value) { input.focus(); }
+                    }
+                    document.addEventListener('change', function (e) {
+                        if (e.target.matches && e.target.matches('[data-ged-type]')) { sync(e.target); }
+                    });
+                    document.addEventListener('click', function (e) {
+                        var chip = e.target.closest && e.target.closest('[data-ged-type-other-pick]');
+                        if (!chip) { return; }
+                        var input = chip.closest('[data-ged-type-other]').querySelector('input[name="type_other"]');
+                        input.value = chip.getAttribute('data-ged-type-other-pick');
+                        input.focus();
+                    });
+                })();
+            </script>
+
+            <label class="ged-field ged-field--wide">
+                <span>Objet</span>
+                <textarea name="subject" rows="3">{{ doc.subject }}</textarea>
+            </label>
+
+            <label class="ged-field ged-field--wide">
+                <span>Description / résumé</span>
+                <textarea name="description" rows="4">{{ doc.description }}</textarea>
+            </label>
+
+            <label class="ged-field ged-field--wide{{ errors.keywords is defined ? ' ged-field--error' }}">
+                <span>Mots-clés</span>
+                <input type="text" name="keywords" value="{{ doc.keywords }}" maxlength="255" placeholder="Séparés par des virgules : budget, 2026, ministère…">
+                {{ f.err(errors, 'keywords') }}
+            </label>
+
+            <div class="ged-fieldset-title">Classement physique</div>
+
+            <label class="ged-field{{ errors.physical_location is defined ? ' ged-field--error' }}">
+                <span>Emplacement physique</span>
+                <input type="text" name="physical_location" value="{{ doc.physicalLocation }}" maxlength="255" placeholder="Bâtiment A, salle 12, armoire 3">
+                {{ f.err(errors, 'physical_location') }}
+            </label>
+
+            <label class="ged-field{{ errors.storage_reference is defined ? ' ged-field--error' }}">
+                <span>Référence de classement</span>
+                <input type="text" name="storage_reference" value="{{ doc.storageReference }}" maxlength="150" placeholder="Boîte 2026-04 / Classeur 7">
+                {{ f.err(errors, 'storage_reference') }}
+            </label>
+
+            <div class="ged-fieldset-title">Fichier</div>
+
+            <label class="ged-field ged-field--wide{{ errors.file is defined ? ' ged-field--error' }}">
+                <span>{{ isEdit ? 'Remplacer le fichier (facultatif)' : 'Fichier' }}{% if not isEdit %} <span class="ged-req">*</span>{% endif %}</span>
+                <input type="file" name="file" {{ isEdit ? '' : 'required' }}
+                       accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.xls,.xlsx,.odt,.ods,.ppt,.pptx,.txt">
+                <span class="ged-help">PDF, images, Word, Excel, PowerPoint, OpenDocument ou texte — 20 Mo maximum.{% if isEdit %} Fichier actuel : {{ doc.number }}.{{ doc.filePath|split('.')|last }} ({{ doc.fileSize|ged_size }}).{% endif %}</span>
+                {{ f.err(errors, 'file') }}
+            </label>
+
+            {% if isEdit %}
+                <label class="ged-field ged-field--wide">
+                    <span>Commentaire de version (si vous remplacez le fichier)</span>
+                    <input type="text" name="version_comment" maxlength="255" placeholder="Ex. : correction des montants, version signée…">
+                    <span class="ged-help">L'ancien fichier est conservé dans l'historique des versions.</span>
+                </label>
+            {% else %}
+                <label class="ged-field ged-field--wide">
+                    <span>Annexes (facultatif)</span>
+                    <input type="file" name="attachments[]" multiple
+                           accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.xls,.xlsx,.odt,.ods,.ppt,.pptx,.txt">
+                    <span class="ged-help">Vous pouvez sélectionner plusieurs fichiers (pièces jointes du courrier, justificatifs…).</span>
+                </label>
+            {% endif %}
+
+            {# Circuit et destination : composant Live (se met à jour quand le type de circuit change) #}
+            {{ component('GedCircuitFields', {
+                circuitType: doc.circuitType ? doc.circuitType.value : '',
+                department: doc.department ? doc.department.id ~ '' : '',
+                mailAction: doc.mailAction ? doc.mailAction.value : '',
+                firstStep: app.request.request.get('first_step', '') ~ '',
+                isEdit: isEdit,
+                errors: errors|filter((v, k) => k in ['circuit_type', 'department']),
+            }) }}
+        </div>
+    </div>
+
+    <div class="ged-form-actions">
+        <a href="{{ isEdit ? path('ged_documents_show', {id: doc.id}) : path('ged_documents_index') }}" class="ged-btn">Annuler</a>
+        <button type="submit" class="ged-btn ged-btn--primary">
+            <i class="fa-solid fa-floppy-disk"></i> {{ isEdit ? 'Enregistrer les modifications' : 'Enregistrer le document' }}
+        </button>
+    </div>
+</form>

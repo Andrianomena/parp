@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace employé - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title mb-3">
+    <h1>Espace employé</h1>
+</div>
+<div class="alert alert-warning">
+    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+    Votre compte n’est pas associé à une fiche employé : cette page n’est pas disponible.
+    Contactez la GRH pour faire rattacher votre compte.
+</div>
+{% endblock %}

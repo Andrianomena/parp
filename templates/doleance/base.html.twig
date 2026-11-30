@@ -1,0 +1,55 @@
+{% extends "base.html.twig" %}
+
+{% block sidebar %}
+    <div class="sidebar-header">
+        <h1><i class="fa-solid fa-file-circle-exclamation"></i> Doléances</h1>
+    </div>
+
+    <nav class="sidebar-nav">
+        {# ==================== #}
+        {# TRAITEMENT           #}
+        {# ==================== #}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Traitement</div>
+
+            <a href="{{ url('app_doleance_admin_index') }}"
+               class="sidebar-link{% if route_name == 'app_doleance_admin_index' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </span>
+                <span class="sidebar-link__label">Tableau de bord</span>
+            </a>
+
+            <a href="{{ url('app_doleance_admin_list') }}"
+               class="sidebar-link{% if route_name starts with 'app_doleance_admin_' and route_name != 'app_doleance_admin_index' %} active{% endif %}">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-inbox"></i>
+                </span>
+                <span class="sidebar-link__label">Dossiers reçus</span>
+            </a>
+        </div>
+
+        {# ==================== #}
+        {# PORTAIL PUBLIC       #}
+        {# ==================== #}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Portail public</div>
+
+            <a href="{{ url('app_doleance_index') }}" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                </span>
+                <span class="sidebar-link__label">Formulaire de dépôt</span>
+            </a>
+
+            <a href="{{ url('app_doleance_suivi') }}" class="sidebar-link">
+                <span class="sidebar-link__icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <span class="sidebar-link__label">Suivi d'un dossier</span>
+            </a>
+        </div>
+    </nav>
+{% endblock %}
+
+{% block body %}{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'ged/base.html.twig' %}
+
+{% block title %}Nouveau document - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="ged-page" style="max-width: 980px;">
+    <a href="{{ path('ged_documents_index') }}" class="ged-back"><i class="fa-solid fa-arrow-left"></i> Retour aux documents</a>
+    <div class="ged-header">
+        <div>
+            <h1><i class="fa-solid fa-file-circle-plus"></i> Nouveau document</h1>
+            <p class="ged-muted">Le document est enregistré en brouillon avec un numéro automatique.</p>
+        </div>
+    </div>
+
+    {{ include('ged/document/_form.html.twig', {isEdit: false}) }}
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'grh/base.html.twig' %}
+
+{% block title %}{{ skill.name }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1>{{ skill.name }}</h1>
+        <p class="text-muted mb-0">
+            {% if skill.category %}<span class="badge text-bg-light border me-1">{{ skill.category }}</span>{% endif %}
+            {{ skill.description }}
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ path('grh_skills_index') }}" class="btn btn-dark"><i class="fa-solid fa-arrow-left me-1"></i> Retour à la liste</a>
+        <a href="{{ path('grh_skills_edit', {id: skill.id}) }}" class="btn btn-primary"><i class="fa-solid fa-pen-to-square me-1"></i> Modifier</a>
+        <form method="post" action="{{ path('grh_skills_delete', {id: skill.id}) }}"
+              onsubmit="return confirm('Supprimer cette compétence ?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete_skill' ~ skill.id) }}">
+            <button class="btn btn-outline-danger"><i class="fa-solid fa-trash me-1"></i> Supprimer</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-xl-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-users me-2 text-success"></i>Employés concernés</h2>
+                <span class="badge text-bg-light">{{ assignments|length }}</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Employé</th>
+                            <th>Niveau</th>
+                            <th>Évalué le</th>
+                            <th class="text-end pe-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for assignment in assignments %}
+                            <tr>
+                                <td class="ps-3">
+                                    <a href="{{ path('grh_employees_show', {id: assignment.employee.id}) }}" class="fw-semibold">{{ assignment.employee }}</a>
+                                    {% if assignment.comment %}<div class="small text-muted">{{ assignment.comment }}</div>{% endif %}
+                                </td>
+                                <td style="min-width:150px">
+                                    <div class="progress" style="height:8px" role="progressbar" aria-valuenow="{{ assignment.level }}" aria-valuemin="0" aria-valuemax="5">
+                                        <div class="progress-bar bg-success" style="width: {{ assignment.level * 20 }}%"></div>
+                                    </div>
+                                    <div class="small text-muted mt-1">{{ assignment.level }}/5 · {{ assignment.levelLabel }}</div>
+                                </td>
+                                <td>{{ assignment.assessedAt ? assignment.assessedAt|date('d/m/Y') : '—' }}</td>
+                                <td class="text-end pe-3">
+                                    <form method="post" action="{{ path('grh_skills_unassign', {id: skill.id, assignmentId: assignment.id}) }}"
+                                          onsubmit="return confirm('Retirer cette compétence du dossier de l’employé ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('unassign' ~ assignment.id) }}">
+                                        <button class="btn btn-sm btn-outline-danger" title="Retirer" aria-label="Retirer">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">
+                                    <i class="fa-regular fa-user fs-2 mb-3 d-block mx-auto"></i>
+                                    Aucun employé n’a encore cette compétence.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-user-plus me-2 text-success"></i>Attribuer à un employé</h2>
+            </div>
+            <div class="card-body">
+                {{ form_errors(form) }}
+                <div class="row g-3">
+                    <div class="col-12">{{ form_row(form.employee) }}</div>
+                    <div class="col-12 col-md-6">{{ form_row(form.level) }}</div>
+                    <div class="col-12 col-md-6">{{ form_row(form.assessedAt) }}</div>
+                    <div class="col-12">{{ form_row(form.comment) }}</div>
+                </div>
+                <p class="small text-muted mt-3 mb-0">Si l’employé possède déjà cette compétence, son niveau est mis à jour.</p>
+            </div>
+            <div class="card-footer bg-white text-end">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check me-1"></i> Enregistrer</button>
+            </div>
+        </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

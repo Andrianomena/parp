@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: https://parp.presidency.gov.mg/api/login
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"identifier\": \"\",\r
+
+    \    \"password\": \"\",\r
+
+    \    \"zone\": \"\",\r
+
+    \    \"divice\": \"\"\r
+
+    }"
+order: 1000

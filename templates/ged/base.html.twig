@@ -1,0 +1,187 @@
+{#
+    Mise en page de la GED : reprend le gabarit commun (templates/base.html.twig : header, flash, layout)
+    et ne remplace que les styles, la recherche du header et le menu latéral.
+#}
+{% extends 'base.html.twig' %}
+
+{# Application installable (PWA) : manifeste, couleur, icônes iPhone #}
+{% block meta %}
+    {{ parent() }}
+    <link rel="manifest" href="/ged-app/manifest.webmanifest">
+    <meta name="theme-color" content="#067443">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="GED Présidence">
+    <link rel="apple-touch-icon" href="/ged-app/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/ged-app/favicon-32.png">
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ include('ged/_styles.html.twig') }}
+    {{ include('ged/_mobile.html.twig', {part: 'css'}) }}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ include('ged/_mobile.html.twig', {part: 'js'}) }}
+{% endblock %}
+
+{# La recherche du header cherche dans les documents de la GED #}
+{% block search_url %}{{ path('ged_documents_search') }}{% endblock %}
+
+    {% block sidebar %}
+    {% set route_name = app.request.attributes.get('_route') %}
+    {% set gedUnread = ged_unread_count() %}
+    <div class="sidebar-header" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h1><i class="fa-solid fa-folder"></i> GED</h1>
+        <a href="{{ path('ged_notifications') }}" class="ged-bell{{ gedUnread > 0 ? ' ged-bell--active' }}" title="Notifications">
+            <i class="fa-solid fa-bell"></i>{% if gedUnread > 0 %}<span class="ged-bell__count">{{ gedUnread > 99 ? '99+' : gedUnread }}</span>{% endif %}
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        {# ACCUEIL #}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Accueil</div>
+
+            <a href="{{ path('ged_index') }}" class="sidebar-link{% if route_name == 'ged_index' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-gauge-high"></i></span>
+                <span class="sidebar-link__label">Tableau de bord</span>
+            </a>
+
+            <a href="{{ path('ged_reports') }}" class="sidebar-link{% if route_name == 'ged_reports' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-chart-column"></i></span>
+                <span class="sidebar-link__label">Rapports et synthèses</span>
+            </a>
+        </div>
+
+        {# DOCUMENTS #}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Documents</div>
+
+            <a href="{{ path('ged_documents_index') }}" class="sidebar-link{% if route_name in ['ged_documents_index', 'ged_documents_show', 'ged_documents_edit'] %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-folder-open"></i></span>
+                <span class="sidebar-link__label">Tous les documents</span>
+            </a>
+
+            <a href="{{ path('ged_documents_new') }}" class="sidebar-link{% if route_name == 'ged_documents_new' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-file-circle-plus"></i></span>
+                <span class="sidebar-link__label">Nouveau document</span>
+            </a>
+
+            <a href="{{ path('ged_documents_search') }}" class="sidebar-link{% if route_name == 'ged_documents_search' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <span class="sidebar-link__label">Recherche documentaire</span>
+            </a>
+
+            {% if ged_ai_enabled() %}
+            <a href="{{ path('ged_smart_search') }}" class="sidebar-link{% if route_name == 'ged_smart_search' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                <span class="sidebar-link__label">Recherche intelligente (IA)</span>
+            </a>
+            {% endif %}
+        </div>
+
+        {# CLASSEMENT #}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Classement</div>
+
+            <a href="{{ path('ged_classement') }}#departements" class="sidebar-link{% if route_name == 'ged_classement' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-folder-tree"></i></span>
+                <span class="sidebar-link__label">Dossiers et répertoires</span>
+            </a>
+
+            <a href="{{ path('ged_classement') }}#categories" class="sidebar-link">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-tags"></i></span>
+                <span class="sidebar-link__label">Catégories documentaires</span>
+            </a>
+        </div>
+
+        {# TRAITEMENT #}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Traitement</div>
+
+            <a href="{{ path('ged_inbox') }}" class="sidebar-link{% if route_name == 'ged_inbox' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-inbox"></i></span>
+                <span class="sidebar-link__label">Documents à traiter</span>
+            </a>
+
+            <a href="{{ path('ged_transmitted') }}" class="sidebar-link{% if route_name == 'ged_transmitted' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-share-nodes"></i></span>
+                <span class="sidebar-link__label">Documents transmis</span>
+            </a>
+
+
+            <a href="{{ path('ged_to_sign') }}" class="sidebar-link{% if route_name == 'ged_to_sign' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-file-signature"></i></span>
+                <span class="sidebar-link__label">Documents à signer</span>
+            </a>
+
+            <a href="{{ path('ged_notifications') }}" class="sidebar-link{% if route_name == 'ged_notifications' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-bell"></i></span>
+                <span class="sidebar-link__label">Notifications{% if gedUnread > 0 %} ({{ gedUnread }}){% endif %}</span>
+            </a>
+        </div>
+
+        {# PARTAGES #}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Partages</div>
+
+            <a href="{{ path('ged_documents_shared_by_me') }}" class="sidebar-link{% if route_name == 'ged_documents_shared_by_me' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-share-nodes"></i></span>
+                <span class="sidebar-link__label">Partagés par moi</span>
+            </a>
+
+            <a href="{{ path('ged_documents_shared') }}" class="sidebar-link{% if route_name == 'ged_documents_shared' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-share-from-square"></i></span>
+                <span class="sidebar-link__label">Partagés avec moi</span>
+            </a>
+        </div>
+
+        {# ARCHIVES #}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Archives</div>
+
+            <a href="{{ path('ged_archives') }}" class="sidebar-link{% if route_name == 'ged_archives' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-box-archive"></i></span>
+                <span class="sidebar-link__label">Archives documentaires</span>
+            </a>
+
+            <a href="{{ path('ged_versions') }}" class="sidebar-link{% if route_name == 'ged_versions' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-code-branch"></i></span>
+                <span class="sidebar-link__label">Historique des versions</span>
+            </a>
+
+            <a href="{{ path('ged_history') }}" class="sidebar-link{% if route_name == 'ged_history' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                <span class="sidebar-link__label">Historique des actions</span>
+            </a>
+        </div>
+
+        {# Installer l'application (affiché seulement quand c'est possible : voir _mobile.html.twig) #}
+    <div class="sidebar-section ged-install" data-ged-install hidden>
+        <div class="sidebar-section__title">Application</div>
+        <button type="button" class="sidebar-link ged-install__button" data-ged-install-button>
+            <span class="sidebar-link__icon"><i class="fa-solid fa-mobile-screen-button"></i></span>
+            <span class="sidebar-link__label">Installer l'application</span>
+        </button>
+        <div class="ged-install__ios" data-ged-install-ios hidden>
+            Sur iPhone : touchez <i class="fa-solid fa-arrow-up-from-bracket"></i> <strong>Partager</strong>, puis
+            <strong>« Sur l'écran d'accueil »</strong>.
+        </div>
+    </div>
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Administration</div>
+
+            <a href="{{ path('ged_status') }}" class="sidebar-link{% if route_name == 'ged_status' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-screwdriver-wrench"></i></span>
+                <span class="sidebar-link__label">État de l'IA et de l'OCR</span>
+            </a>
+        </div>
+        {% endif %}
+    </nav>
+    {% endblock %}

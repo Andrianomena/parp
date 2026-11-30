@@ -1,0 +1,44 @@
+{# Variables : items (itérable de Document), emptyMessage (optionnel), compact (optionnel) #}
+{% set rows = [] %}
+{% for doc in items %}{% set rows = rows|merge([doc]) %}{% endfor %}
+
+{% if rows is empty %}
+    <div class="ged-empty">
+        <i class="fa-regular fa-folder-open"></i>
+        <p>{{ emptyMessage|default('Aucun document trouvé.') }}</p>
+    </div>
+{% else %}
+    <div class="ged-table-wrap">
+        <table class="ged-table ged-table--cards">
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Titre</th>
+                    {% if not compact|default(false) %}<th>Type</th>{% endif %}
+                    <th>Département</th>
+                    <th>Etat</th>
+                    <th>Date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in rows %}
+                    <tr>
+                        <td data-label="N°"><a href="{{ path('ged_documents_show', {id: doc.id}) }}" class="ged-link"><strong>{{ doc.number }}</strong></a>{% if doc.reference %}<div class="ged-small ged-muted">Réf. {{ doc.reference }}</div>{% endif %}</td>
+                        <td data-label="Titre">
+                            {{ doc.title }}
+                            {% if doc.archived %}<span class="ged-badge ged-badge--archived">Archivé</span>{% endif %}
+                            {% if doc.mailAction %}<span class="ged-badge ged-badge--info">{{ doc.mailAction.label }}</span>{% endif %}
+                            <div class="ged-muted ged-small">{{ compact|default(false) ? doc.typeLabel ~ ' · ' : '' }}{{ doc.author.email ?? '' }}</div>
+                        </td>
+                        {% if not compact|default(false) %}<td data-label="Type">{{ doc.typeLabel }}</td>{% endif %}
+                        <td data-label="Département">{{ doc.department.name ?? '—' }}</td>
+                        <td data-label="Etat">{{ include('ged/_status.html.twig', {status: doc.status}) }}{% if doc.responseDueAt and doc.status.value == 'in_circuit' %}<div style="margin-top: 4px;">{{ include('ged/_due.html.twig', {doc: doc}) }}</div>{% endif %}</td>
+                        <td class="ged-muted" data-label="Date">{{ doc.createdAt|date('d/m/Y') }}</td>
+                        <td class="ged-right"><a href="{{ path('ged_documents_show', {id: doc.id}) }}" class="ged-btn ged-btn--sm" title="Ouvrir" aria-label="Ouvrir le document"><i class="fa-solid fa-eye"></i></a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

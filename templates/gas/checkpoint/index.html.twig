@@ -1,0 +1,166 @@
+{% extends 'gas/base.html.twig' %}
+
+{% block title %}Liste des points de contrôle - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('gas_checkpoints_index') }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1>Points de contrôle</h1>
+        <p class="text-muted mb-0">
+            Gestion des points de contrôle et des accès aux différents emplacements.
+        </p>
+    </div>
+
+    <a href="{{ path('gas_checkpoints_new') }}" class="btn btn-primary">
+        <i class="fa-solid fa-plus me-1"></i>
+        Nouveau
+    </a>
+</div>
+
+{# Liste des points de contrôle #}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold">
+            <i class="fa-solid fa-location-dot me-2 text-primary"></i>
+            Liste des points de contrôle
+        </h2>
+
+        {% if pagination.getTotalItemCount() > 0 %}
+            <span class="badge text-bg-light">
+                {{ pagination.getTotalItemCount() }} point(s)
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">#</th>
+                        <th>Nom</th>
+                        <th>Emplacement</th>
+                        <th>Couleur</th>
+                        <th>Statut</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="_list">
+                    {% if pagination.getTotalItemCount() == 0 %}
+                        <tr id="_empty">
+                            <td colspan="6" class="text-center py-5">
+                                <i class="fa-solid fa-location-crosshairs fs-2 text-muted mb-3 d-block mx-auto"></i>
+                                <p class="mb-0 text-muted">
+                                    {% if search is not empty %}
+                                        Aucun résultat trouvé pour « {{ search }} ».
+                                    {% else %}
+                                        Aucun point de contrôle pour le moment.
+                                    {% endif %}
+                                </p>
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                    {% for checkpoint in pagination %}
+                        <tr id="_checkpoint-{{ checkpoint.id }}">
+                            <td class="ps-3 text-muted">
+                                {{ checkpoint.id }}
+                            </td>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ checkpoint.name }}
+                                </div>
+                                {% if checkpoint.description %}
+                                    <small class="text-muted">
+                                        {{ checkpoint.description|length > 70
+                                            ? checkpoint.description|slice(0, 70) ~ '…'
+                                            : checkpoint.description }}
+                                    </small>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if checkpoint.location %}
+                                    <i class="fa-solid fa-map-marker-alt text-muted me-1"></i>
+                                    {{ checkpoint.location }}
+                                {% else %}
+                                    <span class="text-muted">Non renseigné</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if checkpoint.color %}
+                                    <span class="badge text-bg-light border">
+                                        {{ checkpoint.color.label }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if checkpoint.status %}
+                                    <span class="badge text-bg-success">Actif</span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">Inactif</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end pe-3">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ path('gas_checkpoints_show', {
+                                        id: checkpoint.id
+                                    }) }}"
+                                       class="btn btn-sm btn-outline-secondary"
+                                       title="Consulter"
+                                       aria-label="Consulter le point de contrôle">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+
+                                    <a href="{{ path('gas_checkpoints_edit', {
+                                        id: checkpoint.id
+                                    }) }}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       title="Modifier"
+                                       aria-label="Modifier le point de contrôle">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+
+                                    <form method="post"
+                                          action="{{ path('gas_checkpoints_delete', {
+                                              id: checkpoint.id
+                                          }) }}"
+                                          onsubmit="return confirm('Voulez-vous vraiment supprimer ce point de contrôle ?');">
+                                        <input type="hidden"
+                                               name="_token"
+                                               value="{{ csrf_token('delete' ~ checkpoint.id) }}">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="Supprimer"
+                                                aria-label="Supprimer le point de contrôle">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# Pagination #}
+    {% if pagination.pageCount > 1 %}
+    <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                align-items-center gap-3">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,233 @@
+{% set route_name = app.request.attributes.get('_route') %}
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title id="_title">{% block title %}PARP de la Présidence de la République de Madagascar{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        {% block meta %}
+        <meta name="robots" content="nofollow,noindex" />
+        {% endblock %}
+        {% block stylesheets %}
+            {{ encore_entry_link_tags('app') }}
+        {% endblock %}
+        {% block javascripts %}
+            {{ encore_entry_script_tags('app') }}
+        {% endblock %}
+    </head>
+    <body data-controller="sidebar">
+        <header id="app-header">
+            <div class="container-fluid d-flex align-items-center justify-content-between gap-4">
+                <div class="app-header__left d-flex align-items-center gap-4">
+                    <button
+                        type="button"
+                        class="sidebar-toggle"
+                        data-sidebar-target="toggle"
+                        data-action="sidebar#toggle"
+                        aria-controls="sidebar-nav"
+                        aria-expanded="false"
+                        aria-label="Ouvrir le menu"
+                    >
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
+                    <div class="app-header__logo">
+                        <a href="{{ url('homepage') }}">
+                            <img src="{{ absolute_url(asset('images/armoirie_resize.png')) }}" alt="Président de la République de Madagascar" />
+                        </a>
+                    </div>
+                    {% set q = app.request.query.get('q') %}
+                    <div class="app-header__find{% if q %} is-open{% endif %}" data-controller="header-search">
+                        <button
+                            type="button"
+                            class="search-toggle"
+                            data-header-search-target="toggle"
+                            data-action="header-search#toggle"
+                            aria-controls="app-header-search"
+                            aria-expanded="{{ q ? 'true' : 'false' }}"
+                            aria-label="{{ q ? 'Fermer la recherche' : 'Rechercher' }}"
+                        >
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                        <div class="app-header__search" id="app-header-search" data-controller="toggleable">
+                            <form action="{% block search_url %}{% endblock %}" method="GET">
+                                <button type="submit"><i class="fa fa-search"></i></button>
+                                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher..." autocomplete="off" data-header-search-target="input" />
+                                {% if q is not null and q|length > 1 %}
+                                <button type="button" class="search_reset"><i class="fa fa-times"></i></button>
+                                {% endif %}
+                                <button type="button" class="search_advanced_toggle" data-action="click->toggleable#toggle"><i class="fa fa-sliders"></i></button>
+                                {% block search_advanced %}{% endblock %}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="app-header__right">
+                    <div class="header-menu" data-controller="toggleable">
+                        <button
+                            type="button"
+                            class="header-menu__trigger"
+                            data-action="click->toggleable#toggle"
+                            aria-label="Applications"
+                        >
+                            <svg
+                                class="header-menu__icon"
+                                focusable="false"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            ><path d="M6,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM16,6c0,1.1 0.9,2 2,2s2,-0.9 2,-2 -0.9,-2 -2,-2 -2,0.9 -2,2zM12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2z"></path></svg>
+                        </button>
+
+                        <div class="header-menu__dropdown" role="menu">
+                            <a href="{{ url('grh_index') }}" class="header-menu__item" role="menuitem" data-action="click->toggleable#close"><i class="fa fa-users"></i> GRH</a>
+                            {% if is_granted('ROLE_RECEPTION_SERVICE_VIEW') %}
+                                <a href="{{ url('reception_service_index') }}" class="header-menu__item" role="menuitem" data-action="click->toggleable#close"><i class="fa fa-home"></i> Service d'accueil</a>
+                            {% endif %}
+                            <a href="{{ url('sms_index') }}" class="header-menu__item" role="menuitem" data-action="click->toggleable#close"><i class="fas fa-medkit"></i> SMS</a>
+                            <a href="{{ url('ged_index') }}" class="header-menu__item" role="menuitem" data-action="click->toggleable#close"><i class="fa-solid fa-folder"></i> GED</a>
+                            <a href="{{ url('logistique_index') }}" class="header-menu__item" role="menuitem" data-action="click->toggleable#close"><i class="fa fa-warehouse"></i> Logistique</a>
+                            <a href="{{ url('gas_index') }}" class="header-menu__item" role="menuitem" data-action="click->toggleable#close"><i class="fa-solid fa-lock"></i> Accès et Sécurité</a>
+                            {% if is_granted('ROLE_RECEPTION_SERVICE') %}
+                                <a href="{{ url('app_doleance_admin_index') }}" class="header-menu__item" role="menuitem" data-action="click->toggleable#close"><i class="fa-solid fa-file-circle-exclamation"></i> Doléances</a>
+                            {% endif %}
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a href="{{ url('admin_index') }}" class="header-menu__item" role="menuitem" data-action="click->toggleable#close"><i class="fa-solid fa-user-shield"></i> Administration</a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% set audience_unread = audience_unread_count() %}
+                    <a
+                        href="{{ path('audience_notification_index') }}"
+                        class="header-notification position-relative"
+                        aria-label="Notifications d’audience{% if audience_unread %} : {{ audience_unread }} non lue(s){% endif %}"
+                    >
+                        <i class="fa fa-bell" aria-hidden="true"></i>
+                        {% if audience_unread %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" aria-hidden="true">{{ audience_unread > 99 ? '99+' : audience_unread }}</span>
+                        {% endif %}
+                    </a>
+
+                    <div class="header-user" data-controller="toggleable" data-toggleable-url-value="{{ url('security_logout') }}">
+                        <button
+                            type="button"
+                            class="header-user__trigger avatar avatar-32"
+                            data-action="click->toggleable#toggle"
+                            aria-label="Menu utilisateur"
+                        >
+                            {% set avatar = app.user.person is not null ? app.user.person.getBase64() : '' %}
+                            <img
+                                src="{{ avatar }}"
+                                alt="Photo de l’employé"
+                            />
+                        </button>
+
+                        <div class="header-user__dropdown" role="menu">
+                            <a href="{{ path('account_profile') }}" class="header-user__item" role="menuitem" data-action="click->toggleable#close">Profil</a>
+                            <a href="{{ path('account_settings') }}" class="header-user__item" role="menuitem" data-action="click->toggleable#close">Paramètres</a>
+                            <button type="button" class="header-user__item" role="menuitem" data-action="click->toggleable#goTo">Déconnexion <i class="fa fa-sign-out"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        {{ include('partials/_flash.html.twig') }}
+
+        <turbo-frame id="app_flash"></turbo-frame>
+        <turbo-frame id="app_modal"></turbo-frame>
+
+        <div id="app-layout">
+            <button type="button" class="sidebar-backdrop" data-action="sidebar#close" aria-label="Fermer le menu"></button>
+            <aside id="sidebar-nav" data-action="click->sidebar#closeOnLink">
+                {% block sidebar %}
+                <div class="sidebar-header">
+                    <h1>My Workspace</h1>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <div class="sidebar-section">
+                        <div class="sidebar-section__title">Accueil</div>
+
+                        <a href="{{ url('homepage') }}" class="sidebar-link{% if route_name == 'homepage'  %} active{% endif %}">
+                            <span class="sidebar-link__icon">
+                                <i class="fa-solid fa-home"></i>
+                            </span>
+                            <span class="sidebar-link__label">Accueil</span>
+                        </a>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="sidebar-section__title">Mon activité</div>
+
+                        <a href="{{ url('my_tasks') }}" class="sidebar-link{% if route_name == 'my_tasks'  %} active{% endif %}">
+                            <span class="sidebar-link__icon">
+                                <i class="fa-solid fa-list-check"></i>
+                            </span>
+                            <span class="sidebar-link__label">Mes tâches</span>
+                            {% if workspace_task_count() > 0 %}<span class="badge rounded-pill text-bg-danger ms-auto">{{ workspace_task_count() }}</span>{% endif %}
+                        </a>
+
+                        <a href="{{ url('my_calendar') }}" class="sidebar-link{% if route_name == 'my_calendar'  %} active{% endif %}">
+                            <span class="sidebar-link__icon">
+                                <i class="fa-regular fa-calendar"></i>
+                            </span>
+                            <span class="sidebar-link__label">Mon agenda</span>
+                        </a>
+
+                        {% if workspace_team_size() > 0 %}
+                            <a href="{{ url('my_team') }}" class="sidebar-link{% if route_name == 'my_team'  %} active{% endif %}">
+                                <span class="sidebar-link__icon">
+                                    <i class="fa-solid fa-people-group"></i>
+                                </span>
+                                <span class="sidebar-link__label">Mon équipe</span>
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="sidebar-section__title">Mes demandes</div>
+
+                        <a href="{{ url('my_requests') }}" class="sidebar-link{% if route_name == 'my_requests'  %} active{% endif %}">
+                            <span class="sidebar-link__icon">
+                                <i class="fa-regular fa-file-lines"></i>
+                            </span>
+                            <span class="sidebar-link__label">Mes demandes</span>
+                        </a>
+
+                        <a href="{{ url('my_leaves') }}" class="sidebar-link{% if route_name == 'my_leaves'  %} active{% endif %}">
+                            <span class="sidebar-link__icon">
+                                <i class="fa-solid fa-umbrella-beach"></i>
+                            </span>
+                            <span class="sidebar-link__label">Mes congés</span>
+                        </a>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="sidebar-section__title">Mes documents</div>
+
+                        <a href="{{ url('my_documents') }}" class="sidebar-link{% if route_name == 'my_documents'  %} active{% endif %}">
+                            <span class="sidebar-link__icon">
+                                <i class="fa-regular fa-folder-open"></i>
+                            </span>
+                            <span class="sidebar-link__label">Mes documents</span>
+                        </a>
+
+                        <a href="{{ url('pending_signatures') }}" class="sidebar-link{% if route_name == 'pending_signatures'  %} active{% endif %}{% if route_name == 'pending_signatures'  %} active{% endif %}">
+                            <span class="sidebar-link__icon">
+                                <i class="fa-solid fa-file-signature"></i>
+                            </span>
+                            <span class="sidebar-link__label">Documents à signer</span>
+                        </a>
+                    </div>
+                </nav>
+                {% endblock %}
+            </aside>
+
+            <main id="main">
+                <div class="app-page">{% block body %}{% endblock %}</div>
+            </main>
+        </div>
+    </body>
+</html>

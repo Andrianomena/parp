@@ -1,0 +1,181 @@
+{% extends 'grh/base.html.twig' %}
+
+{% block title %}{{ category.pluralLabel }} - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('grh_time_off_index', {category: category.value}) }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div>
+        <h1>{{ category.pluralLabel }}</h1>
+        <p class="text-muted mb-0">{{ category.description }}</p>
+    </div>
+    <a href="{{ path('grh_time_off_new', {category: category.value}) }}" class="btn btn-primary">
+        <i class="fa fa-plus me-1"></i>
+        {{ category.value == 'absence' ? 'Déclarer une absence' : 'Nouvelle demande' }}
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label small text-muted mb-1" for="filter-q">Employé</label>
+                <input type="search" id="filter-q" name="q" class="form-control form-control-sm"
+                       value="{{ app.request.query.get('q') }}" placeholder="Nom, prénom ou matricule">
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small text-muted mb-1" for="filter-status">Statut</label>
+                <select id="filter-status" name="status" class="form-select form-select-sm">
+                    <option value="">Tous</option>
+                    {% for s in statuses %}
+                        <option value="{{ s.value }}"{{ status == s ? ' selected' : '' }}>{{ s.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small text-muted mb-1" for="filter-year">Année</label>
+                <input type="number" id="filter-year" name="year" class="form-control form-control-sm"
+                       value="{{ year }}" min="2000" max="2100">
+            </div>
+            <div class="col-12 col-md-3 d-flex flex-wrap align-items-center gap-2">
+                <button type="submit" class="btn btn-sm btn-dark"><i class="fa-solid fa-filter me-1"></i>Filtrer</button>
+                <a href="{{ path('grh_time_off_index', {category: category.value}) }}" class="btn btn-sm btn-outline-secondary">Réinitialiser</a>
+                <div class="form-check ms-md-2 mb-0">
+                    <input class="form-check-input" type="checkbox" name="mine" value="1" id="filter-mine"{{ mine ? ' checked' : '' }}>
+                    <label class="form-check-label small" for="filter-mine">À traiter par moi</label>
+                </div>
+                {% if pending[category.value]|default(0) > 0 %}
+                    <span class="badge text-bg-warning" title="Demandes en cours de validation">
+                        {{ pending[category.value] }} en cours
+                    </span>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Employé</th>
+                        <th>Type</th>
+                        <th>Période</th>
+                        <th class="text-center">{{ category.value == 'permission' ? 'Durée' : 'Jours ouvrés' }}</th>
+                        <th>Statut</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in pagination %}
+                        <tr>
+                            <td class="ps-3">
+                                <a href="{{ path('grh_employees_show', {id: item.employee.id}) }}" class="fw-semibold">{{ item.employee }}</a>
+                                <div class="small text-muted">{{ item.employee.position ?: '—' }}</div>
+                            </td>
+                            <td>
+                                <span class="badge text-bg-{{ item.type.color }}">{{ item.type.label }}</span>
+                                {% if item.reason %}
+                                    <div class="small text-muted text-truncate" style="max-width:240px" title="{{ item.reason }}">{{ item.reason }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if item.category.value == 'permission' and item.startTime and item.endTime %}
+                                    {{ item.startDate|date('d/m/Y') }}
+                                    <div class="small text-muted">{{ item.startTime|date('H:i') }} – {{ item.endTime|date('H:i') }}</div>
+                                {% elseif item.startDate == item.endDate %}
+                                    {{ item.startDate|date('d/m/Y') }}
+                                {% else %}
+                                    {{ item.startDate|date('d/m/Y') }} → {{ item.endDate|date('d/m/Y') }}
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if item.category.value == 'permission' and item.startTime and item.endTime %}
+                                    {% set minutes = (item.endTime.timestamp - item.startTime.timestamp) // 60 %}
+                                    {{ minutes // 60 }} h{% if minutes % 60 %} {{ '%02d'|format(minutes % 60) }}{% endif %}
+                                {% else %}
+                                    {{ item.days }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge text-bg-{{ item.status.badge }}">{{ item.status.label }}</span>
+                                {% if item.supervisorDecidedAt %}
+                                    <div class="small text-muted"
+                                         {% if item.supervisorComment %}title="{{ item.supervisorComment }}"{% endif %}>
+                                        <i class="fa-solid fa-user-check me-1"></i>Supérieur : {{ item.supervisorDecidedBy ?: '—' }}, {{ item.supervisorDecidedAt|date('d/m/Y') }}
+                                        {% if item.supervisorComment %}<i class="fa-regular fa-comment ms-1"></i>{% endif %}
+                                    </div>
+                                {% endif %}
+                                {% if item.decidedAt %}
+                                    <div class="small text-muted"
+                                         {% if item.decisionComment %}title="{{ item.decisionComment }}"{% endif %}>
+                                        {{ item.decidedBy ?: 'GRH' }}, {{ item.decidedAt|date('d/m/Y') }}
+                                        {% if item.decisionComment %}<i class="fa-regular fa-comment ms-1"></i>{% endif %}
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3">
+                                {% set token = csrf_token('time_off' ~ item.id) %}
+                                <div class="d-inline-flex gap-1">
+                                    {% if item.pending and is_granted('TIME_OFF_DECIDE', item) %}
+                                        {% set final = item.status.value == 'pending_hr' or is_granted('ROLE_HR_APPROVE') %}
+                                        <form method="post" action="{{ path('grh_time_off_approve', {id: item.id}) }}"
+                                              {% if not final %}onsubmit="return confirm('Valider cette demande et la transmettre à la GRH ?');"{% endif %}>
+                                            <input type="hidden" name="_token" value="{{ token }}">
+                                            <input type="hidden" name="comment" value="">
+                                            <button class="btn btn-sm btn-outline-success"
+                                                    title="{{ final ? 'Approuver' : 'Valider et transmettre à la GRH' }}"
+                                                    aria-label="{{ final ? 'Approuver' : 'Valider et transmettre à la GRH' }}">
+                                                <i class="fa-solid {{ final ? 'fa-check' : 'fa-check-double' }}"></i>
+                                            </button>
+                                        </form>
+                                        <form method="post" action="{{ path('grh_time_off_reject', {id: item.id}) }}"
+                                              onsubmit="var r = prompt('Motif du refus (facultatif) :'); if (r === null) { return false; } this.comment.value = r; return true;">
+                                            <input type="hidden" name="_token" value="{{ token }}">
+                                            <input type="hidden" name="comment" value="">
+                                            <button class="btn btn-sm btn-outline-danger" title="Refuser" aria-label="Refuser">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    {% if item.status.value in ['pending', 'approved'] %}
+                                        <form method="post" action="{{ path('grh_time_off_cancel', {id: item.id}) }}"
+                                              onsubmit="return confirm('Annuler cet enregistrement ?');">
+                                            <input type="hidden" name="_token" value="{{ token }}">
+                                            <button class="btn btn-sm btn-outline-secondary" title="Annuler" aria-label="Annuler">
+                                                <i class="fa-solid fa-ban"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                    <form method="post" action="{{ path('grh_time_off_delete', {id: item.id}) }}"
+                                          onsubmit="return confirm('Supprimer définitivement cet enregistrement ?');">
+                                        <input type="hidden" name="_token" value="{{ token }}">
+                                        <button class="btn btn-sm btn-outline-dark" title="Supprimer" aria-label="Supprimer">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="{{ category.icon }} fs-2 mb-3 d-block mx-auto"></i>
+                                Aucun enregistrement pour ces critères.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if pagination.pageCount > 1 %}
+    <div class="card-footer bg-white d-flex flex-wrap justify-content-center
+                align-items-center gap-3">
+        {{ knp_pagination_render(pagination) }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

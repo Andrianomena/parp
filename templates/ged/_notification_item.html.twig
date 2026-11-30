@@ -1,0 +1,11 @@
+{% set icons = {to_process: 'fa-inbox', validated: 'fa-circle-check', rejected: 'fa-circle-xmark', progress: 'fa-forward', comment: 'fa-comment', ai_done: 'fa-wand-magic-sparkles', ai_error: 'fa-triangle-exclamation', deadline: 'fa-hourglass-half', overdue: 'fa-clock', shared: 'fa-share-nodes'} %}
+<li class="{{ n.isRead ? '' : 'ged-notifs--unread' }}">
+    <a href="{{ path('ged_notification_open', {id: n.id}) }}">
+        <span class="ged-timeline__icon ged-notifs__icon--{{ n.type }}"><i class="fa-solid {{ icons[n.type] ?? 'fa-bell' }}"></i></span>
+        <span class="ged-notifs__body">
+            <span>{{ n.message }}</span>
+            <span class="ged-muted ged-small">{{ n.createdAt|date('d/m/Y à H:i') }}</span>
+        </span>
+        {% if not n.isRead %}<span class="ged-notifs__dot" aria-label="Non lue"></span>{% endif %}
+    </a>
+</li>

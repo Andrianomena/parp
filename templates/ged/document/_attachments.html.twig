@@ -1,0 +1,43 @@
+{# Annexes. Variables : doc, attachments, can, token #}
+<div class="ged-card" id="annexes">
+    <div class="ged-card__head">
+        <span><i class="fa-solid fa-paperclip"></i> Annexes</span>
+        <span class="ged-muted ged-small">{{ attachments|length }} fichier{{ attachments|length > 1 ? 's' }}</span>
+    </div>
+
+    {% if attachments is empty %}
+        <div class="ged-card__body ged-muted">Aucune annexe.</div>
+    {% else %}
+        <ul class="ged-files">
+            {% for a in attachments %}
+                {% set aext = a.originalName|split('.')|last|lower %}
+                <li>
+                    <i class="fa-solid {{ a.isImage ? 'fa-file-image' : (aext == 'pdf' ? 'fa-file-pdf' : (aext in ['doc', 'docx', 'odt'] ? 'fa-file-word' : (aext in ['xls', 'xlsx', 'ods'] ? 'fa-file-excel' : 'fa-file'))) }} ged-files__icon"></i>
+                    <div class="ged-files__body">
+                        <strong>{{ a.originalName }}</strong>
+                        <div class="ged-muted ged-small">{{ a.fileSize|ged_size }} · {{ a.createdAt|date('d/m/Y H:i') }}{% if a.uploadedBy %} · {{ a.uploadedBy.email }}{% endif %}</div>
+                    </div>
+                    {% if a.isImage or aext == 'pdf' %}
+                        <a href="{{ path('ged_documents_attachment_file', {id: doc.id, attachmentId: a.id, download: 0}) }}" target="_blank" class="ged-btn ged-btn--sm" data-turbo="false" title="Ouvrir"><i class="fa-regular fa-eye"></i></a>
+                    {% endif %}
+                    <a href="{{ path('ged_documents_attachment_file', {id: doc.id, attachmentId: a.id}) }}" class="ged-btn ged-btn--sm" data-turbo="false" title="Télécharger"><i class="fa-solid fa-download"></i></a>
+                    {% if can.removeAttachment %}
+                        <form method="post" action="{{ path('ged_documents_attachment_delete', {id: doc.id, attachmentId: a.id}) }}" data-turbo="false"
+                              onsubmit="return confirm('Supprimer l\'annexe « {{ a.originalName|e('js') }} » ?');">
+                            <input type="hidden" name="_token" value="{{ token }}">
+                            <button type="submit" class="ged-btn ged-btn--icon" title="Supprimer"><i class="fa-solid fa-trash-can"></i></button>
+                        </form>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if can.attach %}
+        <form method="post" action="{{ path('ged_documents_attachment_add', {id: doc.id}) }}" enctype="multipart/form-data" class="ged-upload" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <input type="file" name="attachments[]" multiple required accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.doc,.docx,.xls,.xlsx,.odt,.ods,.ppt,.pptx,.txt">
+            <button type="submit" class="ged-btn ged-btn--sm ged-btn--primary"><i class="fa-solid fa-plus"></i> Ajouter des annexes</button>
+        </form>
+    {% endif %}
+</div>

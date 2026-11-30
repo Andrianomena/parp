@@ -1,0 +1,26 @@
+{# Paramètres : field, id, title, add_label #}
+<div
+    class="service-collection"
+    data-controller="doleance-collection"
+    data-doleance-collection-prototype-value="{{ form_widget(field.vars.prototype)|e('html_attr') }}"
+    data-doleance-collection-index-value="{{ field|length }}"
+>
+    <h2 class="service-section__subheading mb-3">{{ title }}</h2>
+
+    <div id="{{ id }}" data-doleance-collection-target="items">
+        {% for entry in field %}
+            {% include 'public/doleance/new/_collection_item.html.twig' %}
+        {% endfor %}
+    </div>
+
+    <button
+        type="button"
+        class="btn btn-outline-green btn-sm"
+        data-action="doleance-collection#add"
+    >
+        {{ add_label }}
+    </button>
+</div>
+
+{# Évite que form_end() ne re-rende la collection #}
+{% do field.setRendered %}

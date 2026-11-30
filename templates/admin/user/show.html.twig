@@ -1,0 +1,137 @@
+{% extends 'admin/base.html.twig' %}
+
+{% macro role_checkboxes(field) %}
+    {# Cases à cocher groupées par module (choix groupés du ChoiceType). #}
+    <div class="row g-3">
+        {% for group, choices in field.vars.choices %}
+            <div class="col-md-6 col-xl-4">
+                <fieldset class="border rounded-3 p-3 h-100">
+                    <legend class="fs-6 fw-bold float-none w-auto px-1 mb-2">{{ group }}</legend>
+                    {% for child in field %}
+                        {% if child.vars.value in choices.choices|map(c => c.value) %}
+                            <div class="form-check">
+                                {{ form_widget(child, {attr: {class: 'form-check-input'}}) }}
+                                <label class="form-check-label" for="{{ child.vars.id }}">
+                                    {{ child.vars.label }}
+                                    <code class="small text-muted ms-1">{{ child.vars.attr['data-code'] ?? '' }}</code>
+                                </label>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </fieldset>
+            </div>
+        {% endfor %}
+    </div>
+{% endmacro %}
+
+{% block title %}{{ employee }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+{% set person = employee.person %}
+<div class="title d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <h1>{{ person ? person.lastName ~ ' ' ~ person.firstName : employee.code }}</h1>
+        <p class="text-muted mb-0">
+            {% if hasAccount %}Compte {{ employee.email }}{% else %}Aucun compte de connexion{% endif %}
+            · <span class="badge bg-{{ {active: 'success', inactive: 'secondary', suspended: 'warning text-dark'}[employee.status.value] ?? 'secondary' }}">{{ employee.status.label }}</span>
+        </p>
+    </div>
+    <a class="btn btn-dark" href="{{ path('admin_users_index') }}"><i class="fa-solid fa-arrow-left me-1"></i> Retour aux utilisateurs</a>
+</div>
+
+{% if not canManage %}
+    <div class="alert alert-warning">Ce compte détient des droits d’administration : seul un super administrateur peut le modifier.</div>
+{% endif %}
+
+{# Statut du compte #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h2 class="h6 fw-bold mb-1">Statut du compte</h2>
+            <p class="text-muted small mb-0">Un compte inactif ou suspendu ne peut plus se connecter ; il ne reçoit plus non plus les demandes d’audience.</p>
+        </div>
+        {% if canManage %}
+            <div class="d-flex flex-wrap gap-2">
+                {% for status in statuses|filter(s => s != employee.status and not (isSelf and s.value != 'active')) %}
+                    <form method="post" action="{{ path('admin_users_status', {id: employee.id}) }}"
+                          {% if status.value != 'active' %}onsubmit="return confirm('{{ status.label|e('js') }} ce compte ? L’utilisateur sera déconnecté.');"{% endif %}>
+                        <input type="hidden" name="_token" value="{{ csrf_token('user-status-' ~ employee.id) }}">
+                        <input type="hidden" name="status" value="{{ status.value }}">
+                        <button type="submit" class="btn btn-sm {{ status.value == 'active' ? 'btn-success' : 'btn-outline-danger' }}">
+                            {{ status.value == 'active' ? 'Activer' : (status.value == 'inactive' ? 'Désactiver' : 'Suspendre') }}
+                        </button>
+                    </form>
+                {% endfor %}
+                {% if isSelf %}<span class="text-muted small">Vous ne pouvez pas désactiver votre propre compte.</span>{% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if accountForm %}
+    {% form_theme accountForm 'bootstrap_5_layout.html.twig' %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3"><h2 class="h6 fw-bold mb-0">Ouvrir un compte</h2></div>
+        <div class="card-body">
+            <p class="text-muted small">Le compte est créé actif, avec un mot de passe provisoire à communiquer à l’utilisateur.</p>
+            {{ form_start(accountForm) }}
+                {{ form_errors(accountForm) }}
+                <div class="row g-3">
+                    <div class="col-12">{{ form_row(accountForm.email) }}</div>
+                    <div class="col-md-6">{{ form_row(accountForm.password.first) }}</div>
+                    <div class="col-md-6">{{ form_row(accountForm.password.second) }}</div>
+                </div>
+                <h3 class="h6 fw-bold mt-3">Rôles initiaux</h3>
+                {{ _self.role_checkboxes(accountForm.access.roles) }}
+                <button type="submit" class="btn btn-primary mt-3">Ouvrir le compte</button>
+            {{ form_end(accountForm) }}
+        </div>
+    </div>
+{% endif %}
+
+{% if rolesForm %}
+    {% form_theme rolesForm 'bootstrap_5_layout.html.twig' %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h2 class="h6 fw-bold mb-0">Rôles attribués</h2>
+        </div>
+        <div class="card-body">
+            <p class="text-muted small">Le rôle d’un module (ex. « Ressources humaines ») donne tous ses droits détaillés. Les rôles d’administration sont réservés aux super administrateurs.</p>
+            {{ form_start(rolesForm) }}
+                {{ form_errors(rolesForm) }}
+                {{ _self.role_checkboxes(rolesForm.roles) }}
+                <button type="submit" class="btn btn-primary mt-3">Enregistrer les rôles</button>
+            {{ form_end(rolesForm) }}
+        </div>
+    </div>
+{% elseif hasAccount %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3"><h2 class="h6 fw-bold mb-0">Rôles attribués</h2></div>
+        <div class="card-body">
+            {% for link in employee.userRoles %}
+                <span class="badge bg-light text-dark border me-1 mb-1">{{ link.role.name }} <code class="small">{{ link.role.code }}</code></span>
+            {% else %}
+                <span class="text-muted">Aucun rôle.</span>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
+
+{% if passwordForm %}
+    {% form_theme passwordForm 'bootstrap_5_layout.html.twig' %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3"><h2 class="h6 fw-bold mb-0">Réinitialiser le mot de passe</h2></div>
+        <div class="card-body">
+            <p class="text-muted small">L’utilisateur sera déconnecté de ses sessions ouvertes.</p>
+            {{ form_start(passwordForm) }}
+                {{ form_errors(passwordForm) }}
+                <div class="row g-3">
+                    <div class="col-md-6">{{ form_row(passwordForm.password.first) }}</div>
+                    <div class="col-md-6">{{ form_row(passwordForm.password.second) }}</div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">Réinitialiser le mot de passe</button>
+            {{ form_end(passwordForm) }}
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

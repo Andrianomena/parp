@@ -1,0 +1,21 @@
+<div class="wizard-step d-none" data-step="1" data-doleance-wizard-target="step">
+    <section class="service-section">
+        <div class="service-section__heading">
+            <span class="service-section__icon" aria-hidden="true">
+                <i class="fa-solid fa-align-left"></i>
+            </span>
+            <div>
+                <h2>Exposé des faits</h2>
+                <p>Décrivez la situation le plus précisément possible, avec les dates utiles.</p>
+            </div>
+        </div>
+
+        <div class="service-sheet__grid">
+            {{ form_row(form.typeLitige) }}
+            {{ form_row(form.object) }}
+            {{ form_row(form.chronology) }}
+            {{ form_row(form.actualSituation) }}
+            {{ form_row(form.violations) }}
+        </div>
+    </section>
+</div>

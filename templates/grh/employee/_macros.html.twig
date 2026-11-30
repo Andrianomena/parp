@@ -1,0 +1,19 @@
+{% macro field(label, value, cols = 'col-12 col-md-6') %}
+    <div class="{{ cols }}">
+        <div class="text-muted small">{{ label }}</div>
+        <div class="fw-semibold">{{ value is not null and value != '' ? value : '—' }}</div>
+    </div>
+{% endmacro %}
+
+{% macro date(label, value, cols = 'col-12 col-md-6') %}
+    <div class="{{ cols }}">
+        <div class="text-muted small">{{ label }}</div>
+        <div class="fw-semibold">{{ value ? value|date('d/m/Y') : '—' }}</div>
+    </div>
+{% endmacro %}
+
+{% macro section(title, icon) %}
+    <h3 class="h6 fw-bold mb-3 section-title">
+        <i class="fa-solid {{ icon }} me-2"></i>{{ title }}
+    </h3>
+{% endmacro %}
