@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Entity\Person;
 use App\Enum\GenderEnum;
 use App\Enum\IdentityDocumentTypeEnum;
+use App\Enum\PersonTypeEnum;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
@@ -46,6 +47,14 @@ class PersonType extends AbstractType
                     GenderEnum::FEMALE => 'Féminin',
                 },
                 'placeholder' => 'Sélectionner le sexe',
+                'attr' => ['class' => 'form-select'],
+            ])
+            ->add('personType', EnumType::class, [
+                'class' => PersonTypeEnum::class,
+                'label' => 'Civil / Militaire',
+                'choice_label' => static fn (PersonTypeEnum $choice): string => $choice->label(),
+                'placeholder' => 'Non renseigné',
+                'required' => false,
                 'attr' => ['class' => 'form-select'],
             ])
             ->add('birthDate', DateType::class, [

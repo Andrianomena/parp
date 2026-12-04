@@ -1,0 +1,50 @@
+<div class="alert alert-warning d-flex align-items-start gap-2">
+    <i class="fa-solid fa-lock mt-1"></i>
+    <div>Ces informations sont visibles uniquement par les médecins.</div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="h6 fw-bold mb-0"><i class="fa-solid fa-user-lock me-2"></i>Informations confidentielles</h3>
+    {% if is_granted('SMS_CREATE') %}
+        <a href="{{ path('sms_patients_record_confidential_new', {id: person.id}) }}" class="btn btn-sm btn-primary">
+            <i class="fa fa-plus"></i> Ajouter
+        </a>
+    {% endif %}
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Date</th>
+                <th>Information</th>
+                <th>Médecin</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in confidentials %}
+                <tr>
+                    <td>{{ item.createdAt|date('d/m/Y') }}</td>
+                    <td class="text-break">{{ item.description|e|nl2br }}</td>
+                    <td>{{ item.doctor ? item.doctor.fullName : '—' }}</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            {% if is_granted('SMS_EDIT') %}
+                                <a href="{{ path('sms_patients_record_confidential_edit', {id: person.id, recordId: item.id}) }}" class="btn btn-sm btn-outline-primary" title="Modifier"><i class="fa-solid fa-pen"></i></a>
+                            {% endif %}
+                            {% if is_granted('SMS_DELETE') %}
+                                <form method="post" action="{{ path('sms_patients_record_confidential_delete', {id: person.id, recordId: item.id}) }}" onsubmit="return confirm('Supprimer cette information confidentielle ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_confidential_' ~ item.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="text-center text-muted py-4">Aucune information confidentielle.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

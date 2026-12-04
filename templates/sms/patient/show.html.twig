@@ -1,0 +1,113 @@
+{% extends 'sms/base.html.twig' %}
+{% import 'sms/_macros.html.twig' as sms %}
+
+{% block title %}{{ person }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+{% set latest = informations|first %}
+{% set tabs = {
+    overview: {label: 'Vue d’ensemble', icon: 'fa-gauge'},
+    information: {label: 'Informations médicales', icon: 'fa-heart-pulse'},
+    history: {label: 'Antécédents', icon: 'fa-notes-medical'},
+    consultations: {label: 'Consultations', icon: 'fa-stethoscope'},
+} %}
+{% if is_granted('SMS_CONFIDENTIAL_VIEW') %}
+    {% set tabs = tabs|merge({confidential: {label: 'Confidentiel', icon: 'fa-user-lock'}}) %}
+{% endif %}
+
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1>Dossier médical</h1>
+        <p class="text-muted mb-0">Informations médicales, antécédents et consultations du patient.</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ path('sms_patients_index') }}" class="btn btn-dark">
+            <i class="fa-solid fa-arrow-left me-1"></i> Retour à la liste
+        </a>
+        {% if is_granted('SMS_CREATE') %}
+            <a href="{{ path('sms_consultations_new', {patient: person.id}) }}" class="btn btn-primary">
+                <i class="fa-solid fa-stethoscope me-1"></i> Nouvelle consultation
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{# Carte de présentation #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row align-items-center g-4">
+            <div class="col-auto">
+                <img src="{{ person.base64 }}" alt="Photo du patient" class="border"
+                     style="width:110px;min-height:110px;object-fit:cover;">
+            </div>
+
+            <div class="col">
+                <h2 class="h5 fw-bold mb-1">{{ person.lastName }} {{ person.firstName }}</h2>
+
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    <span class="badge text-bg-{{ profile.category.badge }}">{{ profile.category.label }}</span>
+                    {{ sms.person_type(person) }}
+
+                    {% if person.birthDate %}
+                        <span class="badge text-bg-light border">
+                            <i class="fa-solid fa-cake-candles me-1"></i>
+                            {{ person.birthDate|date('d/m/Y') }} ({{ date().diff(person.birthDate).y }} ans)
+                        </span>
+                    {% endif %}
+
+                    {% if latest and latest.bloodGroup %}
+                        <span class="badge text-bg-danger">
+                            <i class="fa-solid fa-droplet me-1"></i>{{ latest.bloodGroup.label }}
+                        </span>
+                    {% endif %}
+
+                    {% if profile.employee and profile.employee.department %}
+                        <span class="badge text-bg-light border">
+                            <i class="fa-solid fa-building me-1"></i>{{ profile.employee.department }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Onglets #}
+{% set activeTab = activeTab|default('overview') %}
+<div class="card border-0 shadow-sm mb-4"
+     data-controller="tab-memory"
+     data-tab-memory-forced="false">
+    <div class="card-header">
+        <ul class="nav nav-tabs" role="tablist">
+            {% for key, tab in tabs %}
+                <li class="nav-item" role="presentation">
+                    <button type="button"
+                            class="nav-link{{ key == activeTab ? ' active' : '' }}"
+                            id="tab-{{ key }}"
+                            data-bs-toggle="tab"
+                            data-bs-target="#pane-{{ key }}"
+                            data-tab-memory-name="{{ key }}"
+                            role="tab"
+                            aria-controls="pane-{{ key }}"
+                            aria-selected="{{ key == activeTab ? 'true' : 'false' }}">
+                        <i class="fa-solid {{ tab.icon }} me-1"></i>{{ tab.label }}
+                    </button>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="card-body tab-content">
+        {% for key in tabs|keys %}
+            <div class="tab-pane fade{{ key == activeTab ? ' show active' : '' }}"
+                 id="pane-{{ key }}"
+                 role="tabpanel"
+                 aria-labelledby="tab-{{ key }}"
+                 tabindex="0">
+                {{ include('sms/patient/tabs/_' ~ key ~ '.html.twig') }}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

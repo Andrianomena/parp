@@ -1,0 +1,76 @@
+{% extends 'sms/base.html.twig' %}
+
+{% block title %}Médecins - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex align-items-center justify-content-between">
+    <div>
+        <h1>Médecins du SMS</h1>
+        <p class="text-muted mb-0">Médecin chef, assistant et infirmière. Un médecin actif accède au SMS avec son compte, sans rôle à lui attribuer.</p>
+    </div>
+    <a href="{{ path('sms_doctors_new') }}" class="btn btn-primary"><i class="fa fa-plus"></i> Ajouter</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-user-doctor me-2 text-primary"></i>Liste des médecins</h2>
+        <span class="badge text-bg-light">{{ doctors|length }} médecin(s)</span>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Médecin</th>
+                        <th>Fonction</th>
+                        <th>N° ONM</th>
+                        <th>Département</th>
+                        <th>Compte</th>
+                        <th>Statut</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doctor in doctors %}
+                        {% set employee = doctor.employee %}
+                        <tr class="{{ doctor.active ? '' : 'text-muted' }}">
+                            <td class="ps-3">
+                                <div class="fw-semibold">{{ doctor.fullName }}</div>
+                                {% if employee.email %}<div class="text-muted small">{{ employee.email }}</div>{% endif %}
+                            </td>
+                            <td><span class="badge text-bg-{{ doctor.admin ? 'primary' : 'secondary' }}">{{ doctor.medicalRole.label }}</span></td>
+                            <td>{{ doctor.onmNumber ?: '—' }}</td>
+                            <td>{{ employee.department ?: '—' }}</td>
+                            <td>
+                                {% if employee.email and employee.password and employee.status and employee.status.value == 'active' %}
+                                    <span class="badge text-bg-success">Compte actif</span>
+                                {% else %}
+                                    <span class="badge text-bg-warning" title="L'employé doit avoir un e-mail, un mot de passe et un statut actif pour se connecter.">Compte incomplet</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge text-bg-{{ doctor.active ? 'success' : 'secondary' }}">{{ doctor.active ? 'Actif' : 'Inactif' }}</span></td>
+                            <td class="text-end pe-3">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ path('sms_doctors_edit', {id: doctor.id}) }}" class="btn btn-sm btn-outline-primary" title="Modifier"><i class="fa-solid fa-pen"></i></a>
+                                    {% if not current or current.id != doctor.id %}
+                                        <form method="post" action="{{ path('sms_doctors_toggle', {id: doctor.id}) }}"
+                                              onsubmit="return confirm('{{ doctor.active ? 'Désactiver ce médecin ? Il perdra l’accès au SMS.' : 'Réactiver ce médecin ?' }}');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('toggle_doctor_' ~ doctor.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-{{ doctor.active ? 'warning' : 'success' }}" title="{{ doctor.active ? 'Désactiver' : 'Réactiver' }}">
+                                                <i class="fa-solid {{ doctor.active ? 'fa-user-slash' : 'fa-user-check' }}"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="7" class="text-center text-muted py-5">Aucun médecin enregistré.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,20 +1,86 @@
 {% extends 'sms/base.html.twig' %}
 
-{% block title %}Tableau de bord - {{ parent() }}{% endblock %}
+{% block title %}Service Médico-Social - {{ parent() }}{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h1>{{ scope == 'own' ? 'Mon espace de travail' : 'Service Médico-Social' }}</h1>
+        <p class="text-muted mb-0">
+            {% if scope == 'own' %}
+                {{ doctor.fullName }} · {{ doctor.medicalRole.label }}. Vous ne voyez ici que vos propres consultations.
+            {% else %}
+                Suivi médical du personnel, de leurs conjoints et de leurs enfants.
+            {% endif %}
+        </p>
+    </div>
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+    {% if scope == 'own' and is_granted('SMS_CREATE') %}
+        <a href="{{ path('sms_consultations_new') }}" class="btn btn-primary">
+            <i class="fa fa-plus"></i> Nouvelle consultation
+        </a>
+    {% endif %}
+</div>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>D:/DEV/wamp64/www/erpprmsf/src/Controller/Sms/SmsController.php</code></li>
-        <li>Your template at <code>D:/DEV/wamp64/www/erpprmsf/templates/sms/sms/index.html.twig</code></li>
-    </ul>
+{% if scope == 'none' %}
+    <div class="alert alert-info">
+        Les consultations sont réservées aux médecins du SMS. Vous pouvez consulter les dossiers patients selon vos droits.
+    </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">{{ scope == 'own' ? 'Mes consultations aujourd’hui' : 'Consultations aujourd’hui' }}</div>
+                <div class="display-6 fw-bold">{{ today_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">{{ scope == 'own' ? 'Mes consultations ce mois-ci' : 'Consultations ce mois-ci' }}</div>
+                <div class="display-6 fw-bold">{{ month_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-stethoscope me-2 text-primary"></i>{{ scope == 'own' ? 'Mes dernières consultations' : 'Dernières consultations' }}</h2>
+        <a href="{{ path('sms_consultations_index') }}" class="btn btn-sm btn-outline-secondary">Tout voir</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Date</th>
+                        <th>Patient</th>
+                        <th>Médecin</th>
+                        <th class="text-end pe-3"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for consultation in recent %}
+                        <tr>
+                            <td class="ps-3">{{ consultation.consultedAt|date('d/m/Y H:i') }}</td>
+                            <td class="fw-semibold">{{ consultation.patient }}</td>
+                            <td>{{ consultation.doctor ? consultation.doctor.fullName : '—' }}</td>
+                            <td class="text-end pe-3">
+                                <a href="{{ path('sms_consultations_show', {id: consultation.id}) }}" class="btn btn-sm btn-outline-secondary" title="Consulter"><i class="fa-solid fa-eye"></i></a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">Aucune consultation pour le moment.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 {% endblock %}

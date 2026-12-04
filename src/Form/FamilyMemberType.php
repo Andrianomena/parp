@@ -4,6 +4,7 @@ namespace App\Form;
 
 use App\Entity\Person;
 use App\Enum\GenderEnum;
+use App\Enum\PersonTypeEnum;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
@@ -12,9 +13,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-/**
- * Formulaire allégé d'une personne (conjoint(e) ou enfant).
- */
+
 class FamilyMemberType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -36,6 +35,14 @@ class FamilyMemberType extends AbstractType
                 'required' => false,
                 'placeholder' => 'Sélectionner le sexe',
                 'choice_label' => static fn (GenderEnum $choice): string => $choice->label(),
+                'attr' => ['class' => 'form-select'],
+            ])
+            ->add('personType', EnumType::class, [
+                'class' => PersonTypeEnum::class,
+                'label' => 'Civil / Militaire',
+                'required' => false,
+                'placeholder' => 'Non renseigné',
+                'choice_label' => static fn (PersonTypeEnum $choice): string => $choice->label(),
                 'attr' => ['class' => 'form-select'],
             ])
             ->add('birthDate', DateType::class, [
@@ -70,7 +77,6 @@ class FamilyMemberType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Person::class,
             'with_contact' => false,
-            // Les contraintes de Person restent actives même si le formulaire parent restreint ses groupes.
             'validation_groups' => ['Default'],
         ]);
         $resolver->setAllowedTypes('with_contact', 'bool');

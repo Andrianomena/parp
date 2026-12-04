@@ -1,0 +1,74 @@
+{# Variables : form, recap (ou null), submit_label, cancel_url, preview_url (facultatif : active l'aperçu automatique du dossier) #}
+{% set preview_url = preview_url|default(null) %}
+{% set recap = recap|default(null) %}
+{% set show_panel = preview_url or recap %}
+{% set form_attr = {novalidate: 'novalidate'} %}
+{% if preview_url %}
+    {% set form_attr = form_attr|merge({
+        'data-controller': 'patient-preview',
+        'data-patient-preview-url-value': preview_url,
+        'data-action': 'change->patient-preview#change'
+    }) %}
+{% endif %}
+{{ form_start(form, {attr: form_attr}) }}
+<div class="row g-4">
+    <div class="col-12 {{ show_panel ? 'col-xl-8' : '' }}">
+        {{ form_errors(form) }}
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-user me-2 text-primary"></i>Patient et consultation</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12">{{ form_row(form.patient) }}</div>
+                    <div class="col-12 col-md-6">{{ form_row(form.doctor) }}</div>
+                    <div class="col-12 col-md-6">{{ form_row(form.consultedAt) }}</div>
+                    <div class="col-12 col-md-6">{{ form_row(form.returnDate) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-virus me-2 text-primary"></i>Diagnostic</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12">{{ form_row(form.diseases) }}</div>
+                    <div class="col-12">{{ form_row(form.diagnosis) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-pills me-2 text-primary"></i>Traitement</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-12">{{ form_row(form.treatment) }}</div>
+                    <div class="col-12">{{ form_row(form.treatmentNotes) }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-footer bg-white d-flex justify-content-between">
+                <a href="{{ cancel_url }}" class="btn btn-dark">Annuler</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-circle-check me-1"></i> {{ submit_label }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% if show_panel %}
+        <div class="col-12 col-xl-4">
+            <div data-patient-preview-target="panel">
+                {{ include('sms/consultation/_recap_panel.html.twig', {recap: recap}) }}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{{ form_end(form) }}

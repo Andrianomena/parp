@@ -1,0 +1,85 @@
+{# Tableau d'historique de consultations.
+   Variables : items, prefix (identifiant unique du tableau), current_id (facultatif),
+               show_member (facultatif), relations (facultatif : id de personne => catégorie).
+   Tout médecin lit l'historique complet (diagnostic, traitement) ; seul l'auteur ouvre la page de la consultation. #}
+{% set current_id = current_id|default(null) %}
+{% set show_member = show_member|default(false) %}
+{% set relations = relations|default({}) %}
+{% set cols = show_member ? 6 : 5 %}
+
+<div class="table-responsive">
+    <table class="table align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th class="ps-3">Date</th>
+                {% if show_member %}<th>Membre</th>{% endif %}
+                <th>Médecin</th>
+                <th>Maladies</th>
+                <th class="text-end pe-3">Détails</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+                {% set rowId = prefix ~ '-' ~ item.id %}
+                <tr class="{{ item.id == current_id ? 'table-active' : '' }}">
+                    <td class="ps-3">
+                        {{ item.consultedAt|date('d/m/Y H:i') }}
+                        {% if item.id == current_id %}<span class="badge text-bg-primary ms-1">Cette consultation</span>{% endif %}
+                    </td>
+                    {% if show_member %}
+                        {% set relation = relations[item.patient.id]|default(null) %}
+                        <td>
+                            <a href="{{ path('sms_patients_show', {id: item.patient.id}) }}" class="fw-semibold">{{ item.patient }}</a>
+                            {% if relation %}<span class="badge text-bg-{{ relation.badge }} ms-1">{{ relation.label }}</span>{% endif %}
+                        </td>
+                    {% endif %}
+                    <td>{{ item.doctor ? item.doctor.fullName : '—' }}</td>
+                    <td>
+                        {% for disease in item.diseases %}
+                            <span class="badge text-bg-light border">{{ disease }}</span>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endfor %}
+                    </td>
+                    <td class="text-end pe-3">
+                        <div class="d-inline-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#{{ rowId }}" aria-expanded="false" aria-controls="{{ rowId }}" title="Voir le détail">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            {% if item.id != current_id and is_granted('SMS_CONSULTATION', item) %}
+                                <a href="{{ path('sms_consultations_show', {id: item.id}) }}" class="btn btn-sm btn-outline-primary" title="Ouvrir la consultation"><i class="fa-solid fa-eye"></i></a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                <tr class="border-0">
+                    <td colspan="{{ cols }}" class="p-0 border-0">
+                        <div class="collapse" id="{{ rowId }}">
+                            <div class="bg-light border-top px-3 py-3">
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <div class="small text-muted">Diagnostic / observations</div>
+                                        <div class="text-break">{{ item.diagnosis ? item.diagnosis|e|nl2br : '—' }}</div>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <div class="small text-muted">Traitement</div>
+                                        <div class="text-break">{{ item.treatment ? item.treatment|e|nl2br : '—' }}</div>
+                                        {% if item.treatmentNotes %}
+                                            <div class="small text-muted mt-2">Notes</div>
+                                            <div class="text-break">{{ item.treatmentNotes|e|nl2br }}</div>
+                                        {% endif %}
+                                    </div>
+                                    {% if item.returnDate %}
+                                        <div class="col-12 small text-muted">Contrôle prévu le {{ item.returnDate|date('d/m/Y') }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="{{ cols }}" class="text-center text-muted py-4">Aucune consultation.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

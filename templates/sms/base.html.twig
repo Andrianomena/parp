@@ -1,5 +1,7 @@
 {% extends "base.html.twig" %}
 
+{% block search_url %}{{ url('sms_patients_index') }}{% endblock %}
+
 {% block sidebar %}
     <div class="sidebar-header">
         <h1><i class="fas fa-medkit"></i> Service Médico-Social</h1>
@@ -9,32 +11,54 @@
         <div class="sidebar-section">
             <div class="sidebar-section__title">Accueil</div>
 
-            <a href="{{ url('sms_index') }}" class="sidebar-link{% if route_name == 'sms_index'  %} active{% endif %}">
-                <span class="sidebar-link__icon">
-                    <i class="fa-solid fa-gauge-high"></i>
-                </span>
+            <a href="{{ url('sms_index') }}" class="sidebar-link{% if route_name == 'sms_index' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-gauge-high"></i></span>
                 <span class="sidebar-link__label">Tableau de bord</span>
             </a>
         </div>
 
         <div class="sidebar-section">
+            <div class="sidebar-section__title">Suivi médical</div>
+
+            <a href="{{ url('sms_patients_index') }}" class="sidebar-link{% if route_name starts with 'sms_patients_' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-folder-open"></i></span>
+                <span class="sidebar-link__label">Dossiers patients</span>
+            </a>
+
+            <a href="{{ url('sms_consultations_index') }}" class="sidebar-link{% if route_name starts with 'sms_consultations_' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-stethoscope"></i></span>
+                <span class="sidebar-link__label">Consultations</span>
+            </a>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section__title">Référentiels</div>
+
+            <a href="{{ url('sms_diseases_index') }}" class="sidebar-link{% if route_name starts with 'sms_diseases_' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-virus"></i></span>
+                <span class="sidebar-link__label">Maladies</span>
+            </a>
+
+            {% if is_granted('SMS_DOCTORS') %}
+                <a href="{{ url('sms_doctors_index') }}" class="sidebar-link{% if route_name starts with 'sms_doctors_' %} active{% endif %}">
+                    <span class="sidebar-link__icon"><i class="fa-solid fa-user-doctor"></i></span>
+                    <span class="sidebar-link__label">Médecins</span>
+                </a>
+            {% endif %}
+        </div>
+
+        <div class="sidebar-section">
             <div class="sidebar-section__title">Mon activité</div>
 
-            <a href="" class="sidebar-link">
-                <span class="sidebar-link__icon">
-                    <i class="fa-solid fa-list-check"></i>
-                </span>
+            <a href="{{ url('my_tasks') }}" class="sidebar-link{% if route_name == 'my_tasks' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-solid fa-list-check"></i></span>
                 <span class="sidebar-link__label">Mes tâches</span>
             </a>
 
-            <a href="" class="sidebar-link">
-                <span class="sidebar-link__icon">
-                    <i class="fa-regular fa-calendar"></i>
-                </span>
+            <a href="{{ url('my_calendar') }}" class="sidebar-link{% if route_name == 'my_calendar' %} active{% endif %}">
+                <span class="sidebar-link__icon"><i class="fa-regular fa-calendar"></i></span>
                 <span class="sidebar-link__label">Mon agenda</span>
             </a>
         </div>
     </nav>
 {% endblock %}
-
-{% block body %}{% endblock %}

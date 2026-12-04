@@ -165,7 +165,7 @@
                 <fieldset class="border rounded p-3">
                     <legend class="float-none w-auto px-2 fs-6">Sinon : informations du/de la conjoint(e)</legend>
                     <div class="row g-3">
-                        {% for name in ['lastName', 'firstName', 'gender', 'birthDate', 'birthPlace', 'identityDocumentNumber', 'phone'] %}
+                        {% for name in ['lastName', 'firstName', 'gender', 'personType', 'birthDate', 'birthPlace', 'identityDocumentNumber', 'phone'] %}
                             <div class="col-12 col-md-6">{{ form_row(familyForm.spouse[name]) }}</div>
                         {% endfor %}
                     </div>

@@ -1,0 +1,110 @@
+{% extends 'sms/base.html.twig' %}
+{% import 'grh/employee/_macros.html.twig' as ui %}
+{% import 'sms/_macros.html.twig' as sms %}
+
+{% block title %}Consultation du {{ consultation.consultedAt|date('d/m/Y') }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h1>Consultation du {{ consultation.consultedAt|date('d/m/Y à H:i') }}</h1>
+        <p class="text-muted mb-0">
+            Patient :
+            <a href="{{ path('sms_patients_show', {id: consultation.patient.id}) }}" class="fw-semibold">{{ consultation.patient }}</a>
+            {% if profile %}<span class="badge text-bg-{{ profile.category.badge }} ms-1">{{ profile.category.label }}</span>{% endif %}
+            {{ sms.person_type(consultation.patient) }}
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ path('sms_consultations_index') }}" class="btn btn-dark">
+            <i class="fa-solid fa-arrow-left me-1"></i> Retour à la liste
+        </a>
+        {% if is_granted('SMS_EDIT') %}
+            <a href="{{ path('sms_consultations_edit', {id: consultation.id}) }}" class="btn btn-primary">
+                <i class="fa-solid fa-pen-to-square me-1"></i> Modifier
+            </a>
+        {% endif %}
+        {% if is_granted('SMS_DELETE') %}
+            <form method="post" action="{{ path('sms_consultations_cancel', {id: consultation.id}) }}" onsubmit="return confirm('Annuler cette consultation ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('cancel_consultation_' ~ consultation.id) }}">
+                <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-ban me-1"></i> Annuler</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-circle-info me-2 text-primary"></i>Informations générales</h2>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            {{ ui.field('Médecin', consultation.doctor ? consultation.doctor.fullName : null) }}
+            {{ ui.field('Département du patient', consultation.department) }}
+            {{ ui.date('Date de retour (contrôle)', consultation.returnDate) }}
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-virus me-2 text-primary"></i>Diagnostic</h2>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            {% for disease in consultation.diseases %}
+                <span class="badge text-bg-light border fs-6">{{ disease }}</span>
+            {% else %}
+                <span class="text-muted">Aucune maladie renseignée.</span>
+            {% endfor %}
+        </div>
+        {% if consultation.diagnosis %}
+            <div class="text-break">{{ consultation.diagnosis|e|nl2br }}</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-pills me-2 text-primary"></i>Traitement</h2>
+    </div>
+    <div class="card-body">
+        {% if consultation.treatment %}
+            <div class="text-break mb-3">{{ consultation.treatment|e|nl2br }}</div>
+        {% else %}
+            <p class="text-muted">Aucun traitement renseigné.</p>
+        {% endif %}
+        {% if consultation.treatmentNotes %}
+            <div class="text-muted small">Notes</div>
+            <div class="text-break">{{ consultation.treatmentNotes|e|nl2br }}</div>
+        {% endif %}
+    </div>
+</div>
+
+{# ───────── Historique du patient ───────── #}
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>Historique des consultations de {{ consultation.patient }}</h2>
+        <a href="{{ path('sms_patients_show', {id: consultation.patient.id, _fragment: 'consultations'}) }}" class="btn btn-sm btn-outline-secondary">Dossier complet</a>
+    </div>
+    <div class="card-body p-0">
+        {{ include('sms/consultation/_history_table.html.twig', {items: patient_history, prefix: 'pat', current_id: consultation.id}) }}
+    </div>
+</div>
+
+{# ───────── Historique de la famille ───────── #}
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-people-roof me-2 text-primary"></i>Famille : historique des consultations</h2>
+    </div>
+    <div class="card-body">
+        {{ include('sms/consultation/_family_history.html.twig', {
+            family_members: family_members,
+            family_history: family_history,
+            family_relations: family_relations,
+            prefix: 'fam'
+        }) }}
+    </div>
+</div>
+{% endblock %}

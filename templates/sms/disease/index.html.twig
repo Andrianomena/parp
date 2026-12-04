@@ -1,0 +1,69 @@
+{% extends 'sms/base.html.twig' %}
+
+{% block title %}Maladies - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('sms_diseases_index') }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex align-items-center justify-content-between">
+    <div>
+        <h1>Maladies</h1>
+        <p class="text-muted mb-0">Référentiel proposé lors des consultations.</p>
+    </div>
+    {% if is_granted('SMS_MANAGE') %}
+        <a href="{{ path('sms_diseases_new') }}" class="btn btn-primary"><i class="fa fa-plus"></i> Nouvelle</a>
+    {% endif %}
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-virus me-2 text-primary"></i>Liste des maladies</h2>
+        {% if pagination.getTotalItemCount() > 0 %}
+            <span class="badge text-bg-light">{{ pagination.getTotalItemCount() }} maladie(s)</span>
+        {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Nom</th>
+                        <th>Statut</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for disease in pagination %}
+                        <tr class="{{ disease.active ? '' : 'text-muted' }}">
+                            <td class="ps-3 fw-semibold">{{ disease.name }}</td>
+                            <td><span class="badge text-bg-{{ disease.active ? 'success' : 'secondary' }}">{{ disease.active ? 'Active' : 'Inactive' }}</span></td>
+                            <td class="text-end pe-3">
+                                {% if is_granted('SMS_MANAGE') %}
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{{ path('sms_diseases_edit', {id: disease.id}) }}" class="btn btn-sm btn-outline-primary" title="Modifier"><i class="fa-solid fa-pen"></i></a>
+                                        <form method="post" action="{{ path('sms_diseases_toggle', {id: disease.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('toggle_disease_' ~ disease.id) }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-{{ disease.active ? 'warning' : 'success' }}" title="{{ disease.active ? 'Désactiver' : 'Réactiver' }}">
+                                                <i class="fa-solid {{ disease.active ? 'fa-eye-slash' : 'fa-eye' }}"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="3" class="text-center text-muted py-5">Aucune maladie pour le moment.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if pagination.pageCount > 1 %}
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-center align-items-center gap-3">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

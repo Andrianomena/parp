@@ -1,0 +1,22 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="h6 fw-bold mb-0"><i class="fa-solid fa-stethoscope me-2"></i>Consultations de {{ person }}</h3>
+    {% if is_granted('SMS_CREATE') %}
+        <a href="{{ path('sms_consultations_new', {patient: person.id}) }}" class="btn btn-sm btn-primary">
+            <i class="fa fa-plus"></i> Nouvelle consultation
+        </a>
+    {% endif %}
+</div>
+
+<p class="text-muted small">Historique complet, quel que soit le médecin. Dépliez une ligne pour lire le diagnostic et le traitement.</p>
+
+<div class="border rounded mb-4">
+    {{ include('sms/consultation/_history_table.html.twig', {items: consultations, prefix: 'dpat'}) }}
+</div>
+
+<h3 class="h6 fw-bold mb-3"><i class="fa-solid fa-people-roof me-2"></i>Famille : historique des consultations</h3>
+{{ include('sms/consultation/_family_history.html.twig', {
+    family_members: family_members,
+    family_history: family_history,
+    family_relations: family_relations,
+    prefix: 'dfam'
+}) }}

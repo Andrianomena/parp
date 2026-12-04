@@ -1,0 +1,100 @@
+{% extends 'sms/base.html.twig' %}
+{% import 'sms/_macros.html.twig' as sms %}
+
+{% block title %}Dossiers patients - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('sms_patients_index') }}{% endblock %}
+
+{% block body %}
+<div class="title d-flex align-items-center justify-content-between">
+    <div>
+        <h1>Dossiers patients</h1>
+        <p class="text-muted mb-0">Employés, conjoints et enfants. Utilisez la recherche en haut pour retrouver un patient.</p>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-folder-open me-2 text-primary"></i>Patients</h2>
+        {% if pagination.getTotalItemCount() > 0 %}
+            <span class="badge text-bg-light">{{ pagination.getTotalItemCount() }} patient(s)</span>
+        {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Patient</th>
+                        <th>Catégorie</th>
+                        <th>Né(e) le</th>
+                        <th>Département</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if pagination.getTotalItemCount() == 0 %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="fa-solid fa-folder-open fs-2 text-muted mb-3 d-block mx-auto"></i>
+                                <p class="mb-0 text-muted">
+                                    {% if app.request.query.get('q') is not null and app.request.query.get('q')|length > 1 %}
+                                        Aucun patient trouvé pour « {{ app.request.query.get('q') }} ».
+                                    {% else %}
+                                        Aucun patient pour le moment.
+                                    {% endif %}
+                                </p>
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                    {% for person in pagination %}
+                        {% set profile = profiles[person.id] %}
+                        <tr>
+                            <td class="ps-3">
+                                <div class="fw-semibold">{{ person.lastName }} {{ person.firstName }}</div>
+                                {% if person.identityDocumentNumber %}
+                                    <div class="text-muted small">{{ person.identityDocumentNumber }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if profile %}
+                                    <span class="badge text-bg-{{ profile.category.badge }}">{{ profile.category.label }}</span>
+                                {% endif %}
+                                {{ sms.person_type(person) }}
+                            </td>
+                            <td>{{ person.birthDate ? person.birthDate|date('d/m/Y') : '—' }}</td>
+                            <td>
+                                {% if profile and profile.employee and profile.employee.department %}
+                                    {{ profile.employee.department }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ path('sms_patients_show', {id: person.id}) }}" class="btn btn-sm btn-outline-secondary" title="Ouvrir le dossier" aria-label="Ouvrir le dossier">
+                                        <i class="fa-solid fa-folder-open"></i>
+                                    </a>
+                                    {% if is_granted('SMS_CREATE') %}
+                                        <a href="{{ path('sms_consultations_new', {patient: person.id}) }}" class="btn btn-sm btn-outline-primary" title="Nouvelle consultation" aria-label="Nouvelle consultation">
+                                            <i class="fa-solid fa-stethoscope"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if pagination.pageCount > 1 %}
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-center align-items-center gap-3">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

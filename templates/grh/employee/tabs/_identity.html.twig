@@ -7,6 +7,7 @@
         {{ ui.field('Nom', person.lastName) }}
         {{ ui.field('Prénoms', person.firstName) }}
         {{ ui.field('Sexe', person.gender ? person.gender.label : null, 'col-12 col-md-4') }}
+        {{ ui.field('Civil / Militaire', person.personType ? person.personType.label : null, 'col-12 col-md-4') }}
         {{ ui.date('Date de naissance', person.birthDate, 'col-12 col-md-4') }}
         {{ ui.field('Lieu de naissance', person.birthPlace, 'col-12 col-md-4') }}
         {{ ui.field('Téléphone', person.phone) }}

@@ -1,0 +1,23 @@
+{# Affiche tous les champs d'un formulaire simple avec le style Bootstrap du projet. #}
+{% macro fields(form) %}
+    {% for field in form %}
+        {% if 'checkbox' in field.vars.block_prefixes %}
+            <div class="form-check mb-3">
+                {{ form_widget(field) }}
+                {{ form_label(field, null, {label_attr: {class: 'form-check-label'}}) }}
+                {{ form_errors(field) }}
+            </div>
+        {% else %}
+            <div class="mb-3">{{ form_row(field) }}</div>
+        {% endif %}
+    {% endfor %}
+{% endmacro %}
+
+{# Badge Civil / Militaire d'une personne (ou « non renseigné »). #}
+{% macro person_type(person) %}
+    {% if person and person.personType %}
+        <span class="badge text-bg-{{ person.personType.badge }}">{{ person.personType.label }}</span>
+    {% else %}
+        <span class="badge text-bg-light border text-muted">Civil/militaire non renseigné</span>
+    {% endif %}
+{% endmacro %}

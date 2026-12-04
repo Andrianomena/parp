@@ -1,0 +1,96 @@
+{% import 'sms/_macros.html.twig' as sms %}
+{% set person = recap.patient %}
+{% set profile = recap.profile %}
+{% set allergies = recap.histories|filter(h => h.type.value == 'allergy') %}
+{% set others = recap.histories|filter(h => h.type.value != 'allergy') %}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-folder-open me-2 text-primary"></i>Dossier du patient</h2>
+    </div>
+    <div class="card-body">
+        <div class="fw-semibold fs-6">{{ person.lastName }} {{ person.firstName }}</div>
+        <div class="d-flex flex-wrap gap-1 my-2">
+            {% if profile %}<span class="badge text-bg-{{ profile.category.badge }}">{{ profile.category.label }}</span>{% endif %}
+            {{ sms.person_type(person) }}
+            {% if person.birthDate %}<span class="badge text-bg-light border">{{ date().diff(person.birthDate).y }} ans</span>{% endif %}
+            {% if recap.information and recap.information.bloodGroup %}
+                <span class="badge text-bg-danger"><i class="fa-solid fa-droplet me-1"></i>{{ recap.information.bloodGroup.label }}</span>
+            {% endif %}
+        </div>
+
+        {% if profile %}
+            {% if profile.category.value == 'employee' %}
+                {% set employee = profile.employee %}
+                <div class="small text-muted mt-3">Employé</div>
+                <div class="mb-3">
+                    {{ employee.department ?: '—' }}{% if employee.position %} · {{ employee.position }}{% endif %}
+                </div>
+            {% else %}
+                <div class="small text-muted mt-3">{{ profile.category.value == 'spouse' ? 'Conjoint(e) de l’employé' : 'Enfant de l’employé' }}</div>
+                <ul class="list-unstyled mb-3">
+                    {% for employee in profile.employees %}
+                        <li class="border rounded p-2 mb-1">
+                            <div class="fw-semibold">{{ employee.person }}</div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                {{ sms.person_type(employee.person) }}
+                                {% if employee.department %}<span class="text-muted small">{{ employee.department }}</span>{% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endif %}
+
+        {% if allergies|length > 0 %}
+            <div class="alert alert-danger py-2">
+                <strong><i class="fa-solid fa-triangle-exclamation me-1"></i>Allergies</strong>
+                <ul class="mb-0 ps-3">
+                    {% for allergy in allergies %}<li>{{ allergy.description }}</li>{% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <div class="small text-muted">Informations médicales</div>
+        {% if recap.informations|length > 0 %}
+            {% for info in recap.informations %}
+                {% set parts = [] %}
+                {% if info.height %}{% set parts = parts|merge(['Taille : ' ~ info.height ~ ' cm']) %}{% endif %}
+                {% if info.weight %}{% set parts = parts|merge(['Poids : ' ~ info.weight ~ ' kg']) %}{% endif %}
+                {% if info.bloodGroup %}{% set parts = parts|merge(['Groupe : ' ~ info.bloodGroup.label]) %}{% endif %}
+                <div class="border rounded p-2 mb-2">
+                    <div class="d-flex justify-content-between small text-muted">
+                        <span>{{ info.createdAt|date('d/m/Y') }}</span>
+                        <span>{{ info.doctor ? info.doctor.fullName : '' }}</span>
+                    </div>
+                    {% if parts|length > 0 %}<div>{{ parts|join(' · ') }}</div>{% endif %}
+                    {% if info.description %}<div class="text-break small mt-1">{{ info.description|e|nl2br }}</div>{% endif %}
+                </div>
+            {% endfor %}
+            {% if recap.informations_total > recap.informations|length %}
+                <div class="small text-muted mb-3">+ {{ recap.informations_total - recap.informations|length }} autre(s) dans le dossier complet.</div>
+            {% else %}
+                <div class="mb-3"></div>
+            {% endif %}
+        {% else %}
+            <p class="text-muted">Aucune information médicale enregistrée.</p>
+        {% endif %}
+
+        <div class="small text-muted">Antécédents</div>
+        {% if others|length > 0 %}
+            <ul class="ps-3 mb-0">
+                {% for history in others %}
+                    <li><span class="fw-semibold">{{ history.type.label }}</span> : {{ history.description }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted mb-0">Aucun antécédent actif.</p>
+        {% endif %}
+
+        <div class="mt-3">
+            <a href="{{ path('sms_patients_show', {id: person.id}) }}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
+                <i class="fa-solid fa-up-right-from-square me-1"></i> Ouvrir le dossier complet
+            </a>
+        </div>
+    </div>
+</div>

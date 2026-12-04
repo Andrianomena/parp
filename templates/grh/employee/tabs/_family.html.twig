@@ -17,6 +17,7 @@
     {{ ui.field('Conjoint(e)', employee.spouse) }}
     {{ ui.field('Conjoint(e) également employé(e)', employee.spouseEmployee ? 'Oui' : 'Non') }}
     {% if employee.spouse and not employee.spouseEmployee %}
+        {{ ui.field('Civil / Militaire (conjoint(e))', employee.spouse.personType ? employee.spouse.personType.label : null) }}
         {{ ui.date('Date de naissance du/de la conjoint(e)', employee.spouse.birthDate) }}
     {% endif %}
 </div>
@@ -31,6 +32,7 @@
                 <tr>
                     <th>Nom et prénoms</th>
                     <th>Sexe</th>
+                    <th>Civil / Militaire</th>
                     <th>Date de naissance</th>
                     <th>Âge</th>
                     <th class="text-end"></th>
@@ -41,6 +43,7 @@
                     <tr>
                         <td>{{ child }}</td>
                         <td>{{ child.gender ? child.gender.label : '—' }}</td>
+                        <td>{{ child.personType ? child.personType.label : '—' }}</td>
                         <td>{{ child.birthDate ? child.birthDate|date('d/m/Y') : '—' }}</td>
                         <td>{{ child.birthDate ? date('today').diff(child.birthDate).y ~ ' an(s)' : '—' }}</td>
                         <td class="text-end">

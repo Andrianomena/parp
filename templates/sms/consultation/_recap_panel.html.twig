@@ -1,0 +1,10 @@
+{% if recap %}
+    {{ include('sms/consultation/_recap.html.twig', {recap: recap}) }}
+{% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center text-muted py-5">
+            <i class="fa-solid fa-folder-open fs-2 d-block mb-3"></i>
+            Sélectionnez un patient pour afficher son dossier médical : type civil ou militaire, allergies, antécédents et rattachement à l’employé.
+        </div>
+    </div>
+{% endif %}

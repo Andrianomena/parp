@@ -1,0 +1,20 @@
+{# Variables : family_members, family_history, family_relations, prefix #}
+{% if family_members|length == 0 %}
+    <p class="text-muted mb-0">Aucun autre membre de la famille enregistré.</p>
+{% else %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        {% for member in family_members %}
+            <a href="{{ path('sms_patients_show', {id: member.person.id}) }}" class="btn btn-sm btn-outline-secondary">
+                {{ member.person }}
+                <span class="badge text-bg-{{ member.category.badge }} ms-1">{{ member.category.label }}</span>
+            </a>
+        {% endfor %}
+    </div>
+
+    {{ include('sms/consultation/_history_table.html.twig', {
+        items: family_history,
+        prefix: prefix,
+        show_member: true,
+        relations: family_relations
+    }) }}
+{% endif %}

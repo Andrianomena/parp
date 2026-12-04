@@ -1,0 +1,51 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="h6 fw-bold mb-0"><i class="fa-solid fa-heart-pulse me-2"></i>Informations médicales</h3>
+    {% if is_granted('SMS_CREATE') %}
+        <a href="{{ path('sms_patients_record_information_new', {id: person.id}) }}" class="btn btn-sm btn-primary">
+            <i class="fa fa-plus"></i> Ajouter
+        </a>
+    {% endif %}
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Date</th>
+                <th>Taille</th>
+                <th>Poids</th>
+                <th>Groupe</th>
+                <th>Observations</th>
+                <th>Médecin</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for info in informations %}
+                <tr>
+                    <td>{{ info.createdAt|date('d/m/Y') }}</td>
+                    <td>{{ info.height ? info.height ~ ' cm' : '—' }}</td>
+                    <td>{{ info.weight ? info.weight ~ ' kg' : '—' }}</td>
+                    <td>{% if info.bloodGroup %}<span class="badge text-bg-danger">{{ info.bloodGroup.label }}</span>{% else %}—{% endif %}</td>
+                    <td class="text-break">{{ info.description ?: '—' }}</td>
+                    <td>{{ info.doctor ? info.doctor.fullName : '—' }}</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-1">
+                            {% if is_granted('SMS_EDIT') %}
+                                <a href="{{ path('sms_patients_record_information_edit', {id: person.id, recordId: info.id}) }}" class="btn btn-sm btn-outline-primary" title="Modifier"><i class="fa-solid fa-pen"></i></a>
+                            {% endif %}
+                            {% if is_granted('SMS_DELETE') %}
+                                <form method="post" action="{{ path('sms_patients_record_information_delete', {id: person.id, recordId: info.id}) }}" onsubmit="return confirm('Supprimer ces informations médicales ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_information_' ~ info.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">Aucune information médicale enregistrée.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

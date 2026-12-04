@@ -1,0 +1,128 @@
+{% extends 'sms/base.html.twig' %}
+
+{% block title %}Consultations - {{ parent() }}{% endblock %}
+
+{% block search_url %}{{ url('sms_consultations_index') }}{% endblock %}
+
+{% block body %}
+{% set q = app.request.query.get('q') %}
+<div class="title d-flex align-items-center justify-content-between">
+    <div>
+        <h1>Consultations</h1>
+        <p class="text-muted mb-0">
+            {% if own_only %}Vos consultations uniquement.{% else %}Historique des consultations.{% endif %}
+            La recherche en haut filtre par patient.
+        </p>
+    </div>
+    {% if is_granted('SMS_CREATE') %}
+        <a href="{{ path('sms_consultations_new') }}" class="btn btn-primary"><i class="fa fa-plus"></i> Nouvelle</a>
+    {% endif %}
+</div>
+
+{# Filtres #}
+<form method="get" action="{{ path('sms_consultations_index') }}" class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        <div class="row g-3 align-items-end">
+            {% if not own_only %}
+            <div class="col-12 col-md-3">
+                <label class="form-label small text-muted" for="f-doctor">Médecin</label>
+                <select id="f-doctor" name="doctor" class="form-select">
+                    <option value="">Tous</option>
+                    {% for doctor in doctors %}
+                        <option value="{{ doctor.id }}"{{ app.request.query.get('doctor') == doctor.id ? ' selected' : '' }}>{{ doctor.fullName }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="col-12 col-md-3">
+                <label class="form-label small text-muted" for="f-disease">Maladie</label>
+                <select id="f-disease" name="disease" class="form-select">
+                    <option value="">Toutes</option>
+                    {% for disease in diseases %}
+                        <option value="{{ disease.id }}"{{ app.request.query.get('disease') == disease.id ? ' selected' : '' }}>{{ disease.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small text-muted" for="f-from">Du</label>
+                <input id="f-from" type="date" name="from" value="{{ app.request.query.get('from') }}" class="form-control">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small text-muted" for="f-to">Au</label>
+                <input id="f-to" type="date" name="to" value="{{ app.request.query.get('to') }}" class="form-control">
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill"><i class="fa fa-filter"></i> Filtrer</button>
+                <a href="{{ path('sms_consultations_index') }}" class="btn btn-outline-secondary" title="Réinitialiser"><i class="fa fa-xmark"></i></a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h2 class="h6 mb-0 fw-bold"><i class="fa-solid fa-stethoscope me-2 text-primary"></i>Liste des consultations</h2>
+        {% if pagination.getTotalItemCount() > 0 %}
+            <span class="badge text-bg-light">{{ pagination.getTotalItemCount() }} consultation(s)</span>
+        {% endif %}
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Date</th>
+                        <th>Patient</th>
+                        <th>Médecin</th>
+                        <th>Maladies</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if pagination.getTotalItemCount() == 0 %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <i class="fa-solid fa-stethoscope fs-2 text-muted mb-3 d-block mx-auto"></i>
+                                <p class="mb-0 text-muted">Aucune consultation ne correspond à votre recherche.</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                    {% for consultation in pagination %}
+                        <tr>
+                            <td class="ps-3">{{ consultation.consultedAt|date('d/m/Y H:i') }}</td>
+                            <td>
+                                <a href="{{ path('sms_patients_show', {id: consultation.patient.id}) }}" class="fw-semibold">{{ consultation.patient }}</a>
+                            </td>
+                            <td>{{ consultation.doctor ? consultation.doctor.fullName : '—' }}</td>
+                            <td>
+                                {% for disease in consultation.diseases %}
+                                    <span class="badge text-bg-light border">{{ disease }}</span>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endfor %}
+                            </td>
+                            <td class="text-end pe-3">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{{ path('sms_consultations_show', {id: consultation.id}) }}" class="btn btn-sm btn-outline-secondary" title="Consulter" aria-label="Consulter"><i class="fa-solid fa-eye"></i></a>
+                                    {% if is_granted('SMS_EDIT') %}
+                                        <a href="{{ path('sms_consultations_edit', {id: consultation.id}) }}" class="btn btn-sm btn-outline-primary" title="Modifier" aria-label="Modifier"><i class="fa-solid fa-pen"></i></a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if pagination.pageCount > 1 %}
+        <div class="card-footer bg-white d-flex flex-wrap justify-content-center align-items-center gap-3">
+            {{ knp_pagination_render(pagination) }}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

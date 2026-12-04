@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Enum\GenderEnum;
 use App\Enum\IdentityDocumentTypeEnum;
+use App\Enum\PersonTypeEnum;
 use App\Repository\PersonRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -62,6 +63,9 @@ class Person
 
     #[ORM\Column(enumType: GenderEnum::class, nullable: true)]
     private ?GenderEnum $gender = null;
+
+    #[ORM\Column(length: 20, enumType: PersonTypeEnum::class, nullable: true)]
+    private ?PersonTypeEnum $personType = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     #[Assert\LessThanOrEqual('today', message: 'La date de naissance ne peut pas être dans le futur.')]
@@ -166,6 +170,18 @@ class Person
     public function setGender(?GenderEnum $gender): static
     {
         $this->gender = $gender;
+
+        return $this;
+    }
+
+    public function getPersonType(): ?PersonTypeEnum
+    {
+        return $this->personType;
+    }
+
+    public function setPersonType(?PersonTypeEnum $personType): static
+    {
+        $this->personType = $personType;
 
         return $this;
     }

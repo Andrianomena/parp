@@ -1,0 +1,58 @@
+{% import 'grh/employee/_macros.html.twig' as ui %}
+{% import 'sms/_macros.html.twig' as sms %}
+{% set latest = informations|first %}
+{% set allergies = histories|filter(h => h.active and h.type.value == 'allergy') %}
+
+{% if allergies|length > 0 %}
+    <div class="alert alert-danger d-flex align-items-start gap-2">
+        <i class="fa-solid fa-triangle-exclamation mt-1"></i>
+        <div>
+            <strong>Allergies connues</strong>
+            <ul class="mb-0">
+                {% for allergy in allergies %}
+                    <li>{{ allergy.description }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+{% endif %}
+
+{{ ui.section('Identité', 'fa-id-card') }}
+<div class="row g-3 mb-4">
+    {{ ui.field('Nom', person.lastName) }}
+    {{ ui.field('Prénom', person.firstName) }}
+    {{ ui.field('Civil / Militaire', person.personType ? person.personType.label : null) }}
+    {{ ui.date('Date de naissance', person.birthDate) }}
+    {{ ui.field('Lieu de naissance', person.birthPlace) }}
+    {{ ui.field('Numéro d’identité', person.identityDocumentNumber) }}
+    {{ ui.field('Téléphone', person.phone) }}
+</div>
+
+{{ ui.section('Rattachement', 'fa-people-group') }}
+<div class="mb-4">
+    {% for employee in profile.employees %}
+        <div class="mb-1">
+            {% if profile.category.value == 'employee' %}
+                Employé :
+            {% elseif profile.category.value == 'spouse' %}
+                Conjoint(e) de
+            {% else %}
+                Enfant de
+            {% endif %}
+            <a href="{{ path('grh_employees_show', {id: employee.id}) }}" class="fw-semibold">{{ employee }}</a>
+            {{ sms.person_type(employee.person) }}
+            {% if employee.department %}<span class="text-muted">({{ employee.department }})</span>{% endif %}
+        </div>
+    {% endfor %}
+</div>
+
+{{ ui.section('Dernières mesures', 'fa-heart-pulse') }}
+{% if latest %}
+    <div class="row g-3">
+        {{ ui.field('Taille', latest.height ? latest.height ~ ' cm' : null, 'col-12 col-md-4') }}
+        {{ ui.field('Poids', latest.weight ? latest.weight ~ ' kg' : null, 'col-12 col-md-4') }}
+        {{ ui.field('Groupe sanguin', latest.bloodGroup ? latest.bloodGroup.label : null, 'col-12 col-md-4') }}
+    </div>
+{% else %}
+    <p class="text-muted mb-0">Aucune information médicale enregistrée.</p>
+{% endif %}
